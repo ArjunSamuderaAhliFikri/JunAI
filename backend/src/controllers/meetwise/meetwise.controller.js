@@ -30,7 +30,7 @@ const getDocuments = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/documents/:id
  */
 const getDocumentById = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const document = await meetwiseService.findDocumentById(id);
 
   return sendSuccess(res, {
@@ -58,7 +58,7 @@ const createDocument = asyncHandler(async (req, res) => {
  * @route   PUT /api/v1/documents/:id
  */
 const updateDocument = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const document = await meetwiseService.updateDocument(id, req.body);
 
   return sendSuccess(res, {
@@ -72,7 +72,7 @@ const updateDocument = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/documents/:id
  */
 const deleteDocument = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   await meetwiseService.softDeleteDocument(id);
 
   return sendSuccess(res, {

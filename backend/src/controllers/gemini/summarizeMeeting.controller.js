@@ -5,7 +5,9 @@ const fs = require("fs");
 const puppeteer = require("puppeteer");
 
 const path = require("path");
-const { dispatchNotification } = require("../../services/notification/notificationDispatcher.service");
+const {
+  dispatchNotification,
+} = require("../../services/notification/notificationDispatcher.service");
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -357,24 +359,37 @@ const summarizeMeetingController = async (req, res) => {
     console.log(`PDF berhasil disimpan di: ${fullFilePath}`);
 
     // Dispatch real-time notification & Discord alert
-    const targetUserId = req.body.userId ? parseInt(req.body.userId) : 1;
-    dispatchNotification({
-      title: `Meeting Selesai: ${data.title || "Notulensi Rapat"}`,
-      message: `Rangkuman eksekutif dan PDF meeting berhasil diproses: ${filename}`,
-      type: "MEETING_ENDED",
-      userId: targetUserId,
-      sendDiscord: true,
-    }).catch((err) => {
-      console.warn("⚠️ Notification dispatch warning:", err.message);
-    });
+    const targetUserId = req.body.userId ? String(req.body.userId) : null;
+    if (targetUserId) {
+      dispatchNotification({
+        title: `Meeting Selesai: ${data.title || "Notulensi Rapat"}`,
+        message: `Rangkuman eksekutif dan PDF meeting berhasil diproses: ${filename}`,
+        type: "MEETING_ENDED",
+        userId: targetUserId,
+        sendDiscord: true,
+      }).catch((err) => {
+        console.warn("⚠️ Notification dispatch warning:", err.message);
+      });
+    }
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
 
-    return res.status(200).json({
-      message: `PDF ${filename} berhasil disimpan!`,
-      filePath: `uploads/meetings/sessions/${sessionFolder}/${filename}`,
+    return res.download(fullFilePath, filename, (err) => {
+      if (err) {
+        console.error("Error during file download:", err);
+        if (!res.headersSent) {
+          res.status(500).json({
+            message: ["Error during file download", err.message],
+          });
+        }
+      }
     });
+
+    // return res.status(200).json({
+    //   message: `PDF ${filename} berhasil disimpan!`,
+    //   filePath: `uploads/meetings/sessions/${sessionFolder}/${filename}`,
+    // });
   } catch (error) {
     console.error("Error during Gemini interaction:", error);
     return res.status(500).json({

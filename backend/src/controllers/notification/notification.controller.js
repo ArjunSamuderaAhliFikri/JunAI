@@ -13,7 +13,7 @@ const { ValidationError } = require("../../utils/errors.util");
 const getNotifications = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
-  const userId = req.query.userId ? parseInt(req.query.userId) : null;
+  const userId = req.query.userId || null;
   const isRead = req.query.isRead !== undefined ? req.query.isRead === "true" : null;
 
   const { notifications, total } = await notificationService.findAllNotifications({
@@ -37,7 +37,7 @@ const getNotifications = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/notifications/:id
  */
 const getNotificationById = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const notification = await notificationService.findNotificationById(id);
 
   return sendSuccess(res, {
@@ -63,7 +63,7 @@ const createNotification = asyncHandler(async (req, res) => {
     title,
     message,
     type: type || "MEETING_REMINDER",
-    userId: parseInt(user_id),
+    userId: String(user_id),
     sendDiscord: sendDiscord !== undefined ? sendDiscord : true,
   });
 
@@ -79,7 +79,7 @@ const createNotification = asyncHandler(async (req, res) => {
  * @route   PATCH /api/v1/notifications/:id/read
  */
 const markAsRead = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const notification = await notificationService.markAsRead(id);
 
   return sendSuccess(res, {
@@ -94,13 +94,13 @@ const markAsRead = asyncHandler(async (req, res) => {
  * @body    { userId: number }
  */
 const markAllAsRead = asyncHandler(async (req, res) => {
-  const userId = parseInt(req.body.userId);
+  const userId = req.body.userId;
 
   if (!userId) {
     throw new ValidationError("userId wajib diisi");
   }
 
-  const result = await notificationService.markAllAsRead(userId);
+  const result = await notificationService.markAllAsRead(String(userId));
 
   return sendSuccess(res, {
     data: { updatedCount: result.count },
@@ -113,8 +113,8 @@ const markAllAsRead = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/notifications/unread-count/:userId
  */
 const getUnreadCount = asyncHandler(async (req, res) => {
-  const userId = parseInt(req.params.userId);
-  const count = await notificationService.getUnreadCount(userId);
+  const userId = req.params.userId;
+  const count = await notificationService.getUnreadCount(String(userId));
 
   return sendSuccess(res, {
     data: { unreadCount: count },
@@ -127,7 +127,7 @@ const getUnreadCount = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/notifications/:id
  */
 const deleteNotification = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   await notificationService.softDeleteNotification(id);
 
   return sendSuccess(res, {

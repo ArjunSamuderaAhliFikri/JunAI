@@ -21,6 +21,13 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/avatar-progress'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import type { MeetingPlatform } from '@/types'
+import {
+  discordApi,
+  ApiError,
+  DiscordStatusDto,
+  DiscordVoiceChannelDto,
+  DiscordVoiceMemberDto,
+} from '@/services/api'
 
 interface MeetingRecorderScreenProps {
   onFinishAndOpenDoc: (docId: string) => void
@@ -42,7 +49,20 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   const [currentStep, setCurrentStep] = useState<RecorderStep>('choose_platform')
   const [selectedPlatform, setSelectedPlatform] = useState<MeetingPlatform>('Discord')
   const [meetingTitle, setMeetingTitle] = useState('Sprint Architecture Review & Roadmap')
-  const [voiceChannel, setVoiceChannel] = useState('#engineering-voice')
+  const [voiceChannel, setVoiceChannel] = useState('')
+
+  // Discord Bot State from Backend
+  const [botStatus, setBotStatus] = useState<DiscordStatusDto | null>(null)
+  const [isCheckingBot, setIsCheckingBot] = useState(false)
+  const [botError, setBotError] = useState<string | null>(null)
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [isApiPending, setIsApiPending] = useState(false)
+  const [selectedGuildId, setSelectedGuildId] = useState<string>('')
+  const [selectedChannelId, setSelectedChannelId] = useState<string>('')
+  const [voiceChannels, setVoiceChannels] = useState<DiscordVoiceChannelDto[]>([])
+  const [isLoadingChannels, setIsLoadingChannels] = useState(false)
+  const [voiceMembers, setVoiceMembers] = useState<DiscordVoiceMemberDto[]>([])
+  const [isFetchingMembers, setIsFetchingMembers] = useState(false)
 
   // Recording timer
   const [secondsElapsed, setSecondsElapsed] = useState(0)
@@ -107,8 +127,170 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
-  const handleStopRecording = () => {
+  // Apply voice channels from Guild DTO or fetch
+  const applyGuildChannels = (guildId: string, currentStatus: DiscordStatusDto | null) => {
+    const guild = currentStatus?.guilds?.find((g) => g.id === guildId)
+    if (guild?.channels && guild.channels.length > 0) {
+      setVoiceChannels(guild.channels)
+      const first = guild.channels[0]
+      setSelectedChannelId(first.id)
+      setVoiceChannel(first.name)
+      if (first.members) {
+        setVoiceMembers(first.members)
+      }
+    } else {
+      loadGuildChannels(guildId)
+    }
+  }
+
+  const loadGuildChannels = async (guildId: string) => {
+    if (!guildId) return
+    setIsLoadingChannels(true)
+    try {
+      const res = await discordApi.getChannels(guildId)
+      if (res.channels) {
+        setVoiceChannels(res.channels)
+        if (res.channels.length > 0) {
+          const first = res.channels[0]
+          setSelectedChannelId(first.id)
+          setVoiceChannel(first.name)
+          if (first.members) {
+            setVoiceMembers(first.members)
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Gagal memindai voice channels:', e)
+    } finally {
+      setIsLoadingChannels(false)
+    }
+  }
+
+  // Fetch real attendees in current voice channel
+  const fetchCurrentVoiceMembers = async (channelId?: string, guildId?: string) => {
+    const cId = channelId || selectedChannelId
+    const gId = guildId || selectedGuildId
+    if (!cId) return
+    setIsFetchingMembers(true)
+    try {
+      const res = await discordApi.getVoiceMembers({
+        channelId: cId,
+        guildId: gId || undefined,
+      })
+      if (res.members) {
+        setVoiceMembers(res.members)
+      }
+    } catch (e) {
+      console.warn('Gagal memuat peserta voice channel:', e)
+    } finally {
+      setIsFetchingMembers(false)
+    }
+  }
+
+  const handleGuildChange = (guildId: string) => {
+    setSelectedGuildId(guildId)
+    applyGuildChannels(guildId, botStatus)
+  }
+
+  const handleChannelSelect = (channelId: string) => {
+    setSelectedChannelId(channelId)
+    const ch = voiceChannels.find((c) => c.id === channelId)
+    if (ch) {
+      setVoiceChannel(ch.name)
+      if (ch.members) {
+        setVoiceMembers(ch.members)
+      }
+    }
+    fetchCurrentVoiceMembers(channelId, selectedGuildId)
+  }
+
+  // Check Discord Bot status from Backend
+  const checkBotStatus = async () => {
+    if (selectedPlatform !== 'Discord') return
+    setIsCheckingBot(true)
+    setBotError(null)
+
+    try {
+      const status = await discordApi.getStatus()
+      setBotStatus(status)
+      if (status.guilds && status.guilds.length > 0) {
+        const defaultGuildId = status.guilds[0].id
+        setSelectedGuildId(defaultGuildId)
+        applyGuildChannels(defaultGuildId, status)
+      }
+    } catch (err: any) {
+      const parsedErr = err instanceof ApiError ? err : new ApiError({ message: err.message })
+      setBotError(parsedErr.userMessage)
+    } finally {
+      setIsCheckingBot(false)
+    }
+  }
+
+  useEffect(() => {
+    if (currentStep === 'setup_recorder' && selectedPlatform === 'Discord') {
+      checkBotStatus()
+    }
+  }, [currentStep, selectedPlatform])
+
+  // Polling anggota yang hadir real-time saat rekaman aktif (S-13)
+  useEffect(() => {
+    if (currentStep !== 'recording_active' || selectedPlatform !== 'Discord' || !selectedChannelId) return
+
+    fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId)
+    const interval = setInterval(() => {
+      fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId)
+    }, 3000)
+
+    return () => clearInterval(interval)
+  }, [currentStep, selectedPlatform, selectedChannelId, selectedGuildId])
+
+  const handleStartRecording = async () => {
+    setIsApiPending(true)
+    setBotError(null)
+
+    if (selectedPlatform === 'Discord') {
+      try {
+        // Step 1: Join target voice channel (auto-detected ID prioritized)
+        const targetChannel = selectedChannelId || voiceChannel.replace(/[^0-9]/g, '')
+        if (targetChannel) {
+          await discordApi.joinVoice({
+            guildId: selectedGuildId || undefined,
+            channelId: targetChannel,
+          }).catch((err) => {
+            console.warn('[Discord] Join voice fallback warning:', err.message)
+          })
+        }
+
+        // Step 2: Start recording session in backend
+        const recordRes = await discordApi.startRecording()
+        if (recordRes.sessionId) {
+          setSessionId(recordRes.sessionId)
+        }
+      } catch (err: any) {
+        const parsedErr = err instanceof ApiError ? err : new ApiError({ message: err.message })
+        console.warn('Real Discord recorder notice, continuing:', parsedErr)
+        setBotError(`${parsedErr.userMessage} (Melanjutkan rekaman)`)
+      }
+    }
+
+    setIsApiPending(false)
+    setSecondsElapsed(0)
+    setCurrentStep('recording_active')
+  }
+
+  const handleStopRecording = async () => {
     setShowStopConfirm(false)
+    setIsApiPending(true)
+
+    if (selectedPlatform === 'Discord') {
+      try {
+        await discordApi.stopRecording()
+      } catch (err: any) {
+        console.warn('Stop recording backend notice:', err)
+      }
+    }
+
+    setIsApiPending(false)
     setCurrentStep('audio_processing')
   }
 
@@ -261,7 +443,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-zinc-300">
                   Judul Sesi Meeting
@@ -273,32 +455,198 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-zinc-300">
-                  Target Voice Channel / Room
-                </label>
-                <Input
-                  value={voiceChannel}
-                  onChange={(e) => setVoiceChannel(e.target.value)}
-                  placeholder="#room-name"
-                />
-              </div>
+              {selectedPlatform === 'Discord' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* Select Server/Guild */}
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-zinc-300">
+                      Pilih Server Discord (Guild)
+                    </label>
+                    {botStatus?.guilds && botStatus.guilds.length > 0 ? (
+                      <select
+                        value={selectedGuildId}
+                        onChange={(e) => handleGuildChange(e.target.value)}
+                        className="w-full h-9 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-200 focus:outline-none focus:border-zinc-700"
+                      >
+                        {botStatus.guilds.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.name} ({g.memberCount} member)
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <Input
+                        disabled
+                        value={isCheckingBot ? "Memeriksa server..." : "Tidak ada server terdeteksi"}
+                        className="text-xs text-zinc-500 bg-zinc-950"
+                      />
+                    )}
+                  </div>
+
+                  {/* Select Voice Channel (Auto-Scan) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+                        <Volume2 className="h-3.5 w-3.5 text-indigo-400" />
+                        Target Voice Channel (Auto-Pindai)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => loadGuildChannels(selectedGuildId)}
+                        disabled={isLoadingChannels}
+                        className="text-[10px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1 transition-colors"
+                        title="Pindai ulang voice channel di server"
+                      >
+                        <RotateCcw className={`h-2.5 w-2.5 ${isLoadingChannels ? 'animate-spin' : ''}`} />
+                        Pindai Ulang
+                      </button>
+                    </div>
+
+                    {voiceChannels.length > 0 ? (
+                      <select
+                        value={selectedChannelId}
+                        onChange={(e) => handleChannelSelect(e.target.value)}
+                        className="w-full h-9 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 font-medium focus:outline-none focus:border-zinc-600"
+                      >
+                        {voiceChannels.map((ch) => (
+                          <option key={ch.id} value={ch.id}>
+                            🔊 #{ch.name} {ch.memberCount > 0 ? `(${ch.memberCount} peserta di room)` : '(Kosong)'}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Input
+                          value={voiceChannel}
+                          onChange={(e) => {
+                            setVoiceChannel(e.target.value)
+                            setSelectedChannelId(e.target.value.replace(/[^0-9]/g, ''))
+                          }}
+                          placeholder={isLoadingChannels ? "Memindai kanal suara..." : "ID Voice Channel atau nama"}
+                          className="text-xs bg-zinc-950"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-zinc-300">
+                    Target Room / URL Meeting
+                  </label>
+                  <Input
+                    value={voiceChannel}
+                    onChange={(e) => setVoiceChannel(e.target.value)}
+                    placeholder="#room-name atau meeting URL"
+                  />
+                </div>
+              )}
+
+              {/* Live Preview: Anggota yang Hadir di Voice Channel */}
+              {selectedPlatform === 'Discord' && selectedChannelId && (
+                <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-900/40 space-y-2">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-zinc-300 flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-zinc-400" />
+                      Peserta di Voice Channel #{voiceChannel || 'Terpilih'} ({voiceMembers.length}):
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => fetchCurrentVoiceMembers()}
+                      disabled={isFetchingMembers}
+                      className="text-[10px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1"
+                    >
+                      <RotateCcw className={`h-2.5 w-2.5 ${isFetchingMembers ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </button>
+                  </div>
+
+                  {voiceMembers.length > 0 ? (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {voiceMembers.map((m) => (
+                        <div
+                          key={m.id}
+                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-800/80 border border-zinc-700/60 text-xs text-zinc-200"
+                        >
+                          {m.avatar ? (
+                            <img src={m.avatar} alt={m.name} className="h-4 w-4 rounded-full object-cover" />
+                          ) : (
+                            <span className="h-4 w-4 rounded-full bg-zinc-700 flex items-center justify-center text-[9px] font-bold">
+                              {m.name.charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span className="font-medium">{m.name}</span>
+                          <span className="text-[10px] text-zinc-400 font-mono">({m.role})</span>
+                          {m.isBot && <span className="text-[9px] bg-zinc-700 px-1 rounded text-zinc-300 font-mono">BOT</span>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-zinc-500 italic">
+                      ⚪ Belum ada peserta di voice room ini saat ini. Anda dapat langsung mulai, dan bot akan merekam suara begitu ada yang berbicara.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Audio Check */}
-            <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2">
+            {/* Discord Bot Status Check */}
+            <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Volume2 className="h-4 w-4 text-zinc-400" />
                   <span className="text-xs font-medium text-zinc-200">
-                    Audio Device &amp; Bot Standby
+                    Konektivitas Bot ({selectedPlatform})
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Bot Ready
-                </span>
+                {selectedPlatform === 'Discord' && (
+                  <div>
+                    {isCheckingBot ? (
+                      <span className="text-[11px] font-mono text-zinc-400 flex items-center gap-1">
+                        <RotateCcw className="h-3 w-3 animate-spin" /> Memeriksa Bot...
+                      </span>
+                    ) : botStatus?.online ? (
+                      <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Bot Online: {botStatus.user || 'Siap'}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                        Bot Offline / Standby
+                      </span>
+                    )}
+                  </div>
+                )}
+                {selectedPlatform !== 'Discord' && (
+                  <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    WebRTC Ready
+                  </span>
+                )}
               </div>
+
+              {selectedPlatform === 'Discord' && botStatus && !botStatus.online && botStatus.inviteUrl && (
+                <div className="text-[11px] text-amber-300/90 pt-1">
+                  Bot belum bergabung?{' '}
+                  <a
+                    href={botStatus.inviteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline text-amber-200 hover:text-white"
+                  >
+                    Undang Bot ke Server Discord Anda
+                  </a>
+                </div>
+              )}
+
+              {botError && (
+                <div className="p-2 rounded bg-amber-950/40 border border-amber-800/50 text-[11px] text-amber-200 flex items-center gap-2">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                  <span>{botError}</span>
+                </div>
+              )}
+
               <p className="text-[11px] text-zinc-400 leading-relaxed">
                 Bot JunAI akan mendengarkan setiap kanal audio peserta secara paralel. Sesuai PRD, file audio PCM mentah akan disimpan sementara sebelum digabung menjadi format WAV stereo.
               </p>
@@ -312,14 +660,12 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 Kembali
               </Button>
               <Button
-                onClick={() => {
-                  setSecondsElapsed(0)
-                  setCurrentStep('recording_active')
-                }}
+                onClick={handleStartRecording}
+                disabled={isApiPending}
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs px-4 gap-1.5 shadow-xs"
               >
-                <Radio className="h-3.5 w-3.5 text-red-600" />
-                Mulai Rekam Sekarang
+                <Radio className={`h-3.5 w-3.5 text-red-600 ${isApiPending ? 'animate-spin' : ''}`} />
+                {isApiPending ? 'Menghubungkan...' : 'Mulai Rekam Sekarang'}
               </Button>
             </div>
           </CardContent>
@@ -378,41 +724,114 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
 
               <div className="flex items-center justify-center gap-6 mt-4 text-[11px] text-zinc-400">
                 <div className="flex items-center gap-1.5">
-                  <Users className="h-3 w-3 text-zinc-400" />
-                  <span>5 Partisipan Berbicara</span>
+                  <Users className="h-3.5 w-3.5 text-zinc-400" />
+                  <span>
+                    {voiceMembers.length > 0
+                      ? `${voiceMembers.length} Anggota Hadir di Voice`
+                      : 'Menunggu Peserta Bergabung'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Sliders className="h-3 w-3 text-emerald-400" />
+                  <Sliders className="h-3.5 w-3.5 text-emerald-400" />
                   <span>Noise Suppression Aktif</span>
                 </div>
               </div>
             </div>
 
-            {/* Speaking Participants Live Tracker */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {[
-                { name: 'Dimas Wicaksono', role: 'Admin / PM', active: true },
-                { name: 'Siti Nurhaliza', role: 'Lead Eng', active: true },
-                { name: 'Budi Santoso', role: 'Designer', active: false },
-                { name: 'Reza Rahardian', role: 'Guest', active: false },
-              ].map((p, idx) => (
-                <div
-                  key={idx}
-                  className={`p-2.5 rounded-md border text-xs transition-colors ${
-                    p.active
-                      ? 'border-zinc-700 bg-zinc-900'
-                      : 'border-zinc-850 bg-zinc-950/60 opacity-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-zinc-200">{p.name}</span>
-                    {p.active && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    )}
-                  </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">{p.role}</span>
+            {/* Speaking Participants Live Tracker (Real Members dari Discord) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-semibold text-zinc-200">
+                    Anggota yang Hadir di Recorder ({voiceMembers.length})
+                  </span>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => fetchCurrentVoiceMembers()}
+                  disabled={isFetchingMembers}
+                  className="text-[11px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1 transition-colors"
+                >
+                  <RotateCcw className={`h-3 w-3 ${isFetchingMembers ? 'animate-spin' : ''}`} />
+                  Sinkron Peserta
+                </button>
+              </div>
+
+              {voiceMembers.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  {voiceMembers.map((p) => {
+                    const isSpeaking = Boolean(p.isSpeaking);
+                    return (
+                      <div
+                        key={p.id}
+                        className={`p-3 rounded-lg border text-xs transition-all duration-200 ${
+                          isSpeaking
+                            ? 'border-emerald-500/80 bg-emerald-950/20 shadow-xs'
+                            : 'border-zinc-800 bg-zinc-900/60'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          {p.avatar ? (
+                            <img
+                              src={p.avatar}
+                              alt={p.name}
+                              className="h-9 w-9 rounded-full border border-zinc-700 object-cover shrink-0"
+                            />
+                          ) : (
+                            <div className="h-9 w-9 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center font-bold text-xs text-zinc-200 shrink-0">
+                              {p.name.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-semibold text-zinc-100 truncate text-xs">
+                                {p.name}
+                              </span>
+                              {isSpeaking ? (
+                                <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-mono font-medium shrink-0 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-800/60">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                  Bicara
+                                </span>
+                              ) : p.isMuted ? (
+                                <span className="text-[10px] text-zinc-500 font-mono shrink-0">
+                                  Muted
+                                </span>
+                              ) : p.hasSpoken ? (
+                                <span className="text-[10px] text-zinc-400 font-mono shrink-0">
+                                  Aktif
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-zinc-500 font-mono shrink-0">
+                                  Standby
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between text-[11px] text-zinc-400 mt-1">
+                              <span className="truncate text-zinc-400 text-[10px]">@{p.username}</span>
+                              <span className="text-zinc-400 font-mono bg-zinc-850 px-1.5 py-0.2 rounded text-[10px] border border-zinc-800">
+                                {p.role}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-4 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/60 text-center space-y-1">
+                  <p className="text-xs text-zinc-300 font-medium">
+                    Belum ada anggota yang terdeteksi di voice channel
+                  </p>
+                  <p className="text-[11px] text-zinc-500">
+                    Buka Discord dan bergabunglah ke channel voice{' '}
+                    <span className="font-mono text-zinc-300">#{voiceChannel || 'terpilih'}</span>. Bot JunAI akan otomatis mendeteksi kehadiran peserta dan merekam suaranya secara real-time.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Controls Bar */}
@@ -543,20 +962,22 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
             <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2.5 max-h-52 overflow-y-auto">
               <div className="text-xs space-y-0.5">
                 <div className="font-medium text-zinc-200 flex items-center justify-between">
-                  <span>Dimas Wicaksono (PM)</span>
+                  <span>{voiceMembers[0]?.name || 'Dimas Wicaksono'} ({voiceMembers[0]?.role || 'PM'})</span>
                   <span className="text-[10px] text-zinc-500 font-mono">00:00:15</span>
                 </div>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Baik rekan-rekan, kita mulai pembahasan arsitektur frontend JunAI menggunakan Shadcn UI...
+                  Baik rekan-rekan, kita mulai pembahasan koordinasi teknis dan arsitektur rapat JunAI...
                 </p>
               </div>
               <div className="text-xs space-y-0.5">
                 <div className="font-medium text-zinc-200 flex items-center justify-between">
-                  <span>Siti Nurhaliza (Lead Eng)</span>
+                  <span>
+                    {voiceMembers[1]?.name || (voiceMembers[0] ? `${voiceMembers[0].name} (Konfirmasi)` : 'Siti Nurhaliza')} ({voiceMembers[1]?.role || 'Eng'})
+                  </span>
                   <span className="text-[10px] text-zinc-500 font-mono">00:01:05</span>
                 </div>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Untuk pipeline audio sudah diverifikasi, output WAV stereo bebas distorsi...
+                  Untuk pipeline audio sudah diverifikasi, output WAV stereo bebas distorsi dan siap dianalisis AI...
                 </p>
               </div>
             </div>

@@ -1,27 +1,244 @@
 const { discordClient } = require("../../config/discord");
+const {
+  activeSpeakers,
+  sessionSpeakers,
+  getActiveVoiceSession,
+} = require("../../services/discord/connectionVoice.service");
 
-const discordStatusController = async (req, res) => {
-  // Permission: View Channels (1024) + Connect (1048576) + Speak (2097152)
-  const REQUIRED_PERMISSIONS = "3146752";
-  const clientId = discordClient.user?.id ?? null;
+/**
+ * Format GuildMember object into safe JSON DTO with speaking status
+ */
+const formatVoiceMember = (m) => {
+  const isSpeaking = activeSpeakers.has(m.id);
+  const hasSpoken = sessionSpeakers.has(m.id);
+  const highestRole = m.roles?.highest?.name;
+  const roleName =
+    highestRole && highestRole !== "@everyone"
+      ? highestRole
+      : m.user?.bot
+      ? "Bot"
+      : "Peserta";
 
-  const inviteUrl = clientId
-    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=${REQUIRED_PERMISSIONS}&scope=bot`
-    : null;
-
-  return res.json({
-    online: discordClient.isReady(),
-    user: discordClient.user?.tag ?? null,
-    clientId,
-    // Daftar server yang sudah bisa diakses bot (GUILD_ID harus dari sini)
-    guilds: discordClient.guilds.cache.map((g) => ({
-      id: g.id,
-      name: g.name,
-      memberCount: g.memberCount,
-    })),
-    // Buka link ini untuk mengundang bot ke server baru
-    inviteUrl,
-  });
+  return {
+    id: m.id,
+    name: m.displayName || m.user?.username || m.id,
+    username: m.user?.username || m.displayName || m.id,
+    avatar: m.displayAvatarURL
+      ? m.displayAvatarURL({ size: 64 })
+      : m.user?.displayAvatarURL
+      ? m.user.displayAvatarURL({ size: 64 })
+      : null,
+    isBot: Boolean(m.user?.bot),
+    role: roleName,
+    isMuted: Boolean(m.voice?.selfMute || m.voice?.serverMute),
+    isDeaf: Boolean(m.voice?.selfDeaf || m.voice?.serverDeaf),
+    isSpeaking,
+    hasSpoken,
+  };
 };
 
-module.exports = { discordStatusController };
+/**
+ * Helper to extract voice channels and their current members from a guild
+ */
+const getGuildVoiceChannels = async (guild) => {
+  let channels = guild.channels.cache;
+  if (channels.size === 0) {
+    try {
+      channels = await guild.channels.fetch();
+    } catch (e) {
+      channels = guild.channels.cache;
+    }
+  }
+
+  const voiceChannels = [];
+  channels.forEach((ch) => {
+    if (ch && (ch.isVoiceBased?.() || ch.type === 2)) {
+      const channelMembers = ch.members ? ch.members.map(formatVoiceMember) : [];
+      voiceChannels.push({
+        id: ch.id,
+        name: ch.name,
+        type: ch.type,
+        memberCount: channelMembers.length,
+        members: channelMembers,
+      });
+    }
+  });
+
+  return voiceChannels;
+};
+
+/**
+ * GET /discord/status
+ * Returns bot online state, user tag, client ID, guilds with auto-scanned voice channels
+ */
+const discordStatusController = async (req, res) => {
+  try {
+    const isReady = discordClient.isReady();
+    const REQUIRED_PERMISSIONS = "3146752";
+    const clientId = discordClient.user?.id ?? null;
+
+    const inviteUrl = clientId
+      ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=${REQUIRED_PERMISSIONS}&scope=bot`
+      : null;
+
+    // Scan guilds and their voice channels automatically
+    const guilds = isReady
+      ? await Promise.all(
+          discordClient.guilds.cache.map(async (g) => {
+            const channels = await getGuildVoiceChannels(g);
+            return {
+              id: g.id,
+              name: g.name,
+              memberCount: g.memberCount,
+              channels,
+            };
+          })
+        )
+      : [];
+
+    return res.json({
+      online: isReady,
+      user: discordClient.user?.tag ?? null,
+      clientId,
+      guilds,
+      activeVoiceSession: getActiveVoiceSession(),
+      inviteUrl,
+    });
+  } catch (error) {
+    console.error("discordStatusController error:", error);
+    return res.status(500).json({
+      message: "Gagal mengambil status Discord",
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * GET /discord/channels?guildId=...
+ * Scans and returns all voice channels in a specific guild
+ */
+const getVoiceChannelsController = async (req, res) => {
+  try {
+    if (!discordClient.isReady()) {
+      return res.status(503).json({
+        message: "Discord bot belum siap atau offline",
+        channels: [],
+      });
+    }
+
+    const guildId =
+      req.query.guildId ||
+      discordClient.guilds.cache.first()?.id ||
+      process.env.GUILD_ID;
+
+    if (!guildId) {
+      return res.status(400).json({
+        message: "guildId diperlukan untuk memindai voice channels",
+        channels: [],
+      });
+    }
+
+    let guild = discordClient.guilds.cache.get(guildId);
+    if (!guild) {
+      try {
+        guild = await discordClient.guilds.fetch(guildId);
+      } catch (err) {
+        return res.status(404).json({
+          message: `Server/Guild dengan ID ${guildId} tidak ditemukan`,
+          channels: [],
+        });
+      }
+    }
+
+    const channels = await getGuildVoiceChannels(guild);
+
+    return res.json({
+      guildId,
+      guildName: guild.name,
+      channels,
+    });
+  } catch (error) {
+    console.error("getVoiceChannelsController error:", error);
+    return res.status(500).json({
+      message: "Gagal memindai channel Discord",
+      error: error.message,
+      channels: [],
+    });
+  }
+};
+
+/**
+ * GET /discord/voice-members?guildId=...&channelId=...
+ * Returns real members currently present in the voice channel with real-time speaking status
+ */
+const getVoiceMembersController = async (req, res) => {
+  try {
+    if (!discordClient.isReady()) {
+      return res.status(503).json({
+        message: "Discord bot offline",
+        count: 0,
+        members: [],
+      });
+    }
+
+    const activeSession = getActiveVoiceSession();
+    const guildId =
+      req.query.guildId || activeSession?.guildId || process.env.GUILD_ID;
+    const channelId =
+      req.query.channelId ||
+      activeSession?.channelId ||
+      process.env.VOICE_CHANNEL_ID;
+
+    if (!channelId) {
+      return res.status(400).json({
+        message: "channelId diperlukan untuk melihat peserta voice channel",
+        count: 0,
+        members: [],
+      });
+    }
+
+    let channel = discordClient.channels.cache.get(channelId);
+    if (!channel) {
+      try {
+        channel = await discordClient.channels.fetch(channelId);
+      } catch (e) {
+        // channel not found in cache or fetch
+      }
+    }
+
+    if (!channel) {
+      return res.status(404).json({
+        message: `Voice channel dengan ID "${channelId}" tidak ditemukan`,
+        count: 0,
+        members: [],
+      });
+    }
+
+    const members = channel.members
+      ? channel.members.map(formatVoiceMember)
+      : [];
+
+    return res.json({
+      channelId,
+      channelName: channel.name,
+      guildId: channel.guild?.id || guildId,
+      guildName: channel.guild?.name || "",
+      count: members.length,
+      members,
+    });
+  } catch (error) {
+    console.error("getVoiceMembersController error:", error);
+    return res.status(500).json({
+      message: "Gagal mengambil daftar peserta voice channel",
+      error: error.message,
+      count: 0,
+      members: [],
+    });
+  }
+};
+
+module.exports = {
+  discordStatusController,
+  getVoiceChannelsController,
+  getVoiceMembersController,
+};

@@ -1,16 +1,19 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   Radio,
   FileCheck,
   Clock,
   ArrowRight,
+  RotateCw,
+  Bell,
 } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { mockNotifications } from '@/data/mockData'
-import type { NotificationItem } from '@/types'
+import type { NotificationItem, NotificationType } from '@/types'
+import { notificationsApi, ApiError, NotificationDto } from '@/services/api'
 
 interface NotificationsScreenProps {
   onViewDoc?: (docId: string) => void
@@ -21,12 +24,61 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
 }) => {
   const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications)
   const [selectedNotif, setSelectedNotif] = useState<NotificationItem | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null)
 
-  const markAllAsRead = () => {
+  const mapBackendNotifToFrontend = (dto: NotificationDto): NotificationItem => {
+    return {
+      id: String(dto.id),
+      title: dto.title,
+      message: dto.message,
+      type: dto.type as NotificationType,
+      timestamp: dto.created_at ? new Date(dto.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Baru saja',
+      read: dto.is_read,
+    }
+  }
+
+  const fetchNotifications = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const res = await notificationsApi.getNotifications({ page: 1, limit: 30 })
+      if (res.data && res.data.length > 0) {
+        setNotifications(res.data.map(mapBackendNotifToFrontend))
+        setIsBackendConnected(true)
+      } else {
+        setIsBackendConnected(false)
+      }
+    } catch (err) {
+      console.warn('Backend notification fetch notice:', err)
+      setIsBackendConnected(false)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchNotifications()
+  }, [fetchNotifications])
+
+  const markAllAsRead = async () => {
+    if (isBackendConnected) {
+      try {
+        await notificationsApi.markAllAsRead(1) // Default user 1
+      } catch (err) {
+        console.warn('Failed to mark all as read in backend:', err)
+      }
+    }
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
   }
 
-  const markAsRead = (id: string) => {
+  const markAsRead = async (id: string) => {
+    if (id && isBackendConnected) {
+      try {
+        await notificationsApi.markAsRead(id)
+      } catch (err) {
+        console.warn('Failed to mark as read in backend:', err)
+      }
+    }
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     )

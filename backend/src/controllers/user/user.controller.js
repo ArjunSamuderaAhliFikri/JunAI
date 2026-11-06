@@ -30,7 +30,7 @@ const getUsers = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/users/:id
  */
 const getUserById = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const user = await userService.findUserById(id);
 
   return sendSuccess(res, {
@@ -58,7 +58,7 @@ const createUser = asyncHandler(async (req, res) => {
  * @route   PUT /api/v1/users/:id
  */
 const updateUser = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const user = await userService.updateUser(id, req.body);
 
   return sendSuccess(res, {
@@ -72,7 +72,7 @@ const updateUser = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/users/:id
  */
 const deleteUser = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   await userService.softDeleteUser(id);
 
   return sendSuccess(res, {

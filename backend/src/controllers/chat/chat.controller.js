@@ -12,7 +12,7 @@ const { asyncHandler } = require("../../middleware/asyncHandler.middleware");
 const getChatHistories = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
-  const userId = req.query.userId ? parseInt(req.query.userId) : null;
+  const userId = req.query.userId || null;
 
   const { histories, total } = await chatService.findAllChatHistories({
     page,
@@ -34,7 +34,7 @@ const getChatHistories = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/chats/:id
  */
 const getChatHistoryById = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const history = await chatService.findChatHistoryById(id);
 
   return sendSuccess(res, {
@@ -62,7 +62,7 @@ const createChatHistory = asyncHandler(async (req, res) => {
  * @route   POST /api/v1/chats/:id/messages
  */
 const addChatMessage = asyncHandler(async (req, res) => {
-  const parentChatId = parseInt(req.params.id);
+  const parentChatId = req.params.id;
 
   const detail = await chatService.addChatDetail({
     ...req.body,
@@ -81,7 +81,7 @@ const addChatMessage = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/chats/:id
  */
 const deleteChatHistory = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   await chatService.softDeleteChatHistory(id);
 
   return sendSuccess(res, {

@@ -11,7 +11,10 @@ dotenv.config();
 const { initSocket } = require("./src/config/socket");
 
 // Database & Scheduler
-const { startReminderScheduler, stopReminderScheduler } = require("./src/services/notification/reminderScheduler.service");
+const {
+  startReminderScheduler,
+  stopReminderScheduler,
+} = require("./src/services/notification/reminderScheduler.service");
 
 // Middleware
 const { errorHandler } = require("./src/middleware/errorHandler.middleware");
@@ -22,9 +25,17 @@ const apiRoutes = require("./src/routes");
 // Discord & Legacy configs
 const { upload } = require("./src/config/multer");
 const { discordClient } = require("./src/config/discord");
-const { discordStatusController } = require("./src/controllers/discord/discord.controller");
-const { summarizeMeetingController } = require("./src/controllers/gemini/summarizeMeeting.controller");
-const { joinVoiceController } = require("./src/controllers/discord/joinVoice.controller");
+const {
+  discordStatusController,
+  getVoiceChannelsController,
+  getVoiceMembersController,
+} = require("./src/controllers/discord/discord.controller");
+const {
+  summarizeMeetingController,
+} = require("./src/controllers/gemini/summarizeMeeting.controller");
+const {
+  joinVoiceController,
+} = require("./src/controllers/discord/joinVoice.controller");
 const {
   startRecordingController,
   stopRecordingController,
@@ -33,10 +44,32 @@ const {
 const app = express();
 const server = http.createServer(app);
 
+BigInt.prototype.toJSON = function () {
+  return this.toString();
+};
+
 // Initialize Socket.IO
 initSocket(server);
 
 const port = process.env.PORT || 4000;
+
+// CORS Middleware
+app.use((req, res, next) => {
+  const allowedOrigin = process.env.CORS_ORIGIN || "*";
+  res.header("Access-Control-Allow-Origin", allowedOrigin);
+  res.header(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  );
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization",
+  );
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200);
+  }
+  next();
+});
 
 // Body Parsers & Static Files
 app.use(express.urlencoded({ extended: true }));
@@ -49,7 +82,7 @@ if (process.env.DISCORD_TOKEN) {
     console.warn("⚠️ [Discord] Login warning:", err.message);
   });
 
-  discordClient.once("ready", () => {
+  discordClient.once("clientReady", () => {
     console.log("🤖 Discord bot is ready!");
     console.log("Guild count :", discordClient.guilds.cache.size);
     discordClient.guilds.cache.forEach((guild) => {
@@ -68,10 +101,16 @@ app.use("/api/v1", apiRoutes);
 
 // Discord & Meeting recording endpoints
 app.get("/discord/status", discordStatusController);
+app.get("/discord/channels", getVoiceChannelsController);
+app.get("/discord/voice-members", getVoiceMembersController);
 app.post("/discord/join-voice", joinVoiceController);
 app.post("/discord/start-recording", startRecordingController);
 app.post("/discord/stop-recording", stopRecordingController);
-app.post("/summarize-meeting", upload.single("audio"), summarizeMeetingController);
+app.post(
+  "/summarize-meeting",
+  upload.single("audio"),
+  summarizeMeetingController,
+);
 
 // Global Error Handler (MUST be placed after all routes)
 app.use(errorHandler);

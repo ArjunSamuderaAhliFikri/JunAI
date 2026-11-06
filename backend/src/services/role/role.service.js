@@ -19,7 +19,7 @@ const findAllRoles = async () => {
 
 const findRoleById = async (id) => {
   const role = await prisma.role.findUnique({
-    where: { id },
+    where: { id: String(id) },
     include: {
       _count: { select: { users: true } },
     },
@@ -33,6 +33,7 @@ const findRoleById = async (id) => {
 };
 
 const createRole = async (data) => {
+  console.log("Data Role : ", data);
   return prisma.role.create({ data });
 };
 
@@ -40,7 +41,7 @@ const updateRole = async (id, data) => {
   await findRoleById(id);
 
   return prisma.role.update({
-    where: { id },
+    where: { id: String(id) },
     data,
   });
 };
@@ -48,7 +49,7 @@ const updateRole = async (id, data) => {
 const deleteRole = async (id) => {
   await findRoleById(id);
 
-  return prisma.role.delete({ where: { id } });
+  return prisma.role.delete({ where: { id: String(id) } });
 };
 
 module.exports = {

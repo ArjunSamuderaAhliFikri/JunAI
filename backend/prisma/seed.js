@@ -1,7 +1,14 @@
 /** @format */
 
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+require("dotenv/config");
+const { PrismaClient } = require("../src/generated/prisma");
+const { PrismaPg } = require("@prisma/adapter-pg");
+
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("🌱 Starting database seeding...");
@@ -9,7 +16,10 @@ async function main() {
   // 1. Seed Roles
   const adminRole = await prisma.role.upsert({
     where: { code: "ADMIN" },
-    update: {},
+    update: {
+      name: "Administrator",
+      is_active: true,
+    },
     create: {
       name: "Administrator",
       code: "ADMIN",
@@ -19,7 +29,10 @@ async function main() {
 
   const memberRole = await prisma.role.upsert({
     where: { code: "MEMBER" },
-    update: {},
+    update: {
+      name: "Team Member",
+      is_active: true,
+    },
     create: {
       name: "Team Member",
       code: "MEMBER",
@@ -27,12 +40,45 @@ async function main() {
     },
   });
 
-  console.log("✅ Roles seeded:", { adminRole: adminRole.name, memberRole: memberRole.name });
+  const leadRole = await prisma.role.upsert({
+    where: { code: "LEAD" },
+    update: {
+      name: "Project Lead",
+      is_active: true,
+    },
+    create: {
+      name: "Project Lead",
+      code: "LEAD",
+      is_active: true,
+    },
+  });
+
+  const guestRole = await prisma.role.upsert({
+    where: { code: "GUEST" },
+    update: {
+      name: "Guest",
+      is_active: true,
+    },
+    create: {
+      name: "Guest",
+      code: "GUEST",
+      is_active: true,
+    },
+  });
+
+  console.log("✅ Roles seeded:", {
+    admin: adminRole.name,
+    member: memberRole.name,
+    lead: leadRole.name,
+    guest: guestRole.name,
+  });
 
   // 2. Seed Default User
   const defaultUser = await prisma.user.upsert({
     where: { email: "admin@junai.local" },
-    update: {},
+    update: {
+      role_id: adminRole.id,
+    },
     create: {
       username: "admin_junai",
       email: "admin@junai.local",
@@ -43,7 +89,7 @@ async function main() {
     },
   });
 
-  console.log("✅ Default user seeded:", defaultUser.username);
+  console.log("✅ Default user seeded:", defaultUser.username, "(ID:", defaultUser.id, ")");
 
   // 3. Seed Sample Reminder
   const sampleReminder = await prisma.reminder.create({

@@ -22,7 +22,7 @@ const getRoles = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/roles/:id
  */
 const getRoleById = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const role = await roleService.findRoleById(id);
 
   return sendSuccess(res, {
@@ -50,7 +50,7 @@ const createRole = asyncHandler(async (req, res) => {
  * @route   PUT /api/v1/roles/:id
  */
 const updateRole = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const role = await roleService.updateRole(id, req.body);
 
   return sendSuccess(res, {
@@ -64,7 +64,7 @@ const updateRole = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/roles/:id
  */
 const deleteRole = asyncHandler(async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   await roleService.deleteRole(id);
 
   return sendSuccess(res, {

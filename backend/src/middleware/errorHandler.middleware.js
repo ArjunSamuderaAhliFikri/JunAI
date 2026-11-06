@@ -23,6 +23,14 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err.code === "P2003") {
+    const field = err.meta?.field_name || "relasi database";
+    return sendError(res, {
+      message: `Relasi tidak valid: Foreign key constraint gagal pada field '${field}'. Pastikan data referensi (misal role atau user) sudah ada di database.`,
+      statusCode: 400,
+    });
+  }
+
   if (err.code === "P2025") {
     return sendError(res, {
       message: "Data yang diminta tidak ditemukan",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState } from "react";
 import {
   Search,
   FileText,
@@ -11,69 +11,93 @@ import {
   History,
   FileCheck,
   Check,
-} from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import { mockDocuments } from '@/data/mockData'
-import type { DocumentItem } from '@/types'
+} from "lucide-react";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { mockDocuments } from "@/data/mockData";
+import type { DocumentItem } from "@/types";
 
 interface DocumentsScreenProps {
-  initialDocId?: string | null
-  onBackToDashboard: () => void
+  initialDocId?: string | null;
+  onBackToDashboard: () => void;
 }
 
 export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
   initialDocId,
 }) => {
-  const [documents, setDocuments] = useState<DocumentItem[]>(mockDocuments)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [formatFilter, setFormatFilter] = useState<'ALL' | 'PDF' | 'TXT'>('ALL')
+  const [documents, setDocuments] = useState<DocumentItem[]>(mockDocuments);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [formatFilter, setFormatFilter] = useState<"ALL" | "PDF" | "TXT">(
+    "ALL",
+  );
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(
     initialDocId
       ? mockDocuments.find((d) => d.id === initialDocId) || mockDocuments[0]
-      : null
-  )
+      : null,
+  );
 
   // Export Modals (S-20, S-21, S-22, S-23)
-  const [showExportPdf, setShowExportPdf] = useState(false)
-  const [showExportTxt, setShowExportTxt] = useState(false)
-  const [showDownloadAlert, setShowDownloadAlert] = useState<string | null>(null)
-  const [showDocHistory, setShowDocHistory] = useState(false)
+  const [showExportPdf, setShowExportPdf] = useState(false);
+  const [showExportTxt, setShowExportTxt] = useState(false);
+  const [showDownloadAlert, setShowDownloadAlert] = useState<string | null>(
+    null,
+  );
+  const [showDocHistory, setShowDocHistory] = useState(false);
 
   const filteredDocs = documents.filter((doc) => {
     const matchesSearch =
       doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.summary.toLowerCase().includes(searchQuery.toLowerCase())
+      doc.summary.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesFormat =
-      formatFilter === 'ALL'
+      formatFilter === "ALL"
         ? true
-        : doc.format === formatFilter || doc.format === 'BOTH'
+        : doc.format === formatFilter || doc.format === "BOTH";
 
-    return matchesSearch && matchesFormat
-  })
+    return matchesSearch && matchesFormat;
+  });
 
   const handleToggleTask = (taskIndex: number) => {
-    if (!selectedDoc) return
-    const updated = { ...selectedDoc }
-    const currentStatus = updated.actionItems[taskIndex].status
+    if (!selectedDoc) return;
+    const updated = { ...selectedDoc };
+    const currentStatus = updated.actionItems[taskIndex].status;
     updated.actionItems[taskIndex].status =
-      currentStatus === 'Completed' ? 'Pending' : 'Completed'
-    setSelectedDoc(updated)
+      currentStatus === "Completed" ? "Pending" : "Completed";
+    setSelectedDoc(updated);
     setDocuments((prev) =>
-      prev.map((d) => (d.id === updated.id ? updated : d))
-    )
-  }
+      prev.map((d) => (d.id === updated.id ? updated : d)),
+    );
+  };
 
-  const handleDownloadFile = (format: 'PDF' | 'TXT') => {
-    if (!selectedDoc) return
+  const handleDownloadFile = (format: "PDF" | "TXT") => {
+    if (!selectedDoc) return;
 
-    if (format === 'TXT') {
+    if (format === "TXT") {
       const content = `=========================================
 JUNAI MEETING SUMMARY - ${selectedDoc.title}
 =========================================
@@ -84,35 +108,37 @@ Author: ${selectedDoc.author}
 ${selectedDoc.summary}
 
 [KEPUTUSAN UTAMA]
-${selectedDoc.keyDecisions.map((kd, idx) => `${idx + 1}. ${kd}`).join('\n')}
+${selectedDoc.keyDecisions.map((kd, idx) => `${idx + 1}. ${kd}`).join("\n")}
 
 [ACTION ITEMS]
 ${selectedDoc.actionItems
   .map(
     (a) =>
-      `[${a.status === 'Completed' ? 'X' : ' '}] ${a.task} (PIC: ${a.assignee}, Deadline: ${a.deadline})`
+      `[${a.status === "Completed" ? "X" : " "}] ${a.task} (PIC: ${a.assignee}, Deadline: ${a.deadline})`,
   )
-  .join('\n')}
+  .join("\n")}
 
 [TRANSKRIPSI]
 ${selectedDoc.transcription
   .map((t) => `[${t.timestamp}] ${t.speaker}: ${t.text}`)
-  .join('\n')}
-`
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${selectedDoc.title.replace(/\s+/g, '_')}.txt`
-      link.click()
-      URL.revokeObjectURL(url)
+  .join("\n")}
+`;
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${selectedDoc.title.replace(/\s+/g, "_")}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
     }
 
-    setShowExportPdf(false)
-    setShowExportTxt(false)
-    setShowDownloadAlert(`Dokumen ${selectedDoc.title} format ${format} berhasil diunduh.`)
-    setTimeout(() => setShowDownloadAlert(null), 4000)
-  }
+    setShowExportPdf(false);
+    setShowExportTxt(false);
+    setShowDownloadAlert(
+      `Dokumen ${selectedDoc.title} format ${format} berhasil diunduh.`,
+    );
+    setTimeout(() => setShowDownloadAlert(null), 4000);
+  };
 
   return (
     <div className="max-w-5xl mx-auto space-y-5 pb-20">
@@ -140,38 +166,39 @@ ${selectedDoc.transcription
               <div>
                 <CardTitle>S-18: Daftar Dokumen AI</CardTitle>
                 <CardDescription>
-                  Koleksi rangkuman cerdas, keputusan, dan transkrip hasil meeting.
+                  Koleksi rangkuman cerdas, keputusan, dan transkrip hasil
+                  meeting.
                 </CardDescription>
               </div>
 
               {/* Format Filter Tabs */}
               <div className="flex items-center gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-medium">
                 <button
-                  onClick={() => setFormatFilter('ALL')}
+                  onClick={() => setFormatFilter("ALL")}
                   className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === 'ALL'
-                      ? 'bg-zinc-800 text-zinc-100 font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                    formatFilter === "ALL"
+                      ? "bg-zinc-800 text-zinc-100 font-semibold"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   Semua
                 </button>
                 <button
-                  onClick={() => setFormatFilter('PDF')}
+                  onClick={() => setFormatFilter("PDF")}
                   className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === 'PDF'
-                      ? 'bg-zinc-800 text-zinc-100 font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                    formatFilter === "PDF"
+                      ? "bg-zinc-800 text-zinc-100 font-semibold"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   PDF
                 </button>
                 <button
-                  onClick={() => setFormatFilter('TXT')}
+                  onClick={() => setFormatFilter("TXT")}
                   className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === 'TXT'
-                      ? 'bg-zinc-800 text-zinc-100 font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                    formatFilter === "TXT"
+                      ? "bg-zinc-800 text-zinc-100 font-semibold"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   TXT
@@ -204,7 +231,10 @@ ${selectedDoc.transcription
               <TableBody>
                 {filteredDocs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-zinc-500">
+                    <TableCell
+                      colSpan={5}
+                      className="text-center py-8 text-zinc-500"
+                    >
                       Tidak ada dokumen yang sesuai dengan pencarian.
                     </TableCell>
                   </TableRow>
@@ -226,7 +256,10 @@ ${selectedDoc.transcription
                         {doc.createdAt}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px] font-mono border-zinc-800 text-zinc-400">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] font-mono border-zinc-800 text-zinc-400"
+                        >
                           {doc.format}
                         </Badge>
                       </TableCell>
@@ -276,14 +309,16 @@ ${selectedDoc.transcription
                 size="sm"
                 className="text-xs gap-1.5"
               >
-                <FileText className="h-3.5 w-3.5 text-zinc-400" /> S-21 Ekspor TXT
+                <FileText className="h-3.5 w-3.5 text-zinc-400" /> S-21 Ekspor
+                TXT
               </Button>
               <Button
                 onClick={() => setShowExportPdf(true)}
                 size="sm"
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5 shadow-xs"
               >
-                <Download className="h-3.5 w-3.5 text-zinc-950" /> S-20 Ekspor PDF
+                <Download className="h-3.5 w-3.5 text-zinc-950" /> S-20 Ekspor
+                PDF
               </Button>
             </div>
           </div>
@@ -294,7 +329,10 @@ ${selectedDoc.transcription
               <Card>
                 <CardHeader className="border-b border-zinc-850 pb-4">
                   <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="border-zinc-800 text-zinc-300 font-mono text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="border-zinc-800 text-zinc-300 font-mono text-[10px]"
+                    >
                       Gemini Flash
                     </Badge>
                     <span className="text-[10px] text-zinc-500 font-mono">
@@ -309,7 +347,8 @@ ${selectedDoc.transcription
                       <UserIcon className="h-3.5 w-3.5" /> {selectedDoc.author}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" /> {selectedDoc.createdAt}
+                      <Calendar className="h-3.5 w-3.5" />{" "}
+                      {selectedDoc.createdAt}
                     </span>
                   </div>
                 </CardHeader>
@@ -340,7 +379,9 @@ ${selectedDoc.transcription
                           <span className="h-4 w-4 rounded bg-zinc-800 text-zinc-300 font-mono flex items-center justify-center shrink-0 text-[10px]">
                             {idx + 1}
                           </span>
-                          <span className="leading-relaxed text-[11px]">{kd}</span>
+                          <span className="leading-relaxed text-[11px]">
+                            {kd}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -354,23 +395,23 @@ ${selectedDoc.transcription
                     </h4>
                     <div className="space-y-1.5">
                       {selectedDoc.actionItems.map((item, idx) => {
-                        const isDone = item.status === 'Completed'
+                        const isDone = item.status === "Completed";
                         return (
                           <div
                             key={idx}
                             onClick={() => handleToggleTask(idx)}
                             className={`p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-3 cursor-pointer ${
                               isDone
-                                ? 'bg-zinc-950/60 border-zinc-850 opacity-50'
-                                : 'bg-zinc-900/50 border-zinc-800 hover:border-zinc-700'
+                                ? "bg-zinc-950/60 border-zinc-850 opacity-50"
+                                : "bg-zinc-900/50 border-zinc-800 hover:border-zinc-700"
                             }`}
                           >
                             <div className="flex items-start gap-2.5">
                               <div
                                 className={`mt-0.5 h-3.5 w-3.5 rounded flex items-center justify-center border transition-colors ${
                                   isDone
-                                    ? 'bg-zinc-200 border-zinc-200 text-zinc-950'
-                                    : 'border-zinc-700 bg-zinc-900'
+                                    ? "bg-zinc-200 border-zinc-200 text-zinc-950"
+                                    : "border-zinc-700 bg-zinc-900"
                                 }`}
                               >
                                 {isDone && <Check className="h-3 w-3" />}
@@ -379,31 +420,32 @@ ${selectedDoc.transcription
                                 <p
                                   className={`text-xs ${
                                     isDone
-                                      ? 'line-through text-zinc-500'
-                                      : 'text-zinc-200 font-medium'
+                                      ? "line-through text-zinc-500"
+                                      : "text-zinc-200 font-medium"
                                   }`}
                                 >
                                   {item.task}
                                 </p>
                                 <span className="text-[10px] text-zinc-500 font-mono">
-                                  PIC: {item.assignee} • Tenggat: {item.deadline}
+                                  PIC: {item.assignee} • Tenggat:{" "}
+                                  {item.deadline}
                                 </span>
                               </div>
                             </div>
                             <Badge
                               variant={
-                                item.priority === 'High'
-                                  ? 'destructive'
-                                  : item.priority === 'Medium'
-                                  ? 'warning'
-                                  : 'secondary'
+                                item.priority === "High"
+                                  ? "destructive"
+                                  : item.priority === "Medium"
+                                    ? "warning"
+                                    : "secondary"
                               }
                               className="text-[9px] px-1.5 py-0"
                             >
                               {item.priority}
                             </Badge>
                           </div>
-                        )
+                        );
                       })}
                     </div>
                   </div>
@@ -450,7 +492,9 @@ ${selectedDoc.transcription
                 </CardHeader>
                 <CardContent className="text-xs text-zinc-400 space-y-1.5">
                   <p>• Terbuka untuk seluruh peserta rapat yang diundang.</p>
-                  <p>• Format ekspor PDF &amp; TXT tersedia untuk semua role.</p>
+                  <p>
+                    • Format ekspor PDF &amp; TXT tersedia untuk semua role.
+                  </p>
                   <p>• Audit log versi tersimpan otomatis.</p>
                 </CardContent>
               </Card>
@@ -465,14 +509,18 @@ ${selectedDoc.transcription
           <DialogHeader>
             <DialogTitle>S-20: Ekspor Rangkuman ke PDF</DialogTitle>
             <DialogDescription>
-              Buat dokumen PDF resmi dengan tata letak eksekutif dan transkrip terstruktur.
+              Buat dokumen PDF resmi dengan tata letak eksekutif dan transkrip
+              terstruktur.
             </DialogDescription>
           </DialogHeader>
 
           <div className="my-2 p-3 bg-zinc-900 rounded-lg border border-zinc-800 text-xs text-zinc-300">
-            <span className="font-medium text-zinc-200">Tata Letak Laporan PDF</span>
+            <span className="font-medium text-zinc-200">
+              Tata Letak Laporan PDF
+            </span>
             <p className="text-zinc-400 mt-1">
-              A4 Portrait • Font Inter • Lampiran Action Items &amp; Timestamp Diarization.
+              A4 Portrait • Font Inter • Lampiran Action Items &amp; Timestamp
+              Diarization.
             </p>
           </div>
 
@@ -481,7 +529,7 @@ ${selectedDoc.transcription
               Batal
             </Button>
             <Button
-              onClick={() => handleDownloadFile('PDF')}
+              onClick={() => handleDownloadFile("PDF")}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium"
             >
               Unduh Berkas PDF Sekarang
@@ -496,7 +544,8 @@ ${selectedDoc.transcription
           <DialogHeader>
             <DialogTitle>S-21: Ekspor Rangkuman ke TXT</DialogTitle>
             <DialogDescription>
-              Format teks murni berukuran ringan, cocok untuk catatan pribadi atau dokumentasi Git.
+              Format teks murni berukuran ringan, cocok untuk catatan pribadi
+              atau dokumentasi Git.
             </DialogDescription>
           </DialogHeader>
 
@@ -509,7 +558,7 @@ ${selectedDoc.transcription
               Batal
             </Button>
             <Button
-              onClick={() => handleDownloadFile('TXT')}
+              onClick={() => handleDownloadFile("TXT")}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium"
             >
               Unduh Berkas TXT Sekarang
@@ -524,7 +573,8 @@ ${selectedDoc.transcription
           <DialogHeader>
             <DialogTitle>S-23: Riwayat &amp; Audit Trail Dokumen</DialogTitle>
             <DialogDescription>
-              Log aktivitas generate, perubahan status checklist, dan pengunduhan berkas.
+              Log aktivitas generate, perubahan status checklist, dan
+              pengunduhan berkas.
             </DialogDescription>
           </DialogHeader>
 
@@ -532,17 +582,25 @@ ${selectedDoc.transcription
             <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
               <div className="flex justify-between font-medium text-zinc-200">
                 <span>Rangkuman Di-generate (Gemini)</span>
-                <span className="text-[10px] text-zinc-500 font-mono">17 Okt, 15:30</span>
+                <span className="text-[10px] text-zinc-500 font-mono">
+                  17 Okt, 15:30
+                </span>
               </div>
-              <p className="text-zinc-400 mt-0.5 text-[11px]">Versi 1.0 dibuat otomatis.</p>
+              <p className="text-zinc-400 mt-0.5 text-[11px]">
+                Versi 1.0 dibuat otomatis.
+              </p>
             </div>
 
             <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
               <div className="flex justify-between font-medium text-zinc-200">
                 <span>Action Item Diselesaikan</span>
-                <span className="text-[10px] text-zinc-500 font-mono">17 Okt, 16:10</span>
+                <span className="text-[10px] text-zinc-500 font-mono">
+                  17 Okt, 16:10
+                </span>
               </div>
-              <p className="text-zinc-400 mt-0.5 text-[11px]">Siti Nurhaliza menandai tugas PCM ke WAV selesai.</p>
+              <p className="text-zinc-400 mt-0.5 text-[11px]">
+                Siti Nurhaliza menandai tugas PCM ke WAV selesai.
+              </p>
             </div>
           </div>
 
@@ -560,5 +618,5 @@ ${selectedDoc.transcription
         <span className="font-mono">Ekspor PDF &amp; TXT</span>
       </div>
     </div>
-  )
-}
+  );
+};
