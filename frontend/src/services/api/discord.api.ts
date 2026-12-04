@@ -76,7 +76,9 @@ export const createDiscordApi = (client: FetchApiClient = apiClient) => ({
   summarizeMeeting: (options: {
     audioFile?: File | Blob;
     sessionId?: string;
-    userId?: number;
+    userId?: number | string;
+    title?: string;
+    meetingTitle?: string;
   }): Promise<SummarizeMeetingResponseDto> => {
     const formData = new FormData();
 
@@ -89,10 +91,14 @@ export const createDiscordApi = (client: FetchApiClient = apiClient) => ({
     if (options.userId) {
       formData.append('userId', String(options.userId));
     }
+    if (options.title || options.meetingTitle) {
+      formData.append('title', options.title || options.meetingTitle || '');
+      formData.append('meetingTitle', options.meetingTitle || options.title || '');
+    }
 
     // Processing Gemini AI & PDF rendering may take longer than standard requests
     return client.upload<SummarizeMeetingResponseDto>('/summarize-meeting', formData, {
-      timeoutMs: 120000, // 2 minutes
+      timeoutMs: 300000, // 5 minutes (long meeting audio + PDF rendering)
     });
   },
 });

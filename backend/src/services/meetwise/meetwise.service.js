@@ -27,6 +27,11 @@ const findAllDocuments = async ({ page = 1, limit = 10, search = "" }) => {
         author: {
           select: { id: true, username: true, email: true, profile_picture: true },
         },
+        document_histories: {
+          where: { is_deleted: false },
+          orderBy: { created_at: "desc" },
+          take: 1,
+        },
       },
       orderBy: { created_at: "desc" },
     }),
@@ -54,15 +59,54 @@ const findDocumentById = async (id) => {
     throw new NotFoundError("Document");
   }
 
-  return document;
+  return {
+    ...document,
+    text: document.text || document.document_histories?.[0]?.text || null,
+  };
 };
 
 const createDocument = async (data) => {
+  let { text, author_id, name_document, ...rest } = data;
+
+  // Resolve author_id if missing or invalid
+  if (author_id) {
+    const userExists = await prisma.user.findUnique({ where: { id: String(author_id) } });
+    if (!userExists) author_id = null;
+  }
+  if (!author_id) {
+    const defaultUser = await prisma.user.findFirst({ orderBy: { created_at: "asc" } });
+    author_id = defaultUser?.id;
+    if (!author_id) {
+      throw new Error("No user found to assign as document author");
+    }
+  }
+
+  const textContent = text
+    ? typeof text === "object"
+      ? JSON.stringify(text)
+      : String(text)
+    : null;
+
   return prisma.meetWise.create({
-    data,
+    data: {
+      name_document: name_document || `Dokumen Meeting ${new Date().toLocaleDateString("id-ID")}`,
+      author_id,
+      ...rest,
+      ...(textContent && {
+        document_histories: {
+          create: {
+            text: textContent,
+          },
+        },
+      }),
+    },
     include: {
       author: {
-        select: { id: true, username: true, email: true },
+        select: { id: true, username: true, email: true, profile_picture: true },
+      },
+      document_histories: {
+        where: { is_deleted: false },
+        orderBy: { created_at: "desc" },
       },
     },
   });

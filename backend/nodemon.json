@@ -1,0 +1,5 @@
+{
+  "watch": ["app.js", "src/"],
+  "ignore": ["uploads/**", "public/**", "src/generated/**", "node_modules/**"],
+  "ext": "js,mjs,cjs"
+}

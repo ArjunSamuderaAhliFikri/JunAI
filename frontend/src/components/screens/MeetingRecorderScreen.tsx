@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from "react";
 import {
   Radio,
   Square,
@@ -13,286 +13,385 @@ import {
   RotateCcw,
   Sliders,
   Users,
-} from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/avatar-progress'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import type { MeetingPlatform } from '@/types'
+} from "lucide-react";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/avatar-progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import type { MeetingPlatform } from "@/types";
 import {
   discordApi,
   ApiError,
   DiscordStatusDto,
   DiscordVoiceChannelDto,
   DiscordVoiceMemberDto,
-} from '@/services/api'
+  MeetWiseDocumentDto,
+} from "@/services/api";
 
 interface MeetingRecorderScreenProps {
-  onFinishAndOpenDoc: (docId: string) => void
-  onRecordingStateChange?: (isRecording: boolean) => void
+  onFinishAndOpenDoc: (docId: string) => void;
+  onRecordingStateChange?: (isRecording: boolean) => void;
 }
 
 type RecorderStep =
-  | 'choose_platform' // S-11
-  | 'setup_recorder'   // S-12
-  | 'recording_active' // S-13
-  | 'audio_processing' // S-15
-  | 'transcription'    // S-16
-  | 'generate_ai'      // S-17
+  | "choose_platform" // S-11
+  | "setup_recorder" // S-12
+  | "recording_active" // S-13
+  | "audio_processing" // S-15
+  | "transcription" // S-16
+  | "generate_ai"; // S-17
 
 export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   onFinishAndOpenDoc,
   onRecordingStateChange,
 }) => {
-  const [currentStep, setCurrentStep] = useState<RecorderStep>('choose_platform')
-  const [selectedPlatform, setSelectedPlatform] = useState<MeetingPlatform>('Discord')
-  const [meetingTitle, setMeetingTitle] = useState('Sprint Architecture Review & Roadmap')
-  const [voiceChannel, setVoiceChannel] = useState('')
+  const [currentStep, setCurrentStep] =
+    useState<RecorderStep>("choose_platform");
+  const [selectedPlatform, setSelectedPlatform] =
+    useState<MeetingPlatform>("Discord");
+  const [meetingTitle, setMeetingTitle] = useState(
+    "Sprint Architecture Review & Roadmap",
+  );
+  const [voiceChannel, setVoiceChannel] = useState("");
 
   // Discord Bot State from Backend
-  const [botStatus, setBotStatus] = useState<DiscordStatusDto | null>(null)
-  const [isCheckingBot, setIsCheckingBot] = useState(false)
-  const [botError, setBotError] = useState<string | null>(null)
-  const [sessionId, setSessionId] = useState<string | null>(null)
-  const [isApiPending, setIsApiPending] = useState(false)
-  const [selectedGuildId, setSelectedGuildId] = useState<string>('')
-  const [selectedChannelId, setSelectedChannelId] = useState<string>('')
-  const [voiceChannels, setVoiceChannels] = useState<DiscordVoiceChannelDto[]>([])
-  const [isLoadingChannels, setIsLoadingChannels] = useState(false)
-  const [voiceMembers, setVoiceMembers] = useState<DiscordVoiceMemberDto[]>([])
-  const [isFetchingMembers, setIsFetchingMembers] = useState(false)
+  const [botStatus, setBotStatus] = useState<DiscordStatusDto | null>(null);
+  const [isCheckingBot, setIsCheckingBot] = useState(false);
+  const [botError, setBotError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isApiPending, setIsApiPending] = useState(false);
+  const [selectedGuildId, setSelectedGuildId] = useState<string>("");
+  const [selectedChannelId, setSelectedChannelId] = useState<string>("");
+  const [voiceChannels, setVoiceChannels] = useState<DiscordVoiceChannelDto[]>(
+    [],
+  );
+  const [isLoadingChannels, setIsLoadingChannels] = useState(false);
+  const [voiceMembers, setVoiceMembers] = useState<DiscordVoiceMemberDto[]>([]);
+  const [isFetchingMembers, setIsFetchingMembers] = useState(false);
 
   // Recording timer
-  const [secondsElapsed, setSecondsElapsed] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-  const [showStopConfirm, setShowStopConfirm] = useState(false) // S-14
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [showStopConfirm, setShowStopConfirm] = useState(false); // S-14
 
   // Audio Processing states
-  const [processingProgress, setProcessingProgress] = useState(0)
-  const [aiGenProgress, setAiGenProgress] = useState(0)
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [aiGenProgress, setAiGenProgress] = useState(0);
+
+  // Summarize meeting and Document creation state
+  const [generatedDoc, setGeneratedDoc] = useState<MeetWiseDocumentDto | null>(
+    null,
+  );
+  const [summaryData, setSummaryData] = useState<any>(null);
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summarizeError, setSummarizeError] = useState<string | null>(null);
 
   // Waveform bars simulation
-  const [waveHeights, setWaveHeights] = useState<number[]>([15, 30, 45, 20, 60, 80, 40, 25, 55, 90, 70, 30, 45, 60, 20])
+  const [waveHeights, setWaveHeights] = useState<number[]>([
+    15, 30, 45, 20, 60, 80, 40, 25, 55, 90, 70, 30, 45, 60, 20,
+  ]);
 
   useEffect(() => {
-    let timer: any
-    if (currentStep === 'recording_active' && !isPaused) {
-      onRecordingStateChange?.(true)
+    let timer: any;
+    if (currentStep === "recording_active" && !isPaused) {
+      onRecordingStateChange?.(true);
       timer = setInterval(() => {
-        setSecondsElapsed((prev) => prev + 1)
-        setWaveHeights(Array.from({ length: 24 }, () => Math.floor(Math.random() * 75) + 15))
-      }, 500)
+        setSecondsElapsed((prev) => prev + 1);
+        setWaveHeights(
+          Array.from({ length: 24 }, () => Math.floor(Math.random() * 75) + 15),
+        );
+      }, 500);
     } else {
-      onRecordingStateChange?.(false)
+      onRecordingStateChange?.(false);
     }
-    return () => clearInterval(timer)
-  }, [currentStep, isPaused, onRecordingStateChange])
+    return () => clearInterval(timer);
+  }, [currentStep, isPaused, onRecordingStateChange]);
 
   useEffect(() => {
-    if (currentStep === 'audio_processing') {
-      setProcessingProgress(20)
-      const t1 = setTimeout(() => setProcessingProgress(50), 600)
-      const t2 = setTimeout(() => setProcessingProgress(85), 1200)
+    if (currentStep === "audio_processing") {
+      setProcessingProgress(20);
+      const t1 = setTimeout(() => setProcessingProgress(50), 600);
+      const t2 = setTimeout(() => setProcessingProgress(85), 1200);
       const t3 = setTimeout(() => {
-        setProcessingProgress(100)
-        setCurrentStep('transcription')
-      }, 1800)
+        setProcessingProgress(100);
+        setCurrentStep("transcription");
+      }, 1800);
       return () => {
-        clearTimeout(t1)
-        clearTimeout(t2)
-        clearTimeout(t3)
-      }
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
     }
-  }, [currentStep])
+  }, [currentStep]);
 
   useEffect(() => {
-    if (currentStep === 'generate_ai') {
-      setAiGenProgress(25)
-      const t1 = setTimeout(() => setAiGenProgress(60), 700)
-      const t2 = setTimeout(() => setAiGenProgress(90), 1400)
-      const t3 = setTimeout(() => setAiGenProgress(100), 2000)
-      return () => {
-        clearTimeout(t1)
-        clearTimeout(t2)
-        clearTimeout(t3)
+    if (currentStep === "generate_ai") {
+      setAiGenProgress(25);
+      const t1 = setTimeout(() => setAiGenProgress(60), 700);
+      const t2 = setTimeout(() => setAiGenProgress(85), 1400);
+
+      // Capai 100% hanya jika rangkuman benar-benar berhasil dibuat.
+      let t3: any;
+      if (!isSummarizing && summaryData) {
+        t3 = setTimeout(() => setAiGenProgress(100), 300);
       }
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        if (t3) clearTimeout(t3);
+      };
     }
-  }, [currentStep])
+  }, [currentStep, isSummarizing, summaryData]);
 
   const formatTimer = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60)
-    const secs = totalSec % 60
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-  }
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
 
   // Apply voice channels from Guild DTO or fetch
-  const applyGuildChannels = (guildId: string, currentStatus: DiscordStatusDto | null) => {
-    const guild = currentStatus?.guilds?.find((g) => g.id === guildId)
+  const applyGuildChannels = (
+    guildId: string,
+    currentStatus: DiscordStatusDto | null,
+  ) => {
+    const guild = currentStatus?.guilds?.find((g) => g.id === guildId);
     if (guild?.channels && guild.channels.length > 0) {
-      setVoiceChannels(guild.channels)
-      const first = guild.channels[0]
-      setSelectedChannelId(first.id)
-      setVoiceChannel(first.name)
+      setVoiceChannels(guild.channels);
+      const first = guild.channels[0];
+      setSelectedChannelId(first.id);
+      setVoiceChannel(first.name);
       if (first.members) {
-        setVoiceMembers(first.members)
+        setVoiceMembers(first.members);
       }
     } else {
-      loadGuildChannels(guildId)
+      loadGuildChannels(guildId);
     }
-  }
+  };
 
   const loadGuildChannels = async (guildId: string) => {
-    if (!guildId) return
-    setIsLoadingChannels(true)
+    if (!guildId) return;
+    setIsLoadingChannels(true);
     try {
-      const res = await discordApi.getChannels(guildId)
+      const res = await discordApi.getChannels(guildId);
       if (res.channels) {
-        setVoiceChannels(res.channels)
+        setVoiceChannels(res.channels);
         if (res.channels.length > 0) {
-          const first = res.channels[0]
-          setSelectedChannelId(first.id)
-          setVoiceChannel(first.name)
+          const first = res.channels[0];
+          setSelectedChannelId(first.id);
+          setVoiceChannel(first.name);
           if (first.members) {
-            setVoiceMembers(first.members)
+            setVoiceMembers(first.members);
           }
         }
       }
     } catch (e) {
-      console.warn('Gagal memindai voice channels:', e)
+      console.warn("Gagal memindai voice channels:", e);
     } finally {
-      setIsLoadingChannels(false)
+      setIsLoadingChannels(false);
     }
-  }
+  };
 
   // Fetch real attendees in current voice channel
-  const fetchCurrentVoiceMembers = async (channelId?: string, guildId?: string) => {
-    const cId = channelId || selectedChannelId
-    const gId = guildId || selectedGuildId
-    if (!cId) return
-    setIsFetchingMembers(true)
+  const fetchCurrentVoiceMembers = async (
+    channelId?: string,
+    guildId?: string,
+  ) => {
+    const cId = channelId || selectedChannelId;
+    const gId = guildId || selectedGuildId;
+    if (!cId) return;
+    setIsFetchingMembers(true);
     try {
       const res = await discordApi.getVoiceMembers({
         channelId: cId,
         guildId: gId || undefined,
-      })
+      });
       if (res.members) {
-        setVoiceMembers(res.members)
+        setVoiceMembers(res.members);
       }
     } catch (e) {
-      console.warn('Gagal memuat peserta voice channel:', e)
+      console.warn("Gagal memuat peserta voice channel:", e);
     } finally {
-      setIsFetchingMembers(false)
+      setIsFetchingMembers(false);
     }
-  }
+  };
 
   const handleGuildChange = (guildId: string) => {
-    setSelectedGuildId(guildId)
-    applyGuildChannels(guildId, botStatus)
-  }
+    setSelectedGuildId(guildId);
+    applyGuildChannels(guildId, botStatus);
+  };
 
   const handleChannelSelect = (channelId: string) => {
-    setSelectedChannelId(channelId)
-    const ch = voiceChannels.find((c) => c.id === channelId)
+    setSelectedChannelId(channelId);
+    const ch = voiceChannels.find((c) => c.id === channelId);
     if (ch) {
-      setVoiceChannel(ch.name)
+      setVoiceChannel(ch.name);
       if (ch.members) {
-        setVoiceMembers(ch.members)
+        setVoiceMembers(ch.members);
       }
     }
-    fetchCurrentVoiceMembers(channelId, selectedGuildId)
-  }
+    fetchCurrentVoiceMembers(channelId, selectedGuildId);
+  };
 
   // Check Discord Bot status from Backend
   const checkBotStatus = async () => {
-    if (selectedPlatform !== 'Discord') return
-    setIsCheckingBot(true)
-    setBotError(null)
+    if (selectedPlatform !== "Discord") return;
+    setIsCheckingBot(true);
+    setBotError(null);
 
     try {
-      const status = await discordApi.getStatus()
-      setBotStatus(status)
+      const status = await discordApi.getStatus();
+      setBotStatus(status);
       if (status.guilds && status.guilds.length > 0) {
-        const defaultGuildId = status.guilds[0].id
-        setSelectedGuildId(defaultGuildId)
-        applyGuildChannels(defaultGuildId, status)
+        const defaultGuildId = status.guilds[0].id;
+        setSelectedGuildId(defaultGuildId);
+        applyGuildChannels(defaultGuildId, status);
       }
     } catch (err: any) {
-      const parsedErr = err instanceof ApiError ? err : new ApiError({ message: err.message })
-      setBotError(parsedErr.userMessage)
+      const parsedErr =
+        err instanceof ApiError ? err : new ApiError({ message: err.message });
+      setBotError(parsedErr.userMessage);
     } finally {
-      setIsCheckingBot(false)
+      setIsCheckingBot(false);
     }
-  }
+  };
 
   useEffect(() => {
-    if (currentStep === 'setup_recorder' && selectedPlatform === 'Discord') {
-      checkBotStatus()
+    if (currentStep === "setup_recorder" && selectedPlatform === "Discord") {
+      checkBotStatus();
     }
-  }, [currentStep, selectedPlatform])
+  }, [currentStep, selectedPlatform]);
 
   // Polling anggota yang hadir real-time saat rekaman aktif (S-13)
   useEffect(() => {
-    if (currentStep !== 'recording_active' || selectedPlatform !== 'Discord' || !selectedChannelId) return
+    if (
+      currentStep !== "recording_active" ||
+      selectedPlatform !== "Discord" ||
+      !selectedChannelId
+    )
+      return;
 
-    fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId)
+    fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId);
     const interval = setInterval(() => {
-      fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId)
-    }, 3000)
+      fetchCurrentVoiceMembers(selectedChannelId, selectedGuildId);
+    }, 3000);
 
-    return () => clearInterval(interval)
-  }, [currentStep, selectedPlatform, selectedChannelId, selectedGuildId])
+    return () => clearInterval(interval);
+  }, [currentStep, selectedPlatform, selectedChannelId, selectedGuildId]);
 
   const handleStartRecording = async () => {
-    setIsApiPending(true)
-    setBotError(null)
+    setIsApiPending(true);
+    setBotError(null);
 
-    if (selectedPlatform === 'Discord') {
+    if (selectedPlatform === "Discord") {
       try {
         // Step 1: Join target voice channel (auto-detected ID prioritized)
-        const targetChannel = selectedChannelId || voiceChannel.replace(/[^0-9]/g, '')
+        const targetChannel =
+          selectedChannelId || voiceChannel.replace(/[^0-9]/g, "");
         if (targetChannel) {
-          await discordApi.joinVoice({
-            guildId: selectedGuildId || undefined,
-            channelId: targetChannel,
-          }).catch((err) => {
-            console.warn('[Discord] Join voice fallback warning:', err.message)
-          })
+          await discordApi
+            .joinVoice({
+              guildId: selectedGuildId || undefined,
+              channelId: targetChannel,
+            })
+            .catch((err) => {
+              console.warn(
+                "[Discord] Join voice fallback warning:",
+                err.message,
+              );
+            });
         }
 
         // Step 2: Start recording session in backend
-        const recordRes = await discordApi.startRecording()
+        const recordRes = await discordApi.startRecording();
         if (recordRes.sessionId) {
-          setSessionId(recordRes.sessionId)
+          setSessionId(recordRes.sessionId);
         }
       } catch (err: any) {
-        const parsedErr = err instanceof ApiError ? err : new ApiError({ message: err.message })
-        console.warn('Real Discord recorder notice, continuing:', parsedErr)
-        setBotError(`${parsedErr.userMessage} (Melanjutkan rekaman)`)
+        const parsedErr =
+          err instanceof ApiError
+            ? err
+            : new ApiError({ message: err.message });
+        console.warn("Real Discord recorder notice, continuing:", parsedErr);
+        setBotError(`${parsedErr.userMessage} (Melanjutkan rekaman)`);
       }
     }
 
-    setIsApiPending(false)
-    setSecondsElapsed(0)
-    setCurrentStep('recording_active')
-  }
+    setIsApiPending(false);
+    setSecondsElapsed(0);
+    setCurrentStep("recording_active");
+  };
+
+  const requestSummary = async (activeSession?: string | null) => {
+    setSummarizeError(null);
+    setIsSummarizing(true);
+
+    try {
+      const res = await discordApi.summarizeMeeting({
+        sessionId: activeSession || undefined,
+        title: meetingTitle,
+        meetingTitle: meetingTitle,
+      });
+
+      if (res?.document) {
+        setGeneratedDoc(res.document);
+      }
+      if (res?.data) {
+        console.log("Request Summary : ", res.data);
+
+        setSummaryData(res.data);
+        setAiGenProgress(100);
+      }
+    } catch (err: any) {
+      console.warn("Summarize meeting notice:", err);
+      setSummarizeError(err.message || "Gagal merangkum meeting");
+    } finally {
+      setIsSummarizing(false);
+    }
+  };
 
   const handleStopRecording = async () => {
-    setShowStopConfirm(false)
-    setIsApiPending(true)
+    setShowStopConfirm(false);
+    setIsApiPending(true);
+    setBotError(null);
+    setSummarizeError(null);
+    setSummaryData(null);
+    setGeneratedDoc(null);
 
-    if (selectedPlatform === 'Discord') {
+    let activeSession = sessionId;
+
+    if (selectedPlatform === "Discord") {
       try {
-        await discordApi.stopRecording()
+        const stopRes = await discordApi.stopRecording();
+        if (stopRes?.sessionId) {
+          activeSession = stopRes.sessionId;
+          setSessionId(stopRes.sessionId);
+        }
       } catch (err: any) {
-        console.warn('Stop recording backend notice:', err)
+        console.warn("Stop recording backend notice:", err);
       }
     }
 
-    setIsApiPending(false)
-    setCurrentStep('audio_processing')
-  }
+    setIsApiPending(false);
+    setCurrentStep("audio_processing");
+
+    // Langsung jalankan /summarize-meeting otomatis begitu user stopRecorder
+    await requestSummary(activeSession);
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-20">
@@ -308,17 +407,17 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
         </div>
         <Progress
           value={
-            currentStep === 'choose_platform'
+            currentStep === "choose_platform"
               ? 16
-              : currentStep === 'setup_recorder'
-              ? 33
-              : currentStep === 'recording_active'
-              ? 50
-              : currentStep === 'audio_processing'
-              ? 66
-              : currentStep === 'transcription'
-              ? 83
-              : 100
+              : currentStep === "setup_recorder"
+                ? 33
+                : currentStep === "recording_active"
+                  ? 50
+                  : currentStep === "audio_processing"
+                    ? 66
+                    : currentStep === "transcription"
+                      ? 83
+                      : 100
           }
           className="h-1 bg-zinc-850"
           indicatorClassName="bg-zinc-100"
@@ -326,17 +425,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       </div>
 
       {/* S-11: PILIH PLATFORM MEETING */}
-      {currentStep === 'choose_platform' && (
+      {currentStep === "choose_platform" && (
         <Card className="animate-in fade-in duration-150">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>S-11: Pilih Platform Meeting</CardTitle>
                 <CardDescription>
-                  Pilih platform meeting yang akan direkam dan diringkas oleh JunAI Bot.
+                  Pilih platform meeting yang akan direkam dan diringkas oleh
+                  JunAI Bot.
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="border-indigo-800 text-indigo-300">
+              <Badge
+                variant="outline"
+                className="border-indigo-800 text-indigo-300"
+              >
                 PRD Rekomendasi: Discord
               </Badge>
             </div>
@@ -345,24 +448,25 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Discord Option */}
               <div
-                onClick={() => setSelectedPlatform('Discord')}
+                onClick={() => setSelectedPlatform("Discord")}
                 className={`p-4 rounded-lg border transition-colors cursor-pointer ${
-                  selectedPlatform === 'Discord'
-                    ? 'border-zinc-500 bg-zinc-900 shadow-xs'
-                    : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40'
+                  selectedPlatform === "Discord"
+                    ? "border-zinc-500 bg-zinc-900 shadow-xs"
+                    : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="h-7 w-7 rounded bg-zinc-850 text-indigo-300 flex items-center justify-center font-bold text-xs border border-zinc-750">
                     D
                   </div>
-                  {selectedPlatform === 'Discord' && (
+                  {selectedPlatform === "Discord" && (
                     <CheckCircle2 className="h-4 w-4 text-zinc-100" />
                   )}
                 </div>
                 <h4 className="font-semibold text-zinc-100 text-sm">Discord</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Latency audio terendah dengan stream multi-PCM independen per speaker.
+                  Latency audio terendah dengan stream multi-PCM independen per
+                  speaker.
                 </p>
                 <span className="mt-2 inline-block text-[10px] font-mono text-zinc-400">
                   ★ Rekomendasi Utama
@@ -371,57 +475,62 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
 
               {/* Zoom Option */}
               <div
-                onClick={() => setSelectedPlatform('Zoom')}
+                onClick={() => setSelectedPlatform("Zoom")}
                 className={`p-4 rounded-lg border transition-colors cursor-pointer ${
-                  selectedPlatform === 'Zoom'
-                    ? 'border-zinc-500 bg-zinc-900 shadow-xs'
-                    : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40'
+                  selectedPlatform === "Zoom"
+                    ? "border-zinc-500 bg-zinc-900 shadow-xs"
+                    : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="h-7 w-7 rounded bg-zinc-850 text-blue-300 flex items-center justify-center font-bold text-xs border border-zinc-750">
                     Z
                   </div>
-                  {selectedPlatform === 'Zoom' && (
+                  {selectedPlatform === "Zoom" && (
                     <CheckCircle2 className="h-4 w-4 text-zinc-100" />
                   )}
                 </div>
                 <h4 className="font-semibold text-zinc-100 text-sm">Zoom</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Integrasi via Zoom Meeting SDK &amp; Cloud Webhook untuk perekaman cloud.
+                  Integrasi via Zoom Meeting SDK &amp; Cloud Webhook untuk
+                  perekaman cloud.
                 </p>
               </div>
 
               {/* Google Meet Option */}
               <div
-                onClick={() => setSelectedPlatform('Google Meet')}
+                onClick={() => setSelectedPlatform("Google Meet")}
                 className={`p-4 rounded-lg border transition-colors cursor-pointer ${
-                  selectedPlatform === 'Google Meet'
-                    ? 'border-zinc-500 bg-zinc-900 shadow-xs'
-                    : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40'
+                  selectedPlatform === "Google Meet"
+                    ? "border-zinc-500 bg-zinc-900 shadow-xs"
+                    : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="h-7 w-7 rounded bg-zinc-850 text-emerald-300 flex items-center justify-center font-bold text-xs border border-zinc-750">
                     G
                   </div>
-                  {selectedPlatform === 'Google Meet' && (
+                  {selectedPlatform === "Google Meet" && (
                     <CheckCircle2 className="h-4 w-4 text-zinc-100" />
                   )}
                 </div>
-                <h4 className="font-semibold text-zinc-100 text-sm">Google Meet</h4>
+                <h4 className="font-semibold text-zinc-100 text-sm">
+                  Google Meet
+                </h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Sinkronisasi Google Calendar &amp; bot perekam meeting browser headless.
+                  Sinkronisasi Google Calendar &amp; bot perekam meeting browser
+                  headless.
                 </p>
               </div>
             </div>
 
             <div className="flex justify-end pt-3 border-t border-zinc-850">
               <Button
-                onClick={() => setCurrentStep('setup_recorder')}
+                onClick={() => setCurrentStep("setup_recorder")}
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs px-4"
               >
-                Lanjutkan Setup Recorder <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                Lanjutkan Setup Recorder{" "}
+                <ArrowRight className="h-3.5 w-3.5 ml-1" />
               </Button>
             </div>
           </CardContent>
@@ -429,14 +538,15 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       )}
 
       {/* S-12: MULAI RECORDER SETUP */}
-      {currentStep === 'setup_recorder' && (
+      {currentStep === "setup_recorder" && (
         <Card className="animate-in fade-in duration-150">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>S-12: Konfigurasi &amp; Mulai Recorder</CardTitle>
                 <CardDescription>
-                  Siapkan detail meeting dan periksa konektivitas audio bot {selectedPlatform}.
+                  Siapkan detail meeting dan periksa konektivitas audio bot{" "}
+                  {selectedPlatform}.
                 </CardDescription>
               </div>
               <Badge variant="outline">{selectedPlatform}</Badge>
@@ -455,7 +565,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 />
               </div>
 
-              {selectedPlatform === 'Discord' ? (
+              {selectedPlatform === "Discord" ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Select Server/Guild */}
                   <div className="space-y-1">
@@ -477,7 +587,11 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     ) : (
                       <Input
                         disabled
-                        value={isCheckingBot ? "Memeriksa server..." : "Tidak ada server terdeteksi"}
+                        value={
+                          isCheckingBot
+                            ? "Memeriksa server..."
+                            : "Tidak ada server terdeteksi"
+                        }
                         className="text-xs text-zinc-500 bg-zinc-950"
                       />
                     )}
@@ -497,7 +611,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                         className="text-[10px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1 transition-colors"
                         title="Pindai ulang voice channel di server"
                       >
-                        <RotateCcw className={`h-2.5 w-2.5 ${isLoadingChannels ? 'animate-spin' : ''}`} />
+                        <RotateCcw
+                          className={`h-2.5 w-2.5 ${isLoadingChannels ? "animate-spin" : ""}`}
+                        />
                         Pindai Ulang
                       </button>
                     </div>
@@ -510,7 +626,10 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                       >
                         {voiceChannels.map((ch) => (
                           <option key={ch.id} value={ch.id}>
-                            🔊 #{ch.name} {ch.memberCount > 0 ? `(${ch.memberCount} peserta di room)` : '(Kosong)'}
+                            🔊 #{ch.name}{" "}
+                            {ch.memberCount > 0
+                              ? `(${ch.memberCount} peserta di room)`
+                              : "(Kosong)"}
                           </option>
                         ))}
                       </select>
@@ -519,10 +638,16 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                         <Input
                           value={voiceChannel}
                           onChange={(e) => {
-                            setVoiceChannel(e.target.value)
-                            setSelectedChannelId(e.target.value.replace(/[^0-9]/g, ''))
+                            setVoiceChannel(e.target.value);
+                            setSelectedChannelId(
+                              e.target.value.replace(/[^0-9]/g, ""),
+                            );
                           }}
-                          placeholder={isLoadingChannels ? "Memindai kanal suara..." : "ID Voice Channel atau nama"}
+                          placeholder={
+                            isLoadingChannels
+                              ? "Memindai kanal suara..."
+                              : "ID Voice Channel atau nama"
+                          }
                           className="text-xs bg-zinc-950"
                         />
                       </div>
@@ -543,12 +668,13 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               )}
 
               {/* Live Preview: Anggota yang Hadir di Voice Channel */}
-              {selectedPlatform === 'Discord' && selectedChannelId && (
+              {selectedPlatform === "Discord" && selectedChannelId && (
                 <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-900/40 space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium text-zinc-300 flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-zinc-400" />
-                      Peserta di Voice Channel #{voiceChannel || 'Terpilih'} ({voiceMembers.length}):
+                      Peserta di Voice Channel #{voiceChannel || "Terpilih"} (
+                      {voiceMembers.length}):
                     </span>
                     <button
                       type="button"
@@ -556,7 +682,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                       disabled={isFetchingMembers}
                       className="text-[10px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1"
                     >
-                      <RotateCcw className={`h-2.5 w-2.5 ${isFetchingMembers ? 'animate-spin' : ''}`} />
+                      <RotateCcw
+                        className={`h-2.5 w-2.5 ${isFetchingMembers ? "animate-spin" : ""}`}
+                      />
                       Refresh
                     </button>
                   </div>
@@ -569,21 +697,33 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                           className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-800/80 border border-zinc-700/60 text-xs text-zinc-200"
                         >
                           {m.avatar ? (
-                            <img src={m.avatar} alt={m.name} className="h-4 w-4 rounded-full object-cover" />
+                            <img
+                              src={m.avatar}
+                              alt={m.name}
+                              className="h-4 w-4 rounded-full object-cover"
+                            />
                           ) : (
                             <span className="h-4 w-4 rounded-full bg-zinc-700 flex items-center justify-center text-[9px] font-bold">
                               {m.name.charAt(0).toUpperCase()}
                             </span>
                           )}
                           <span className="font-medium">{m.name}</span>
-                          <span className="text-[10px] text-zinc-400 font-mono">({m.role})</span>
-                          {m.isBot && <span className="text-[9px] bg-zinc-700 px-1 rounded text-zinc-300 font-mono">BOT</span>}
+                          <span className="text-[10px] text-zinc-400 font-mono">
+                            ({m.role})
+                          </span>
+                          {m.isBot && (
+                            <span className="text-[9px] bg-zinc-700 px-1 rounded text-zinc-300 font-mono">
+                              BOT
+                            </span>
+                          )}
                         </div>
                       ))}
                     </div>
                   ) : (
                     <p className="text-[11px] text-zinc-500 italic">
-                      ⚪ Belum ada peserta di voice room ini saat ini. Anda dapat langsung mulai, dan bot akan merekam suara begitu ada yang berbicara.
+                      ⚪ Belum ada peserta di voice room ini saat ini. Anda
+                      dapat langsung mulai, dan bot akan merekam suara begitu
+                      ada yang berbicara.
                     </p>
                   )}
                 </div>
@@ -599,16 +739,17 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     Konektivitas Bot ({selectedPlatform})
                   </span>
                 </div>
-                {selectedPlatform === 'Discord' && (
+                {selectedPlatform === "Discord" && (
                   <div>
                     {isCheckingBot ? (
                       <span className="text-[11px] font-mono text-zinc-400 flex items-center gap-1">
-                        <RotateCcw className="h-3 w-3 animate-spin" /> Memeriksa Bot...
+                        <RotateCcw className="h-3 w-3 animate-spin" /> Memeriksa
+                        Bot...
                       </span>
                     ) : botStatus?.online ? (
                       <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Bot Online: {botStatus.user || 'Siap'}
+                        Bot Online: {botStatus.user || "Siap"}
                       </span>
                     ) : (
                       <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1">
@@ -618,7 +759,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     )}
                   </div>
                 )}
-                {selectedPlatform !== 'Discord' && (
+                {selectedPlatform !== "Discord" && (
                   <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     WebRTC Ready
@@ -626,19 +767,22 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 )}
               </div>
 
-              {selectedPlatform === 'Discord' && botStatus && !botStatus.online && botStatus.inviteUrl && (
-                <div className="text-[11px] text-amber-300/90 pt-1">
-                  Bot belum bergabung?{' '}
-                  <a
-                    href={botStatus.inviteUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline text-amber-200 hover:text-white"
-                  >
-                    Undang Bot ke Server Discord Anda
-                  </a>
-                </div>
-              )}
+              {selectedPlatform === "Discord" &&
+                botStatus &&
+                !botStatus.online &&
+                botStatus.inviteUrl && (
+                  <div className="text-[11px] text-amber-300/90 pt-1">
+                    Bot belum bergabung?{" "}
+                    <a
+                      href={botStatus.inviteUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline text-amber-200 hover:text-white"
+                    >
+                      Undang Bot ke Server Discord Anda
+                    </a>
+                  </div>
+                )}
 
               {botError && (
                 <div className="p-2 rounded bg-amber-950/40 border border-amber-800/50 text-[11px] text-amber-200 flex items-center gap-2">
@@ -648,14 +792,16 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               )}
 
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Bot JunAI akan mendengarkan setiap kanal audio peserta secara paralel. Sesuai PRD, file audio PCM mentah akan disimpan sementara sebelum digabung menjadi format WAV stereo.
+                Bot JunAI akan mendengarkan setiap kanal audio peserta secara
+                paralel. Sesuai PRD, file audio PCM mentah akan disimpan
+                sementara sebelum digabung menjadi format WAV stereo.
               </p>
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-zinc-850">
               <Button
                 variant="outline"
-                onClick={() => setCurrentStep('choose_platform')}
+                onClick={() => setCurrentStep("choose_platform")}
               >
                 Kembali
               </Button>
@@ -664,8 +810,10 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 disabled={isApiPending}
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs px-4 gap-1.5 shadow-xs"
               >
-                <Radio className={`h-3.5 w-3.5 text-red-600 ${isApiPending ? 'animate-spin' : ''}`} />
-                {isApiPending ? 'Menghubungkan...' : 'Mulai Rekam Sekarang'}
+                <Radio
+                  className={`h-3.5 w-3.5 text-red-600 ${isApiPending ? "animate-spin" : ""}`}
+                />
+                {isApiPending ? "Menghubungkan..." : "Mulai Rekam Sekarang"}
               </Button>
             </div>
           </CardContent>
@@ -673,7 +821,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       )}
 
       {/* S-13: RECORDER AKTIF */}
-      {currentStep === 'recording_active' && (
+      {currentStep === "recording_active" && (
         <Card className="border-zinc-800 bg-zinc-950 shadow-md animate-in fade-in duration-150">
           <CardHeader className="border-b border-zinc-850">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -694,8 +842,11 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 <div className="bg-zinc-900 border border-zinc-800 text-zinc-100 font-mono text-lg font-semibold px-3 py-1 rounded tracking-wider">
                   {formatTimer(secondsElapsed)}
                 </div>
-                <Badge variant={isPaused ? 'warning' : 'destructive'} className="text-[10px] font-mono">
-                  {isPaused ? 'PAUSED' : 'REC'}
+                <Badge
+                  variant={isPaused ? "warning" : "destructive"}
+                  className="text-[10px] font-mono"
+                >
+                  {isPaused ? "PAUSED" : "REC"}
                 </Badge>
               </div>
             </div>
@@ -715,7 +866,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     key={i}
                     className="w-1.5 rounded-full bg-zinc-300 transition-all duration-300"
                     style={{
-                      height: isPaused ? '6px' : `${h}%`,
+                      height: isPaused ? "6px" : `${h}%`,
                       opacity: isPaused ? 0.2 : 0.85,
                     }}
                   />
@@ -728,7 +879,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   <span>
                     {voiceMembers.length > 0
                       ? `${voiceMembers.length} Anggota Hadir di Voice`
-                      : 'Menunggu Peserta Bergabung'}
+                      : "Menunggu Peserta Bergabung"}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -753,7 +904,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   disabled={isFetchingMembers}
                   className="text-[11px] text-zinc-400 hover:text-zinc-200 flex items-center gap-1 transition-colors"
                 >
-                  <RotateCcw className={`h-3 w-3 ${isFetchingMembers ? 'animate-spin' : ''}`} />
+                  <RotateCcw
+                    className={`h-3 w-3 ${isFetchingMembers ? "animate-spin" : ""}`}
+                  />
                   Sinkron Peserta
                 </button>
               </div>
@@ -767,8 +920,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                         key={p.id}
                         className={`p-3 rounded-lg border text-xs transition-all duration-200 ${
                           isSpeaking
-                            ? 'border-emerald-500/80 bg-emerald-950/20 shadow-xs'
-                            : 'border-zinc-800 bg-zinc-900/60'
+                            ? "border-emerald-500/80 bg-emerald-950/20 shadow-xs"
+                            : "border-zinc-800 bg-zinc-900/60"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -810,7 +963,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between text-[11px] text-zinc-400 mt-1">
-                              <span className="truncate text-zinc-400 text-[10px]">@{p.username}</span>
+                              <span className="truncate text-zinc-400 text-[10px]">
+                                @{p.username}
+                              </span>
                               <span className="text-zinc-400 font-mono bg-zinc-850 px-1.5 py-0.2 rounded text-[10px] border border-zinc-800">
                                 {p.role}
                               </span>
@@ -827,8 +982,12 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     Belum ada anggota yang terdeteksi di voice channel
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    Buka Discord dan bergabunglah ke channel voice{' '}
-                    <span className="font-mono text-zinc-300">#{voiceChannel || 'terpilih'}</span>. Bot JunAI akan otomatis mendeteksi kehadiran peserta dan merekam suaranya secara real-time.
+                    Buka Discord dan bergabunglah ke channel voice{" "}
+                    <span className="font-mono text-zinc-300">
+                      #{voiceChannel || "terpilih"}
+                    </span>
+                    . Bot JunAI akan otomatis mendeteksi kehadiran peserta dan
+                    merekam suaranya secara real-time.
                   </p>
                 </div>
               )}
@@ -871,7 +1030,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
           <DialogHeader>
             <DialogTitle>S-14: Konfirmasi Akhiri Rekaman?</DialogTitle>
             <DialogDescription>
-              Sesi rekaman meeting akan dihentikan dan sistem akan segera memproses penggabungan audio multi-channel PCM ke satu file WAV stereo sebelum diringkas oleh Gemini AI.
+              Sesi rekaman meeting akan dihentikan dan sistem akan segera
+              memproses penggabungan audio multi-channel PCM ke satu file WAV
+              stereo sebelum diringkas oleh Gemini AI.
             </DialogDescription>
           </DialogHeader>
 
@@ -886,10 +1047,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setShowStopConfirm(false)}
-            >
+            <Button variant="outline" onClick={() => setShowStopConfirm(false)}>
               Lanjutkan Rekaman
             </Button>
             <Button
@@ -903,21 +1061,28 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       </Dialog>
 
       {/* S-15: AUDIO PROCESSING PIPELINE */}
-      {currentStep === 'audio_processing' && (
+      {currentStep === "audio_processing" && (
         <Card className="animate-in fade-in duration-150">
           <CardHeader>
             <CardTitle>S-15: Audio Processing</CardTitle>
             <CardDescription>
-              Menggabungkan multiple file stream .pcm dari tiap partisipan menjadi satu file .wav berkualitas tinggi.
+              Menggabungkan multiple file stream .pcm dari tiap partisipan
+              menjadi satu file .wav berkualitas tinggi.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-medium text-zinc-300">
                 <span>Menggabungkan 5 file stream .pcm → output.wav</span>
-                <span className="font-mono text-zinc-400">{processingProgress}%</span>
+                <span className="font-mono text-zinc-400">
+                  {processingProgress}%
+                </span>
               </div>
-              <Progress value={processingProgress} className="h-1 bg-zinc-850" indicatorClassName="bg-zinc-100" />
+              <Progress
+                value={processingProgress}
+                className="h-1 bg-zinc-850"
+                indicatorClassName="bg-zinc-100"
+              />
             </div>
 
             <div className="space-y-2 text-xs text-zinc-400 bg-zinc-900/60 p-3.5 rounded-lg border border-zinc-800 font-mono">
@@ -927,7 +1092,10 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>[AUDIO_MERGER] Merging PCM buffers into 48kHz 16-bit WAV stereo.</span>
+                <span>
+                  [AUDIO_MERGER] Merging PCM buffers into 48kHz 16-bit WAV
+                  stereo.
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 {processingProgress === 100 ? (
@@ -935,7 +1103,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 ) : (
                   <RotateCcw className="h-3.5 w-3.5 text-zinc-400 animate-spin" />
                 )}
-                <span>[WAV_FINALIZER] Normalizing loudness &amp; voice clarity EQ...</span>
+                <span>
+                  [WAV_FINALIZER] Normalizing loudness &amp; voice clarity EQ...
+                </span>
               </div>
             </div>
           </CardContent>
@@ -943,17 +1113,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       )}
 
       {/* S-16: TRANSKRIPSI HASIL AUDIO */}
-      {currentStep === 'transcription' && (
+      {currentStep === "transcription" && (
         <Card className="animate-in fade-in duration-150">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>S-16: Transkripsi &amp; Hasil Audio</CardTitle>
                 <CardDescription>
-                  File audio .wav berhasil digabung. Transkripsi multi-speaker otomatis telah selesai dipetakan.
+                  File audio .wav berhasil digabung. Transkripsi multi-speaker
+                  otomatis telah selesai dipetakan.
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="border-emerald-800 text-emerald-400 font-mono">
+              <Badge
+                variant="outline"
+                className="border-emerald-800 text-emerald-400 font-mono"
+              >
                 Audio Ready (WAV)
               </Badge>
             </div>
@@ -962,29 +1136,42 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
             <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2.5 max-h-52 overflow-y-auto">
               <div className="text-xs space-y-0.5">
                 <div className="font-medium text-zinc-200 flex items-center justify-between">
-                  <span>{voiceMembers[0]?.name || 'Dimas Wicaksono'} ({voiceMembers[0]?.role || 'PM'})</span>
-                  <span className="text-[10px] text-zinc-500 font-mono">00:00:15</span>
+                  <span>
+                    {voiceMembers[0]?.name || "Dimas Wicaksono"} (
+                    {voiceMembers[0]?.role || "PM"})
+                  </span>
+                  <span className="text-[10px] text-zinc-500 font-mono">
+                    00:00:15
+                  </span>
                 </div>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Baik rekan-rekan, kita mulai pembahasan koordinasi teknis dan arsitektur rapat JunAI...
+                  Baik rekan-rekan, kita mulai pembahasan koordinasi teknis dan
+                  arsitektur rapat JunAI...
                 </p>
               </div>
               <div className="text-xs space-y-0.5">
                 <div className="font-medium text-zinc-200 flex items-center justify-between">
                   <span>
-                    {voiceMembers[1]?.name || (voiceMembers[0] ? `${voiceMembers[0].name} (Konfirmasi)` : 'Siti Nurhaliza')} ({voiceMembers[1]?.role || 'Eng'})
+                    {voiceMembers[1]?.name ||
+                      (voiceMembers[0]
+                        ? `${voiceMembers[0].name} (Konfirmasi)`
+                        : "Siti Nurhaliza")}{" "}
+                    ({voiceMembers[1]?.role || "Eng"})
                   </span>
-                  <span className="text-[10px] text-zinc-500 font-mono">00:01:05</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">
+                    00:01:05
+                  </span>
                 </div>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Untuk pipeline audio sudah diverifikasi, output WAV stereo bebas distorsi dan siap dianalisis AI...
+                  Untuk pipeline audio sudah diverifikasi, output WAV stereo
+                  bebas distorsi dan siap dianalisis AI...
                 </p>
               </div>
             </div>
 
             <div className="flex justify-end pt-2">
               <Button
-                onClick={() => setCurrentStep('generate_ai')}
+                onClick={() => setCurrentStep("generate_ai")}
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs gap-1.5"
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -996,7 +1183,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       )}
 
       {/* S-17: GENERATE RANGKUMAN AI */}
-      {currentStep === 'generate_ai' && (
+      {currentStep === "generate_ai" && (
         <Card className="animate-in fade-in duration-150">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -1006,11 +1193,15 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   S-17: Generate Rangkuman AI (Gemini Flash)
                 </CardTitle>
                 <CardDescription>
-                  Gemini merangkum hasil meeting: poin inti, keputusan utama, dan daftar action items.
+                  Gemini merangkum hasil meeting: poin inti, keputusan utama,
+                  dan daftar action items.
                 </CardDescription>
               </div>
-              {aiGenProgress === 100 && (
-                <Badge variant="outline" className="border-emerald-800 text-emerald-400">
+              {summaryData && (
+                <Badge
+                  variant="outline"
+                  className="border-emerald-800 text-emerald-400"
+                >
                   Selesai
                 </Badge>
               )}
@@ -1020,33 +1211,73 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-medium text-zinc-300">
                 <span>
-                  {aiGenProgress < 100
-                    ? 'Gemini sedang menganalisis transkrip dan mengekstrak keputusan...'
-                    : 'Rangkuman cerdas berhasil dibuat! Siap diekspor ke PDF dan TXT.'}
+                  {summarizeError
+                    ? "Rangkuman gagal dibuat dari audio meeting."
+                    : aiGenProgress < 100
+                      ? "Gemini sedang menganalisis audio dan mengekstrak poin rapat..."
+                      : "Rangkuman berhasil dibuat dari audio meeting! Siap diekspor ke PDF dan TXT."}
                 </span>
-                <span className="font-mono text-zinc-400">{aiGenProgress}%</span>
+                <span className="font-mono text-zinc-400">
+                  {aiGenProgress}%
+                </span>
               </div>
-              <Progress value={aiGenProgress} className="h-1 bg-zinc-850" indicatorClassName="bg-zinc-100" />
+              <Progress
+                value={aiGenProgress}
+                className="h-1 bg-zinc-850"
+                indicatorClassName={
+                  summarizeError ? "bg-red-500" : "bg-zinc-100"
+                }
+              />
             </div>
 
-            {aiGenProgress === 100 && (
+            {summaryData && (
               <div className="p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  Dokumen Siap: &quot;Project Alpha Summary &amp; Architecture Decisions&quot;
+                  Dokumen Siap: &quot;
+                  {generatedDoc?.name_document ||
+                    summaryData?.title ||
+                    meetingTitle}
+                  &quot;
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Rangkuman mencakup: Executive Summary, 4 Key Decisions, 4 Action Items dengan penanggung jawab dan tenggat waktu.
+                  {summaryData?.summary}
                 </p>
                 <div className="pt-2">
                   <Button
-                    onClick={() => onFinishAndOpenDoc('doc-01')}
+                    onClick={() =>
+                      onFinishAndOpenDoc(generatedDoc?.id || "doc-01")
+                    }
                     className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Buka Detail Rangkuman (S-19)
                   </Button>
                 </div>
+              </div>
+            )}
+
+            {summarizeError && (
+              <div className="p-3.5 rounded-lg bg-red-950/40 border border-red-900/70 space-y-2.5">
+                <div className="flex items-start gap-2 text-xs font-semibold text-red-300">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>Rangkuman tidak dibuat</span>
+                </div>
+                <p className="text-xs text-red-200/80 leading-relaxed">
+                  {summarizeError}
+                </p>
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  Tidak ada dokumen palsu yang disimpan. Audio meeting tetap
+                  tersimpan dan dapat dirangkum ulang.
+                </p>
+                <Button
+                  onClick={() => requestSummary(sessionId || undefined)}
+                  disabled={isSummarizing}
+                  className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {isSummarizing ? "Memproses..." : "Coba Lagi"}
+                </Button>
               </div>
             )}
           </CardContent>
@@ -1059,5 +1290,5 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
         <span className="font-mono">PCM to WAV • Gemini Summarizer</span>
       </div>
     </div>
-  )
-}
+  );
+};

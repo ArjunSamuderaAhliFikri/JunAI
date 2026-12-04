@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
@@ -45,8 +45,9 @@ model User {
 
 model MeetWise {
   id                 String            @id @default(uuid())
-  name_document      String            @unique @db.VarChar(255)
+  name_document      String            @db.VarChar(255)
   author_id          String
+  text               String?           @db.Text
   is_deleted         Boolean           @default(false)
   created_at         DateTime          @default(now())
   updated_at         DateTime          @updatedAt
@@ -60,6 +61,7 @@ model MeetWise {
 model DocumentHistory {
   id          String    @id @default(uuid())
   document_id String
+  text        String?   @db.Text
   is_deleted  Boolean   @default(false)
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
@@ -124,6 +126,22 @@ model ChatReminderHistoryDetail {
   user           User                   @relation(fields: [user_id], references: [id])
 
   @@map("chat_reminder_history_details")
+}
+
+model notification_fd {
+  email        String   @db.VarChar(32)
+  phone_number String   @db.VarChar(32)
+  title        String?  @db.VarChar(255)
+  message      String?  @db.VarChar(255)
+  type         NotificationTypeName?
+  user_id      Int
+  is_deleted   Boolean  @default(false)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+  updated_at   DateTime @updatedAt @db.Timestamp(6)
+  deleted_at   DateTime? @db.Timestamp(6)
+
+  @@id([user_id, created_at])
+  @@map("Notification_FD")
 }
 
 enum ReminderTypeName {

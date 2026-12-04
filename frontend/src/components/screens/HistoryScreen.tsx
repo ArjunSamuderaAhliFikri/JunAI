@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState } from "react";
 import {
   Search,
   FileSpreadsheet,
@@ -7,92 +7,119 @@ import {
   ArrowLeft,
   ShieldAlert,
   Sparkles,
-} from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import { mockMeetings } from '@/data/mockData'
-import type { MeetingItem, UserRole } from '@/types'
+} from "lucide-react";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { mockMeetings } from "@/data/mockData";
+import type { MeetingItem, UserRole } from "@/types";
 
 interface HistoryScreenProps {
-  currentRole: UserRole
-  onViewSummaryDoc: (docId: string) => void
+  currentRole: UserRole;
+  onViewSummaryDoc: (docId: string) => void;
 }
 
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   currentRole,
   onViewSummaryDoc,
 }) => {
-  const [meetings] = useState<MeetingItem[]>(mockMeetings)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [platformFilter, setPlatformFilter] = useState<string>('ALL')
-  const [selectedMeeting, setSelectedMeeting] = useState<MeetingItem | null>(null)
+  const [meetings] = useState<MeetingItem[]>(mockMeetings);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [platformFilter, setPlatformFilter] = useState<string>("ALL");
+  const [selectedMeeting, setSelectedMeeting] = useState<MeetingItem | null>(
+    null,
+  );
 
   // S-28: Export Excel Modal & RBAC check
-  const [showExportExcel, setShowExportExcel] = useState(false)
-  const [exportNotice, setExportNotice] = useState<string | null>(null)
+  const [showExportExcel, setShowExportExcel] = useState(false);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const canExportExcel =
-    currentRole === 'Super Admin' || currentRole === 'Admin / Project Manager'
+    currentRole === "Super Admin" || currentRole === "Admin / Project Manager";
 
   const filteredMeetings = meetings.filter((m) => {
     const matchesSearch =
       m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.organizer.toLowerCase().includes(searchQuery.toLowerCase())
+      m.organizer.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesPlatform =
-      platformFilter === 'ALL' ? true : m.platform === platformFilter
-    return matchesSearch && matchesPlatform
-  })
+      platformFilter === "ALL" ? true : m.platform === platformFilter;
+    return matchesSearch && matchesPlatform;
+  });
 
   const handleExportExcel = () => {
     if (!canExportExcel) {
-      setExportNotice('Hak akses ditolak: Hanya Admin / Project Manager yang dapat mengekspor riwayat ke Excel.')
-      return
+      setExportNotice(
+        "Hak akses ditolak: Hanya Admin / Project Manager yang dapat mengekspor riwayat ke Excel.",
+      );
+      return;
     }
 
     const csvContent = `ID,Judul Meeting,Platform,Tanggal,Waktu,Durasi (Menit),Jumlah Partisipan,Organizer,Status
 ${meetings
   .map(
     (m) =>
-      `"${m.id}","${m.title}","${m.platform}","${m.date}","${m.time}",${m.durationMinutes},${m.participantsCount},"${m.organizer}","${m.status}"`
+      `"${m.id}","${m.title}","${m.platform}","${m.date}","${m.time}",${m.durationMinutes},${m.participantsCount},"${m.organizer}","${m.status}"`,
   )
-  .join('\n')}`
+  .join("\n")}`;
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `JunAI_Meeting_History_Report_${new Date().toISOString().slice(0, 10)}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `JunAI_Meeting_History_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
 
-    setShowExportExcel(false)
-    setExportNotice('Berkas CSV/Excel berhasil di-generate dan diunduh.')
-    setTimeout(() => setExportNotice(null), 4000)
-  }
+    setShowExportExcel(false);
+    setExportNotice("Berkas CSV/Excel berhasil di-generate dan diunduh.");
+    setTimeout(() => setExportNotice(null), 4000);
+  };
 
   return (
     <div className="max-w-5xl mx-auto space-y-5 pb-20">
       {exportNotice && (
         <div
           className={`p-3 rounded-lg text-xs font-medium flex items-center justify-between shadow-xs animate-in fade-in ${
-            exportNotice.includes('ditolak')
-              ? 'bg-red-950/60 border border-red-800 text-red-200'
-              : 'bg-zinc-900 border border-zinc-800 text-zinc-200'
+            exportNotice.includes("ditolak")
+              ? "bg-red-950/60 border border-red-800 text-red-200"
+              : "bg-zinc-900 border border-zinc-800 text-zinc-200"
           }`}
         >
           <div className="flex items-center gap-2">
-            {exportNotice.includes('ditolak') ? (
+            {exportNotice.includes("ditolak") ? (
               <ShieldAlert className="h-4 w-4 text-red-400" />
             ) : (
               <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
             )}
             <span>{exportNotice}</span>
           </div>
-          <button onClick={() => setExportNotice(null)} className="text-zinc-400 hover:text-zinc-200">
+          <button
+            onClick={() => setExportNotice(null)}
+            className="text-zinc-400 hover:text-zinc-200"
+          >
             Tutup
           </button>
         </div>
@@ -106,7 +133,8 @@ ${meetings
               <div>
                 <CardTitle>S-24: Riwayat Meeting</CardTitle>
                 <CardDescription>
-                  Arsip seluruh sesi meeting yang telah direkam dan diproses audio transkripsinya.
+                  Arsip seluruh sesi meeting yang telah direkam dan diproses
+                  audio transkripsinya.
                 </CardDescription>
               </div>
 
@@ -134,17 +162,17 @@ ${meetings
               </div>
 
               <div className="flex items-center gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-medium">
-                {['ALL', 'Discord', 'Zoom', 'Google Meet'].map((p) => (
+                {["ALL", "Discord", "Zoom", "Google Meet"].map((p) => (
                   <button
                     key={p}
                     onClick={() => setPlatformFilter(p)}
                     className={`flex-1 py-0.5 rounded transition-colors text-center cursor-pointer ${
                       platformFilter === p
-                        ? 'bg-zinc-800 text-zinc-100 font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-200'
+                        ? "bg-zinc-800 text-zinc-100 font-semibold"
+                        : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
-                    {p === 'Google Meet' ? 'Meet' : p}
+                    {p === "Google Meet" ? "Meet" : p}
                   </button>
                 ))}
               </div>
@@ -176,11 +204,11 @@ ${meetings
                     <TableCell>
                       <Badge
                         variant={
-                          item.platform === 'Discord'
-                            ? 'discord'
-                            : item.platform === 'Zoom'
-                            ? 'zoom'
-                            : 'gmeet'
+                          item.platform === "Discord"
+                            ? "discord"
+                            : item.platform === "Zoom"
+                              ? "zoom"
+                              : "gmeet"
                         }
                         className="text-[10px]"
                       >
@@ -236,7 +264,8 @@ ${meetings
                     {selectedMeeting.title}
                   </CardTitle>
                   <p className="text-xs text-zinc-500 font-mono">
-                    {selectedMeeting.date} • {selectedMeeting.time} WIB • Organizer: {selectedMeeting.organizer}
+                    {selectedMeeting.date} • {selectedMeeting.time} WIB •
+                    Organizer: {selectedMeeting.organizer}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-5 pt-4">
@@ -270,11 +299,14 @@ ${meetings
                           Dokumen Rangkuman AI Gemini Tersedia
                         </h4>
                         <p className="text-[11px] text-zinc-400">
-                          Poin inti, keputusan utama, dan action items yang diekstrak.
+                          Poin inti, keputusan utama, dan action items yang
+                          diekstrak.
                         </p>
                       </div>
                       <Button
-                        onClick={() => onViewSummaryDoc(selectedMeeting.summaryDocId!)}
+                        onClick={() =>
+                          onViewSummaryDoc(selectedMeeting.summaryDocId!)
+                        }
                         className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
@@ -294,15 +326,20 @@ ${meetings
                     S-27: Kontributor &amp; Talk-Time
                   </CardTitle>
                   <CardDescription>
-                    Porsi durasi berbicara per partisipan hasil isolasi audio PCM
+                    Porsi durasi berbicara per partisipan hasil isolasi audio
+                    PCM
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3.5">
                   {selectedMeeting.contributors.map((c, i) => (
                     <div key={i} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-zinc-200">{c.name}</span>
-                        <span className="font-mono text-zinc-500 text-[11px]">{c.talkPercentage}%</span>
+                        <span className="font-medium text-zinc-200">
+                          {c.name}
+                        </span>
+                        <span className="font-mono text-zinc-500 text-[11px]">
+                          {c.talkPercentage}%
+                        </span>
                       </div>
                       <div className="h-1.5 w-full bg-zinc-850 rounded-full overflow-hidden">
                         <div
@@ -310,7 +347,9 @@ ${meetings
                           style={{ width: `${c.talkPercentage}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-zinc-500 font-mono">{c.role}</span>
+                      <span className="text-[10px] text-zinc-500 font-mono">
+                        {c.role}
+                      </span>
                     </div>
                   ))}
                 </CardContent>
@@ -324,18 +363,24 @@ ${meetings
       <Dialog open={showExportExcel} onOpenChange={setShowExportExcel}>
         <DialogContent onClose={() => setShowExportExcel(false)}>
           <DialogHeader>
-            <DialogTitle>S-28: Ekspor Riwayat Meeting ke Excel (.xlsx)</DialogTitle>
+            <DialogTitle>
+              S-28: Ekspor Riwayat Meeting ke Excel (.xlsx)
+            </DialogTitle>
             <DialogDescription>
-              Generate rekapitulasi sesi meeting, durasi, platform, dan kontributor untuk laporan audit.
+              Generate rekapitulasi sesi meeting, durasi, platform, dan
+              kontributor untuk laporan audit.
             </DialogDescription>
           </DialogHeader>
 
           {canExportExcel ? (
             <div className="space-y-2 my-2 text-xs">
               <div className="p-3 bg-zinc-900 rounded-lg border border-zinc-800 text-zinc-300">
-                <span className="font-semibold text-zinc-200">Otorisasi: {currentRole}</span>
+                <span className="font-semibold text-zinc-200">
+                  Otorisasi: {currentRole}
+                </span>
                 <p className="mt-0.5 text-zinc-400 text-[11px]">
-                  Anda memiliki wewenang untuk mengekspor data komprehensif riwayat rapat ke format CSV / Excel.
+                  Anda memiliki wewenang untuk mengekspor data komprehensif
+                  riwayat rapat ke format CSV / Excel.
                 </p>
               </div>
             </div>
@@ -347,7 +392,10 @@ ${meetings
                   Pembatasan Hak Akses (PRD RBAC)
                 </span>
                 <p className="mt-1 text-red-300 text-[11px]">
-                  Sesuai ketentuan PRD JunAI V1.0, fitur ekspor Excel hanya diperbolehkan untuk <strong>Admin / Project Manager</strong> dan <strong>Super Admin</strong>. Role Anda saat ini adalah <strong>{currentRole}</strong>.
+                  Sesuai ketentuan PRD JunAI V1.0, fitur ekspor Excel hanya
+                  diperbolehkan untuk <strong>Admin / Project Manager</strong>{" "}
+                  dan <strong>Super Admin</strong>. Role Anda saat ini adalah{" "}
+                  <strong>{currentRole}</strong>.
                 </p>
               </div>
             </div>
@@ -375,5 +423,5 @@ ${meetings
         <span className="font-mono">RBAC Excel Protected</span>
       </div>
     </div>
-  )
-}
+  );
+};

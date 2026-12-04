@@ -1,73 +1,90 @@
 /** @format */
 
-const { GoogleGenAI } = require("@google/genai");
 const fs = require("fs");
+const path = require("path");
 const puppeteer = require("puppeteer");
 
-const path = require("path");
+const meetwiseService = require("../../services/meetwise/meetwise.service");
+const {
+  summarizeMeetingAudio,
+} = require("../../services/gemini/summarize.service");
 const {
   dispatchNotification,
 } = require("../../services/notification/notificationDispatcher.service");
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-const summarizeGuideline = `
-      Analisis rekaman rapat berikut berdasarkan panduan ini: .
-      Kembalikan hasilnya DALAM FORMAT JSON SAJA dengan struktur:
-      {
-        "title": "Judul Topik Rapat",
-        "date": "Tanggal Rapat (misal: 14 September 2026)",
-        "summary": "Ringkasan eksekutif 2-3 paragraf...",
-        "keyPoints": [
-          {"topic": "Topik 1", "description": "Penjelasan poin 1"},
-          {"topic": "Topik 2", "description": "Penjelasan poin 2"}
-        ],
-        "actionItems": [
-          {"task": "Tugas 1", "assignee": "Nama PIC", "deadline": "DD-MM-YYYY", "status": "In Progress"},
-          {"task": "Tugas 2", "assignee": "Nama PIC", "deadline": "DD-MM-YYYY", "status": "To Do"}
-        ]
-      }
-
-      Tolong supaya kamu pertegas lagi point point nya disini!
-    `;
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
 
 const summarizeMeetingController = async (req, res) => {
-  try {
-    const rawSessionId =
-      req.body.sessionId || req.body.sessionID || "default_session";
-    const sessionFolder = rawSessionId.startsWith("session_")
-      ? rawSessionId
-      : `session_${rawSessionId}`;
+  let data = null;
+  let rawText = "";
+  let modelUsed = null;
 
-    const filePath =
-      req.file?.path ||
-      path.resolve(
-        __dirname,
-        "../../../uploads/meetings/sessions",
-        sessionFolder,
-        "meeting.wav",
-      );
+  try {
+    const rawSessionId = String(
+      req.body.sessionId || req.body.sessionID || "default_session",
+    );
+    const sessionFolder = (
+      rawSessionId.startsWith("session_")
+        ? rawSessionId
+        : `session_${rawSessionId}`
+    ).replace(/[^a-zA-Z0-9_-]/g, "");
+
+    const sessionsDir = path.resolve(
+      __dirname,
+      "../../../uploads/meetings/sessions",
+    );
+    const sessionPath = path.join(sessionsDir, sessionFolder);
+    const sessionWavPath = path.join(sessionPath, "meeting.wav");
+    const filePath = req.file?.path
+      ? path.resolve(req.file.path)
+      : sessionWavPath;
 
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({
-        message: "File meeting not found",
+        success: false,
+        code: "AUDIO_NOT_FOUND",
+        message: `File audio meeting tidak ditemukan di ${filePath}. Pastikan rekaman sudah dihentikan dan file WAV tersedia.`,
       });
     }
 
-    const interaction = await ai.interactions.create({
-      model: "gemini-3.6-flash",
-      input: [
-        { type: "text", text: summarizeGuideline },
-        {
-          type: "audio",
-          data: fs.readFileSync(filePath).toString("base64"),
-          mime_type: "audio/wav",
-        },
-      ],
+    fs.mkdirSync(sessionPath, { recursive: true });
+
+    const summary = await summarizeMeetingAudio({
+      audioPath: filePath,
+      outputDir: sessionPath,
+      titleHint: req.body.title || req.body.meetingTitle || "",
     });
 
-    const rawText = interaction.output_text.replace(/```json|```/g, "").trim();
-    const data = JSON.parse(rawText);
+    data = summary.data;
+    rawText = summary.rawText;
+    modelUsed = summary.model;
+
+    // Save as MeetWise document with DocumentHistory (.text = rawText)
+    const docTitle =
+      data.title ||
+      req.body.title ||
+      req.body.meetingTitle ||
+      `Notulensi Rapat ${new Date().toLocaleDateString("id-ID")}`;
+
+    const createdDocument = await meetwiseService.createDocument({
+      name_document: docTitle,
+      author_id: req.body.userId || req.body.author_id,
+      text: rawText,
+    });
+    console.log(
+      `📄 Document successfully created & saved to database: ${createdDocument.id} (model: ${modelUsed})`,
+    );
 
     const htmlContent = `
     <!DOCTYPE html>
@@ -247,8 +264,8 @@ const summarizeMeetingController = async (req, res) => {
       <!-- Header -->
       <div class="header">
         <div class="header-title">
-          <h1>${data.title || "Notulensi & Rangkuman Rapat"}</h1>
-          <p>Tanggal: ${data.date || "September 2026"} | AI Generated Executive Summary</p>
+          <h1>${escapeHtml(data.title || "Notulensi & Rangkuman Rapat")}</h1>
+          <p>Tanggal: ${escapeHtml(data.date || "September 2026")} | AI Generated Executive Summary</p>
         </div>
         <span class="badge">CONFIDENTIAL</span>
       </div>
@@ -257,7 +274,7 @@ const summarizeMeetingController = async (req, res) => {
       <div class="section">
         <div class="section-title">Ringkasan Eksekutif</div>
         <div class="summary-card">
-          <p>${data.summary}</p>
+          <p>${escapeHtml(data.summary)}</p>
         </div>
       </div>
 
@@ -270,8 +287,8 @@ const summarizeMeetingController = async (req, res) => {
               ?.map(
                 (item) => `
             <div class="point-card">
-              <h4>${item.topic}</h4>
-              <p>${item.description}</p>
+              <h4>${escapeHtml(item.topic)}</h4>
+              <p>${escapeHtml(item.description)}</p>
             </div>
           `,
               )
@@ -298,12 +315,12 @@ const summarizeMeetingController = async (req, res) => {
                 ?.map(
                   (item) => `
               <tr>
-                <td><strong>${item.task}</strong></td>
-                <td>${item.assignee}</td>
-                <td>${item.deadline}</td>
+                <td><strong>${escapeHtml(item.task)}</strong></td>
+                <td>${escapeHtml(item.assignee)}</td>
+                <td>${escapeHtml(item.deadline)}</td>
                 <td>
                   <span class="status-badge status-${(item.status || "to-do").toLowerCase().replace(/\s+/g, "-")}">
-                    ${item.status}
+                    ${escapeHtml(item.status)}
                   </span>
                 </td>
               </tr>
@@ -327,43 +344,44 @@ const summarizeMeetingController = async (req, res) => {
 
     console.log("Data : ", data);
 
-    const browser = await puppeteer.launch({ headless: "new" });
-
-    const page = await browser.newPage();
-
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" });
-
-    const pdfBuffer = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      margin: { top: "20px", right: "20px", bottom: "20px", left: "20px" },
-    });
-
-    await browser.close();
-
-    const filename = `Rangkuman_Rapat_${new Date().toISOString().split("T")[0]}.pdf`;
-
+    let fullFilePath = null;
+    const filename = `Rangkuman_Rapat_${new Date().toISOString().split("T")[0]}_${Date.now()}.pdf`;
     const outputFolder = path.resolve(
       __dirname,
       "../../../uploads/meetings/sessions",
       sessionFolder,
     );
 
-    if (!fs.existsSync(outputFolder)) {
-      fs.mkdirSync(outputFolder, { recursive: true });
+    try {
+      const browser = await puppeteer.launch({
+        headless: "new",
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      });
+      const page = await browser.newPage();
+      await page.setContent(htmlContent, { waitUntil: "networkidle0" });
+      const pdfBuffer = await page.pdf({
+        format: "A4",
+        printBackground: true,
+        margin: { top: "20px", right: "20px", bottom: "20px", left: "20px" },
+      });
+      await browser.close();
+
+      if (!fs.existsSync(outputFolder)) {
+        fs.mkdirSync(outputFolder, { recursive: true });
+      }
+      fullFilePath = path.join(outputFolder, filename);
+      fs.writeFileSync(fullFilePath, pdfBuffer);
+      console.log(`PDF berhasil disimpan di: ${fullFilePath}`);
+    } catch (pdfErr) {
+      console.warn("⚠️ [Puppeteer] PDF generation notice:", pdfErr.message);
     }
-
-    const fullFilePath = path.join(outputFolder, filename);
-
-    fs.writeFileSync(fullFilePath, pdfBuffer);
-    console.log(`PDF berhasil disimpan di: ${fullFilePath}`);
 
     // Dispatch real-time notification & Discord alert
     const targetUserId = req.body.userId ? String(req.body.userId) : null;
     if (targetUserId) {
       dispatchNotification({
         title: `Meeting Selesai: ${data.title || "Notulensi Rapat"}`,
-        message: `Rangkuman eksekutif dan PDF meeting berhasil diproses: ${filename}`,
+        message: `Rangkuman eksekutif dan dokumen meeting berhasil diproses.`,
         type: "MEETING_ENDED",
         userId: targetUserId,
         sendDiscord: true,
@@ -372,28 +390,49 @@ const summarizeMeetingController = async (req, res) => {
       });
     }
 
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    // Return direct download if explicitly requested or Accept header is application/pdf
+    if (
+      (req.query.download === "true" ||
+        req.headers["accept"] === "application/pdf") &&
+      fullFilePath &&
+      fs.existsSync(fullFilePath)
+    ) {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${filename}"`,
+      );
+      return res.download(fullFilePath, filename);
+    }
 
-    return res.download(fullFilePath, filename, (err) => {
-      if (err) {
-        console.error("Error during file download:", err);
-        if (!res.headersSent) {
-          res.status(500).json({
-            message: ["Error during file download", err.message],
-          });
-        }
-      }
+    return res.status(200).json({
+      success: true,
+      message: "Rangkuman meeting berhasil dibuat dan disimpan ke dokumen",
+      document: createdDocument,
+      data: data,
+      output_text: rawText,
+      transcriptionText: summary.transcriptionText,
+      model: modelUsed,
+      filePath: fullFilePath
+        ? `uploads/meetings/sessions/${sessionFolder}/${filename}`
+        : null,
+      downloadUrl: fullFilePath
+        ? `/uploads/meetings/sessions/${sessionFolder}/${filename}`
+        : null,
     });
-
-    // return res.status(200).json({
-    //   message: `PDF ${filename} berhasil disimpan!`,
-    //   filePath: `uploads/meetings/sessions/${sessionFolder}/${filename}`,
-    // });
   } catch (error) {
-    console.error("Error during Gemini interaction:", error);
-    return res.status(500).json({
-      message: ["Error during Gemini interaction", error.message],
+    console.error("Error during meeting summarization:", error);
+
+    const statusCode = Number(error.statusCode) || 500;
+    return res.status(statusCode).json({
+      success: false,
+      code: error.code || "SUMMARIZE_FAILED",
+      message:
+        error.userMessage ||
+        "Gagal membuat rangkuman meeting dari audio. Silakan coba lagi.",
+      ...(process.env.NODE_ENV !== "production"
+        ? { detail: error.message }
+        : {}),
     });
   }
 };

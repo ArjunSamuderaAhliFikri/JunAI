@@ -149,6 +149,7 @@ exports.Prisma.MeetWiseScalarFieldEnum = {
   id: 'id',
   name_document: 'name_document',
   author_id: 'author_id',
+  text: 'text',
   is_deleted: 'is_deleted',
   created_at: 'created_at',
   updated_at: 'updated_at',
@@ -158,6 +159,7 @@ exports.Prisma.MeetWiseScalarFieldEnum = {
 exports.Prisma.DocumentHistoryScalarFieldEnum = {
   id: 'id',
   document_id: 'document_id',
+  text: 'text',
   is_deleted: 'is_deleted',
   created_at: 'created_at',
   updated_at: 'updated_at',
@@ -207,6 +209,19 @@ exports.Prisma.ChatReminderHistoryDetailScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.Notification_fdScalarFieldEnum = {
+  email: 'email',
+  phone_number: 'phone_number',
+  title: 'title',
+  message: 'message',
+  type: 'type',
+  user_id: 'user_id',
+  is_deleted: 'is_deleted',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -248,7 +263,8 @@ exports.Prisma.ModelName = {
   Notification: 'Notification',
   Reminder: 'Reminder',
   ChatSubReminderHistory: 'ChatSubReminderHistory',
-  ChatReminderHistoryDetail: 'ChatReminderHistoryDetail'
+  ChatReminderHistoryDetail: 'ChatReminderHistoryDetail',
+  notification_fd: 'notification_fd'
 };
 
 /**

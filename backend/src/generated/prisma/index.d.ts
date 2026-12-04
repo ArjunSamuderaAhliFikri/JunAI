@@ -53,6 +53,11 @@ export type ChatSubReminderHistory = $Result.DefaultSelection<Prisma.$ChatSubRem
  * 
  */
 export type ChatReminderHistoryDetail = $Result.DefaultSelection<Prisma.$ChatReminderHistoryDetailPayload>
+/**
+ * Model notification_fd
+ * 
+ */
+export type notification_fd = $Result.DefaultSelection<Prisma.$notification_fdPayload>
 
 /**
  * Enums
@@ -299,6 +304,16 @@ export class PrismaClient<
     * ```
     */
   get chatReminderHistoryDetail(): Prisma.ChatReminderHistoryDetailDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.notification_fd`: Exposes CRUD operations for the **notification_fd** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Notification_fds
+    * const notification_fds = await prisma.notification_fd.findMany()
+    * ```
+    */
+  get notification_fd(): Prisma.notification_fdDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -753,7 +768,8 @@ export namespace Prisma {
     Notification: 'Notification',
     Reminder: 'Reminder',
     ChatSubReminderHistory: 'ChatSubReminderHistory',
-    ChatReminderHistoryDetail: 'ChatReminderHistoryDetail'
+    ChatReminderHistoryDetail: 'ChatReminderHistoryDetail',
+    notification_fd: 'notification_fd'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -769,7 +785,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "role" | "user" | "meetWise" | "documentHistory" | "notification" | "reminder" | "chatSubReminderHistory" | "chatReminderHistoryDetail"
+      modelProps: "role" | "user" | "meetWise" | "documentHistory" | "notification" | "reminder" | "chatSubReminderHistory" | "chatReminderHistoryDetail" | "notification_fd"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1365,6 +1381,80 @@ export namespace Prisma {
           }
         }
       }
+      notification_fd: {
+        payload: Prisma.$notification_fdPayload<ExtArgs>
+        fields: Prisma.notification_fdFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.notification_fdFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.notification_fdFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          findFirst: {
+            args: Prisma.notification_fdFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.notification_fdFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          findMany: {
+            args: Prisma.notification_fdFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>[]
+          }
+          create: {
+            args: Prisma.notification_fdCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          createMany: {
+            args: Prisma.notification_fdCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.notification_fdCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>[]
+          }
+          delete: {
+            args: Prisma.notification_fdDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          update: {
+            args: Prisma.notification_fdUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          deleteMany: {
+            args: Prisma.notification_fdDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.notification_fdUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.notification_fdUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>[]
+          }
+          upsert: {
+            args: Prisma.notification_fdUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$notification_fdPayload>
+          }
+          aggregate: {
+            args: Prisma.Notification_fdAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNotification_fd>
+          }
+          groupBy: {
+            args: Prisma.notification_fdGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Notification_fdGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.notification_fdCountArgs<ExtArgs>
+            result: $Utils.Optional<Notification_fdCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1496,6 +1586,7 @@ export namespace Prisma {
     reminder?: ReminderOmit
     chatSubReminderHistory?: ChatSubReminderHistoryOmit
     chatReminderHistoryDetail?: ChatReminderHistoryDetailOmit
+    notification_fd?: notification_fdOmit
   }
 
   /* Types for Logging */
@@ -4146,6 +4237,7 @@ export namespace Prisma {
     id: string | null
     name_document: string | null
     author_id: string | null
+    text: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -4156,6 +4248,7 @@ export namespace Prisma {
     id: string | null
     name_document: string | null
     author_id: string | null
+    text: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -4166,6 +4259,7 @@ export namespace Prisma {
     id: number
     name_document: number
     author_id: number
+    text: number
     is_deleted: number
     created_at: number
     updated_at: number
@@ -4178,6 +4272,7 @@ export namespace Prisma {
     id?: true
     name_document?: true
     author_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4188,6 +4283,7 @@ export namespace Prisma {
     id?: true
     name_document?: true
     author_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4198,6 +4294,7 @@ export namespace Prisma {
     id?: true
     name_document?: true
     author_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4281,6 +4378,7 @@ export namespace Prisma {
     id: string
     name_document: string
     author_id: string
+    text: string | null
     is_deleted: boolean
     created_at: Date
     updated_at: Date
@@ -4308,6 +4406,7 @@ export namespace Prisma {
     id?: boolean
     name_document?: boolean
     author_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4321,6 +4420,7 @@ export namespace Prisma {
     id?: boolean
     name_document?: boolean
     author_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4332,6 +4432,7 @@ export namespace Prisma {
     id?: boolean
     name_document?: boolean
     author_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4343,13 +4444,14 @@ export namespace Prisma {
     id?: boolean
     name_document?: boolean
     author_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
     deleted_at?: boolean
   }
 
-  export type MeetWiseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name_document" | "author_id" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["meetWise"]>
+  export type MeetWiseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name_document" | "author_id" | "text" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["meetWise"]>
   export type MeetWiseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     document_histories?: boolean | MeetWise$document_historiesArgs<ExtArgs>
     author?: boolean | UserDefaultArgs<ExtArgs>
@@ -4372,6 +4474,7 @@ export namespace Prisma {
       id: string
       name_document: string
       author_id: string
+      text: string | null
       is_deleted: boolean
       created_at: Date
       updated_at: Date
@@ -4804,6 +4907,7 @@ export namespace Prisma {
     readonly id: FieldRef<"MeetWise", 'String'>
     readonly name_document: FieldRef<"MeetWise", 'String'>
     readonly author_id: FieldRef<"MeetWise", 'String'>
+    readonly text: FieldRef<"MeetWise", 'String'>
     readonly is_deleted: FieldRef<"MeetWise", 'Boolean'>
     readonly created_at: FieldRef<"MeetWise", 'DateTime'>
     readonly updated_at: FieldRef<"MeetWise", 'DateTime'>
@@ -5264,6 +5368,7 @@ export namespace Prisma {
   export type DocumentHistoryMinAggregateOutputType = {
     id: string | null
     document_id: string | null
+    text: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -5273,6 +5378,7 @@ export namespace Prisma {
   export type DocumentHistoryMaxAggregateOutputType = {
     id: string | null
     document_id: string | null
+    text: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -5282,6 +5388,7 @@ export namespace Prisma {
   export type DocumentHistoryCountAggregateOutputType = {
     id: number
     document_id: number
+    text: number
     is_deleted: number
     created_at: number
     updated_at: number
@@ -5293,6 +5400,7 @@ export namespace Prisma {
   export type DocumentHistoryMinAggregateInputType = {
     id?: true
     document_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -5302,6 +5410,7 @@ export namespace Prisma {
   export type DocumentHistoryMaxAggregateInputType = {
     id?: true
     document_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -5311,6 +5420,7 @@ export namespace Prisma {
   export type DocumentHistoryCountAggregateInputType = {
     id?: true
     document_id?: true
+    text?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -5393,6 +5503,7 @@ export namespace Prisma {
   export type DocumentHistoryGroupByOutputType = {
     id: string
     document_id: string
+    text: string | null
     is_deleted: boolean
     created_at: Date
     updated_at: Date
@@ -5419,6 +5530,7 @@ export namespace Prisma {
   export type DocumentHistorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -5429,6 +5541,7 @@ export namespace Prisma {
   export type DocumentHistorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -5439,6 +5552,7 @@ export namespace Prisma {
   export type DocumentHistorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -5449,13 +5563,14 @@ export namespace Prisma {
   export type DocumentHistorySelectScalar = {
     id?: boolean
     document_id?: boolean
+    text?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
     deleted_at?: boolean
   }
 
-  export type DocumentHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "document_id" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["documentHistory"]>
+  export type DocumentHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "document_id" | "text" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["documentHistory"]>
   export type DocumentHistoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     document?: boolean | MeetWiseDefaultArgs<ExtArgs>
   }
@@ -5474,6 +5589,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       document_id: string
+      text: string | null
       is_deleted: boolean
       created_at: Date
       updated_at: Date
@@ -5904,6 +6020,7 @@ export namespace Prisma {
   interface DocumentHistoryFieldRefs {
     readonly id: FieldRef<"DocumentHistory", 'String'>
     readonly document_id: FieldRef<"DocumentHistory", 'String'>
+    readonly text: FieldRef<"DocumentHistory", 'String'>
     readonly is_deleted: FieldRef<"DocumentHistory", 'Boolean'>
     readonly created_at: FieldRef<"DocumentHistory", 'DateTime'>
     readonly updated_at: FieldRef<"DocumentHistory", 'DateTime'>
@@ -10795,6 +10912,1105 @@ export namespace Prisma {
 
 
   /**
+   * Model notification_fd
+   */
+
+  export type AggregateNotification_fd = {
+    _count: Notification_fdCountAggregateOutputType | null
+    _avg: Notification_fdAvgAggregateOutputType | null
+    _sum: Notification_fdSumAggregateOutputType | null
+    _min: Notification_fdMinAggregateOutputType | null
+    _max: Notification_fdMaxAggregateOutputType | null
+  }
+
+  export type Notification_fdAvgAggregateOutputType = {
+    user_id: number | null
+  }
+
+  export type Notification_fdSumAggregateOutputType = {
+    user_id: number | null
+  }
+
+  export type Notification_fdMinAggregateOutputType = {
+    email: string | null
+    phone_number: string | null
+    title: string | null
+    message: string | null
+    type: $Enums.NotificationTypeName | null
+    user_id: number | null
+    is_deleted: boolean | null
+    created_at: Date | null
+    updated_at: Date | null
+    deleted_at: Date | null
+  }
+
+  export type Notification_fdMaxAggregateOutputType = {
+    email: string | null
+    phone_number: string | null
+    title: string | null
+    message: string | null
+    type: $Enums.NotificationTypeName | null
+    user_id: number | null
+    is_deleted: boolean | null
+    created_at: Date | null
+    updated_at: Date | null
+    deleted_at: Date | null
+  }
+
+  export type Notification_fdCountAggregateOutputType = {
+    email: number
+    phone_number: number
+    title: number
+    message: number
+    type: number
+    user_id: number
+    is_deleted: number
+    created_at: number
+    updated_at: number
+    deleted_at: number
+    _all: number
+  }
+
+
+  export type Notification_fdAvgAggregateInputType = {
+    user_id?: true
+  }
+
+  export type Notification_fdSumAggregateInputType = {
+    user_id?: true
+  }
+
+  export type Notification_fdMinAggregateInputType = {
+    email?: true
+    phone_number?: true
+    title?: true
+    message?: true
+    type?: true
+    user_id?: true
+    is_deleted?: true
+    created_at?: true
+    updated_at?: true
+    deleted_at?: true
+  }
+
+  export type Notification_fdMaxAggregateInputType = {
+    email?: true
+    phone_number?: true
+    title?: true
+    message?: true
+    type?: true
+    user_id?: true
+    is_deleted?: true
+    created_at?: true
+    updated_at?: true
+    deleted_at?: true
+  }
+
+  export type Notification_fdCountAggregateInputType = {
+    email?: true
+    phone_number?: true
+    title?: true
+    message?: true
+    type?: true
+    user_id?: true
+    is_deleted?: true
+    created_at?: true
+    updated_at?: true
+    deleted_at?: true
+    _all?: true
+  }
+
+  export type Notification_fdAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which notification_fd to aggregate.
+     */
+    where?: notification_fdWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of notification_fds to fetch.
+     */
+    orderBy?: notification_fdOrderByWithRelationInput | notification_fdOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: notification_fdWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` notification_fds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` notification_fds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned notification_fds
+    **/
+    _count?: true | Notification_fdCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Notification_fdAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Notification_fdSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Notification_fdMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Notification_fdMaxAggregateInputType
+  }
+
+  export type GetNotification_fdAggregateType<T extends Notification_fdAggregateArgs> = {
+        [P in keyof T & keyof AggregateNotification_fd]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNotification_fd[P]>
+      : GetScalarType<T[P], AggregateNotification_fd[P]>
+  }
+
+
+
+
+  export type notification_fdGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: notification_fdWhereInput
+    orderBy?: notification_fdOrderByWithAggregationInput | notification_fdOrderByWithAggregationInput[]
+    by: Notification_fdScalarFieldEnum[] | Notification_fdScalarFieldEnum
+    having?: notification_fdScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Notification_fdCountAggregateInputType | true
+    _avg?: Notification_fdAvgAggregateInputType
+    _sum?: Notification_fdSumAggregateInputType
+    _min?: Notification_fdMinAggregateInputType
+    _max?: Notification_fdMaxAggregateInputType
+  }
+
+  export type Notification_fdGroupByOutputType = {
+    email: string
+    phone_number: string
+    title: string | null
+    message: string | null
+    type: $Enums.NotificationTypeName | null
+    user_id: number
+    is_deleted: boolean
+    created_at: Date
+    updated_at: Date
+    deleted_at: Date | null
+    _count: Notification_fdCountAggregateOutputType | null
+    _avg: Notification_fdAvgAggregateOutputType | null
+    _sum: Notification_fdSumAggregateOutputType | null
+    _min: Notification_fdMinAggregateOutputType | null
+    _max: Notification_fdMaxAggregateOutputType | null
+  }
+
+  type GetNotification_fdGroupByPayload<T extends notification_fdGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Notification_fdGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Notification_fdGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Notification_fdGroupByOutputType[P]>
+            : GetScalarType<T[P], Notification_fdGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type notification_fdSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    phone_number?: boolean
+    title?: boolean
+    message?: boolean
+    type?: boolean
+    user_id?: boolean
+    is_deleted?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    deleted_at?: boolean
+  }, ExtArgs["result"]["notification_fd"]>
+
+  export type notification_fdSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    phone_number?: boolean
+    title?: boolean
+    message?: boolean
+    type?: boolean
+    user_id?: boolean
+    is_deleted?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    deleted_at?: boolean
+  }, ExtArgs["result"]["notification_fd"]>
+
+  export type notification_fdSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    phone_number?: boolean
+    title?: boolean
+    message?: boolean
+    type?: boolean
+    user_id?: boolean
+    is_deleted?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    deleted_at?: boolean
+  }, ExtArgs["result"]["notification_fd"]>
+
+  export type notification_fdSelectScalar = {
+    email?: boolean
+    phone_number?: boolean
+    title?: boolean
+    message?: boolean
+    type?: boolean
+    user_id?: boolean
+    is_deleted?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    deleted_at?: boolean
+  }
+
+  export type notification_fdOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"email" | "phone_number" | "title" | "message" | "type" | "user_id" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["notification_fd"]>
+
+  export type $notification_fdPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "notification_fd"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      email: string
+      phone_number: string
+      title: string | null
+      message: string | null
+      type: $Enums.NotificationTypeName | null
+      user_id: number
+      is_deleted: boolean
+      created_at: Date
+      updated_at: Date
+      deleted_at: Date | null
+    }, ExtArgs["result"]["notification_fd"]>
+    composites: {}
+  }
+
+  type notification_fdGetPayload<S extends boolean | null | undefined | notification_fdDefaultArgs> = $Result.GetResult<Prisma.$notification_fdPayload, S>
+
+  type notification_fdCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<notification_fdFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: Notification_fdCountAggregateInputType | true
+    }
+
+  export interface notification_fdDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['notification_fd'], meta: { name: 'notification_fd' } }
+    /**
+     * Find zero or one Notification_fd that matches the filter.
+     * @param {notification_fdFindUniqueArgs} args - Arguments to find a Notification_fd
+     * @example
+     * // Get one Notification_fd
+     * const notification_fd = await prisma.notification_fd.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends notification_fdFindUniqueArgs>(args: SelectSubset<T, notification_fdFindUniqueArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Notification_fd that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {notification_fdFindUniqueOrThrowArgs} args - Arguments to find a Notification_fd
+     * @example
+     * // Get one Notification_fd
+     * const notification_fd = await prisma.notification_fd.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends notification_fdFindUniqueOrThrowArgs>(args: SelectSubset<T, notification_fdFindUniqueOrThrowArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Notification_fd that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdFindFirstArgs} args - Arguments to find a Notification_fd
+     * @example
+     * // Get one Notification_fd
+     * const notification_fd = await prisma.notification_fd.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends notification_fdFindFirstArgs>(args?: SelectSubset<T, notification_fdFindFirstArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Notification_fd that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdFindFirstOrThrowArgs} args - Arguments to find a Notification_fd
+     * @example
+     * // Get one Notification_fd
+     * const notification_fd = await prisma.notification_fd.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends notification_fdFindFirstOrThrowArgs>(args?: SelectSubset<T, notification_fdFindFirstOrThrowArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Notification_fds that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Notification_fds
+     * const notification_fds = await prisma.notification_fd.findMany()
+     * 
+     * // Get first 10 Notification_fds
+     * const notification_fds = await prisma.notification_fd.findMany({ take: 10 })
+     * 
+     * // Only select the `email`
+     * const notification_fdWithEmailOnly = await prisma.notification_fd.findMany({ select: { email: true } })
+     * 
+     */
+    findMany<T extends notification_fdFindManyArgs>(args?: SelectSubset<T, notification_fdFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Notification_fd.
+     * @param {notification_fdCreateArgs} args - Arguments to create a Notification_fd.
+     * @example
+     * // Create one Notification_fd
+     * const Notification_fd = await prisma.notification_fd.create({
+     *   data: {
+     *     // ... data to create a Notification_fd
+     *   }
+     * })
+     * 
+     */
+    create<T extends notification_fdCreateArgs>(args: SelectSubset<T, notification_fdCreateArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Notification_fds.
+     * @param {notification_fdCreateManyArgs} args - Arguments to create many Notification_fds.
+     * @example
+     * // Create many Notification_fds
+     * const notification_fd = await prisma.notification_fd.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends notification_fdCreateManyArgs>(args?: SelectSubset<T, notification_fdCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Notification_fds and returns the data saved in the database.
+     * @param {notification_fdCreateManyAndReturnArgs} args - Arguments to create many Notification_fds.
+     * @example
+     * // Create many Notification_fds
+     * const notification_fd = await prisma.notification_fd.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Notification_fds and only return the `email`
+     * const notification_fdWithEmailOnly = await prisma.notification_fd.createManyAndReturn({
+     *   select: { email: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends notification_fdCreateManyAndReturnArgs>(args?: SelectSubset<T, notification_fdCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Notification_fd.
+     * @param {notification_fdDeleteArgs} args - Arguments to delete one Notification_fd.
+     * @example
+     * // Delete one Notification_fd
+     * const Notification_fd = await prisma.notification_fd.delete({
+     *   where: {
+     *     // ... filter to delete one Notification_fd
+     *   }
+     * })
+     * 
+     */
+    delete<T extends notification_fdDeleteArgs>(args: SelectSubset<T, notification_fdDeleteArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Notification_fd.
+     * @param {notification_fdUpdateArgs} args - Arguments to update one Notification_fd.
+     * @example
+     * // Update one Notification_fd
+     * const notification_fd = await prisma.notification_fd.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends notification_fdUpdateArgs>(args: SelectSubset<T, notification_fdUpdateArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Notification_fds.
+     * @param {notification_fdDeleteManyArgs} args - Arguments to filter Notification_fds to delete.
+     * @example
+     * // Delete a few Notification_fds
+     * const { count } = await prisma.notification_fd.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends notification_fdDeleteManyArgs>(args?: SelectSubset<T, notification_fdDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Notification_fds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Notification_fds
+     * const notification_fd = await prisma.notification_fd.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends notification_fdUpdateManyArgs>(args: SelectSubset<T, notification_fdUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Notification_fds and returns the data updated in the database.
+     * @param {notification_fdUpdateManyAndReturnArgs} args - Arguments to update many Notification_fds.
+     * @example
+     * // Update many Notification_fds
+     * const notification_fd = await prisma.notification_fd.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Notification_fds and only return the `email`
+     * const notification_fdWithEmailOnly = await prisma.notification_fd.updateManyAndReturn({
+     *   select: { email: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends notification_fdUpdateManyAndReturnArgs>(args: SelectSubset<T, notification_fdUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Notification_fd.
+     * @param {notification_fdUpsertArgs} args - Arguments to update or create a Notification_fd.
+     * @example
+     * // Update or create a Notification_fd
+     * const notification_fd = await prisma.notification_fd.upsert({
+     *   create: {
+     *     // ... data to create a Notification_fd
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Notification_fd we want to update
+     *   }
+     * })
+     */
+    upsert<T extends notification_fdUpsertArgs>(args: SelectSubset<T, notification_fdUpsertArgs<ExtArgs>>): Prisma__notification_fdClient<$Result.GetResult<Prisma.$notification_fdPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Notification_fds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdCountArgs} args - Arguments to filter Notification_fds to count.
+     * @example
+     * // Count the number of Notification_fds
+     * const count = await prisma.notification_fd.count({
+     *   where: {
+     *     // ... the filter for the Notification_fds we want to count
+     *   }
+     * })
+    **/
+    count<T extends notification_fdCountArgs>(
+      args?: Subset<T, notification_fdCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Notification_fdCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Notification_fd.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Notification_fdAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Notification_fdAggregateArgs>(args: Subset<T, Notification_fdAggregateArgs>): Prisma.PrismaPromise<GetNotification_fdAggregateType<T>>
+
+    /**
+     * Group by Notification_fd.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {notification_fdGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends notification_fdGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: notification_fdGroupByArgs['orderBy'] }
+        : { orderBy?: notification_fdGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, notification_fdGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNotification_fdGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the notification_fd model
+   */
+  readonly fields: notification_fdFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for notification_fd.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__notification_fdClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the notification_fd model
+   */
+  interface notification_fdFieldRefs {
+    readonly email: FieldRef<"notification_fd", 'String'>
+    readonly phone_number: FieldRef<"notification_fd", 'String'>
+    readonly title: FieldRef<"notification_fd", 'String'>
+    readonly message: FieldRef<"notification_fd", 'String'>
+    readonly type: FieldRef<"notification_fd", 'NotificationTypeName'>
+    readonly user_id: FieldRef<"notification_fd", 'Int'>
+    readonly is_deleted: FieldRef<"notification_fd", 'Boolean'>
+    readonly created_at: FieldRef<"notification_fd", 'DateTime'>
+    readonly updated_at: FieldRef<"notification_fd", 'DateTime'>
+    readonly deleted_at: FieldRef<"notification_fd", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * notification_fd findUnique
+   */
+  export type notification_fdFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter, which notification_fd to fetch.
+     */
+    where: notification_fdWhereUniqueInput
+  }
+
+  /**
+   * notification_fd findUniqueOrThrow
+   */
+  export type notification_fdFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter, which notification_fd to fetch.
+     */
+    where: notification_fdWhereUniqueInput
+  }
+
+  /**
+   * notification_fd findFirst
+   */
+  export type notification_fdFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter, which notification_fd to fetch.
+     */
+    where?: notification_fdWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of notification_fds to fetch.
+     */
+    orderBy?: notification_fdOrderByWithRelationInput | notification_fdOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for notification_fds.
+     */
+    cursor?: notification_fdWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` notification_fds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` notification_fds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of notification_fds.
+     */
+    distinct?: Notification_fdScalarFieldEnum | Notification_fdScalarFieldEnum[]
+  }
+
+  /**
+   * notification_fd findFirstOrThrow
+   */
+  export type notification_fdFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter, which notification_fd to fetch.
+     */
+    where?: notification_fdWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of notification_fds to fetch.
+     */
+    orderBy?: notification_fdOrderByWithRelationInput | notification_fdOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for notification_fds.
+     */
+    cursor?: notification_fdWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` notification_fds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` notification_fds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of notification_fds.
+     */
+    distinct?: Notification_fdScalarFieldEnum | Notification_fdScalarFieldEnum[]
+  }
+
+  /**
+   * notification_fd findMany
+   */
+  export type notification_fdFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter, which notification_fds to fetch.
+     */
+    where?: notification_fdWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of notification_fds to fetch.
+     */
+    orderBy?: notification_fdOrderByWithRelationInput | notification_fdOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing notification_fds.
+     */
+    cursor?: notification_fdWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` notification_fds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` notification_fds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of notification_fds.
+     */
+    distinct?: Notification_fdScalarFieldEnum | Notification_fdScalarFieldEnum[]
+  }
+
+  /**
+   * notification_fd create
+   */
+  export type notification_fdCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * The data needed to create a notification_fd.
+     */
+    data: XOR<notification_fdCreateInput, notification_fdUncheckedCreateInput>
+  }
+
+  /**
+   * notification_fd createMany
+   */
+  export type notification_fdCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many notification_fds.
+     */
+    data: notification_fdCreateManyInput | notification_fdCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * notification_fd createManyAndReturn
+   */
+  export type notification_fdCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * The data used to create many notification_fds.
+     */
+    data: notification_fdCreateManyInput | notification_fdCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * notification_fd update
+   */
+  export type notification_fdUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * The data needed to update a notification_fd.
+     */
+    data: XOR<notification_fdUpdateInput, notification_fdUncheckedUpdateInput>
+    /**
+     * Choose, which notification_fd to update.
+     */
+    where: notification_fdWhereUniqueInput
+  }
+
+  /**
+   * notification_fd updateMany
+   */
+  export type notification_fdUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update notification_fds.
+     */
+    data: XOR<notification_fdUpdateManyMutationInput, notification_fdUncheckedUpdateManyInput>
+    /**
+     * Filter which notification_fds to update
+     */
+    where?: notification_fdWhereInput
+    /**
+     * Limit how many notification_fds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * notification_fd updateManyAndReturn
+   */
+  export type notification_fdUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * The data used to update notification_fds.
+     */
+    data: XOR<notification_fdUpdateManyMutationInput, notification_fdUncheckedUpdateManyInput>
+    /**
+     * Filter which notification_fds to update
+     */
+    where?: notification_fdWhereInput
+    /**
+     * Limit how many notification_fds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * notification_fd upsert
+   */
+  export type notification_fdUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * The filter to search for the notification_fd to update in case it exists.
+     */
+    where: notification_fdWhereUniqueInput
+    /**
+     * In case the notification_fd found by the `where` argument doesn't exist, create a new notification_fd with this data.
+     */
+    create: XOR<notification_fdCreateInput, notification_fdUncheckedCreateInput>
+    /**
+     * In case the notification_fd was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<notification_fdUpdateInput, notification_fdUncheckedUpdateInput>
+  }
+
+  /**
+   * notification_fd delete
+   */
+  export type notification_fdDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+    /**
+     * Filter which notification_fd to delete.
+     */
+    where: notification_fdWhereUniqueInput
+  }
+
+  /**
+   * notification_fd deleteMany
+   */
+  export type notification_fdDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which notification_fds to delete
+     */
+    where?: notification_fdWhereInput
+    /**
+     * Limit how many notification_fds to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * notification_fd without action
+   */
+  export type notification_fdDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the notification_fd
+     */
+    select?: notification_fdSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the notification_fd
+     */
+    omit?: notification_fdOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -10843,6 +12059,7 @@ export namespace Prisma {
     id: 'id',
     name_document: 'name_document',
     author_id: 'author_id',
+    text: 'text',
     is_deleted: 'is_deleted',
     created_at: 'created_at',
     updated_at: 'updated_at',
@@ -10855,6 +12072,7 @@ export namespace Prisma {
   export const DocumentHistoryScalarFieldEnum: {
     id: 'id',
     document_id: 'document_id',
+    text: 'text',
     is_deleted: 'is_deleted',
     created_at: 'created_at',
     updated_at: 'updated_at',
@@ -10917,6 +12135,22 @@ export namespace Prisma {
   };
 
   export type ChatReminderHistoryDetailScalarFieldEnum = (typeof ChatReminderHistoryDetailScalarFieldEnum)[keyof typeof ChatReminderHistoryDetailScalarFieldEnum]
+
+
+  export const Notification_fdScalarFieldEnum: {
+    email: 'email',
+    phone_number: 'phone_number',
+    title: 'title',
+    message: 'message',
+    type: 'type',
+    user_id: 'user_id',
+    is_deleted: 'is_deleted',
+    created_at: 'created_at',
+    updated_at: 'updated_at',
+    deleted_at: 'deleted_at'
+  };
+
+  export type Notification_fdScalarFieldEnum = (typeof Notification_fdScalarFieldEnum)[keyof typeof Notification_fdScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -11233,6 +12467,7 @@ export namespace Prisma {
     id?: StringFilter<"MeetWise"> | string
     name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
+    text?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
@@ -11245,6 +12480,7 @@ export namespace Prisma {
     id?: SortOrder
     name_document?: SortOrder
     author_id?: SortOrder
+    text?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -11255,23 +12491,25 @@ export namespace Prisma {
 
   export type MeetWiseWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    name_document?: string
     AND?: MeetWiseWhereInput | MeetWiseWhereInput[]
     OR?: MeetWiseWhereInput[]
     NOT?: MeetWiseWhereInput | MeetWiseWhereInput[]
+    name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
+    text?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
     deleted_at?: DateTimeNullableFilter<"MeetWise"> | Date | string | null
     document_histories?: DocumentHistoryListRelationFilter
     author?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "id" | "name_document">
+  }, "id">
 
   export type MeetWiseOrderByWithAggregationInput = {
     id?: SortOrder
     name_document?: SortOrder
     author_id?: SortOrder
+    text?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -11288,6 +12526,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"MeetWise"> | string
     name_document?: StringWithAggregatesFilter<"MeetWise"> | string
     author_id?: StringWithAggregatesFilter<"MeetWise"> | string
+    text?: StringNullableWithAggregatesFilter<"MeetWise"> | string | null
     is_deleted?: BoolWithAggregatesFilter<"MeetWise"> | boolean
     created_at?: DateTimeWithAggregatesFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"MeetWise"> | Date | string
@@ -11300,6 +12539,7 @@ export namespace Prisma {
     NOT?: DocumentHistoryWhereInput | DocumentHistoryWhereInput[]
     id?: StringFilter<"DocumentHistory"> | string
     document_id?: StringFilter<"DocumentHistory"> | string
+    text?: StringNullableFilter<"DocumentHistory"> | string | null
     is_deleted?: BoolFilter<"DocumentHistory"> | boolean
     created_at?: DateTimeFilter<"DocumentHistory"> | Date | string
     updated_at?: DateTimeFilter<"DocumentHistory"> | Date | string
@@ -11310,6 +12550,7 @@ export namespace Prisma {
   export type DocumentHistoryOrderByWithRelationInput = {
     id?: SortOrder
     document_id?: SortOrder
+    text?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -11323,6 +12564,7 @@ export namespace Prisma {
     OR?: DocumentHistoryWhereInput[]
     NOT?: DocumentHistoryWhereInput | DocumentHistoryWhereInput[]
     document_id?: StringFilter<"DocumentHistory"> | string
+    text?: StringNullableFilter<"DocumentHistory"> | string | null
     is_deleted?: BoolFilter<"DocumentHistory"> | boolean
     created_at?: DateTimeFilter<"DocumentHistory"> | Date | string
     updated_at?: DateTimeFilter<"DocumentHistory"> | Date | string
@@ -11333,6 +12575,7 @@ export namespace Prisma {
   export type DocumentHistoryOrderByWithAggregationInput = {
     id?: SortOrder
     document_id?: SortOrder
+    text?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -11348,6 +12591,7 @@ export namespace Prisma {
     NOT?: DocumentHistoryScalarWhereWithAggregatesInput | DocumentHistoryScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"DocumentHistory"> | string
     document_id?: StringWithAggregatesFilter<"DocumentHistory"> | string
+    text?: StringNullableWithAggregatesFilter<"DocumentHistory"> | string | null
     is_deleted?: BoolWithAggregatesFilter<"DocumentHistory"> | boolean
     created_at?: DateTimeWithAggregatesFilter<"DocumentHistory"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"DocumentHistory"> | Date | string
@@ -11637,6 +12881,86 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"ChatReminderHistoryDetail"> | Date | string
   }
 
+  export type notification_fdWhereInput = {
+    AND?: notification_fdWhereInput | notification_fdWhereInput[]
+    OR?: notification_fdWhereInput[]
+    NOT?: notification_fdWhereInput | notification_fdWhereInput[]
+    email?: StringFilter<"notification_fd"> | string
+    phone_number?: StringFilter<"notification_fd"> | string
+    title?: StringNullableFilter<"notification_fd"> | string | null
+    message?: StringNullableFilter<"notification_fd"> | string | null
+    type?: EnumNotificationTypeNameNullableFilter<"notification_fd"> | $Enums.NotificationTypeName | null
+    user_id?: IntFilter<"notification_fd"> | number
+    is_deleted?: BoolFilter<"notification_fd"> | boolean
+    created_at?: DateTimeFilter<"notification_fd"> | Date | string
+    updated_at?: DateTimeFilter<"notification_fd"> | Date | string
+    deleted_at?: DateTimeNullableFilter<"notification_fd"> | Date | string | null
+  }
+
+  export type notification_fdOrderByWithRelationInput = {
+    email?: SortOrder
+    phone_number?: SortOrder
+    title?: SortOrderInput | SortOrder
+    message?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    user_id?: SortOrder
+    is_deleted?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+  }
+
+  export type notification_fdWhereUniqueInput = Prisma.AtLeast<{
+    user_id_created_at?: notification_fdUser_idCreated_atCompoundUniqueInput
+    AND?: notification_fdWhereInput | notification_fdWhereInput[]
+    OR?: notification_fdWhereInput[]
+    NOT?: notification_fdWhereInput | notification_fdWhereInput[]
+    email?: StringFilter<"notification_fd"> | string
+    phone_number?: StringFilter<"notification_fd"> | string
+    title?: StringNullableFilter<"notification_fd"> | string | null
+    message?: StringNullableFilter<"notification_fd"> | string | null
+    type?: EnumNotificationTypeNameNullableFilter<"notification_fd"> | $Enums.NotificationTypeName | null
+    user_id?: IntFilter<"notification_fd"> | number
+    is_deleted?: BoolFilter<"notification_fd"> | boolean
+    created_at?: DateTimeFilter<"notification_fd"> | Date | string
+    updated_at?: DateTimeFilter<"notification_fd"> | Date | string
+    deleted_at?: DateTimeNullableFilter<"notification_fd"> | Date | string | null
+  }, "user_id_created_at">
+
+  export type notification_fdOrderByWithAggregationInput = {
+    email?: SortOrder
+    phone_number?: SortOrder
+    title?: SortOrderInput | SortOrder
+    message?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    user_id?: SortOrder
+    is_deleted?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+    _count?: notification_fdCountOrderByAggregateInput
+    _avg?: notification_fdAvgOrderByAggregateInput
+    _max?: notification_fdMaxOrderByAggregateInput
+    _min?: notification_fdMinOrderByAggregateInput
+    _sum?: notification_fdSumOrderByAggregateInput
+  }
+
+  export type notification_fdScalarWhereWithAggregatesInput = {
+    AND?: notification_fdScalarWhereWithAggregatesInput | notification_fdScalarWhereWithAggregatesInput[]
+    OR?: notification_fdScalarWhereWithAggregatesInput[]
+    NOT?: notification_fdScalarWhereWithAggregatesInput | notification_fdScalarWhereWithAggregatesInput[]
+    email?: StringWithAggregatesFilter<"notification_fd"> | string
+    phone_number?: StringWithAggregatesFilter<"notification_fd"> | string
+    title?: StringNullableWithAggregatesFilter<"notification_fd"> | string | null
+    message?: StringNullableWithAggregatesFilter<"notification_fd"> | string | null
+    type?: EnumNotificationTypeNameNullableWithAggregatesFilter<"notification_fd"> | $Enums.NotificationTypeName | null
+    user_id?: IntWithAggregatesFilter<"notification_fd"> | number
+    is_deleted?: BoolWithAggregatesFilter<"notification_fd"> | boolean
+    created_at?: DateTimeWithAggregatesFilter<"notification_fd"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"notification_fd"> | Date | string
+    deleted_at?: DateTimeNullableWithAggregatesFilter<"notification_fd"> | Date | string | null
+  }
+
   export type RoleCreateInput = {
     id?: string
     name: string
@@ -11838,6 +13162,7 @@ export namespace Prisma {
   export type MeetWiseCreateInput = {
     id?: string
     name_document: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11850,6 +13175,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     author_id: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11860,6 +13186,7 @@ export namespace Prisma {
   export type MeetWiseUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11872,6 +13199,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11883,6 +13211,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     author_id: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11892,6 +13221,7 @@ export namespace Prisma {
   export type MeetWiseUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11902,6 +13232,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11910,6 +13241,7 @@ export namespace Prisma {
 
   export type DocumentHistoryCreateInput = {
     id?: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11920,6 +13252,7 @@ export namespace Prisma {
   export type DocumentHistoryUncheckedCreateInput = {
     id?: string
     document_id: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11928,6 +13261,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11938,6 +13272,7 @@ export namespace Prisma {
   export type DocumentHistoryUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     document_id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11947,6 +13282,7 @@ export namespace Prisma {
   export type DocumentHistoryCreateManyInput = {
     id?: string
     document_id: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -11955,6 +13291,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11964,6 +13301,7 @@ export namespace Prisma {
   export type DocumentHistoryUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     document_id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -12268,6 +13606,97 @@ export namespace Prisma {
     parent_chat_id?: StringFieldUpdateOperationsInput | string
     user_id?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type notification_fdCreateInput = {
+    email: string
+    phone_number: string
+    title?: string | null
+    message?: string | null
+    type?: $Enums.NotificationTypeName | null
+    user_id: number
+    is_deleted?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+  }
+
+  export type notification_fdUncheckedCreateInput = {
+    email: string
+    phone_number: string
+    title?: string | null
+    message?: string | null
+    type?: $Enums.NotificationTypeName | null
+    user_id: number
+    is_deleted?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+  }
+
+  export type notification_fdUpdateInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    phone_number?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableEnumNotificationTypeNameFieldUpdateOperationsInput | $Enums.NotificationTypeName | null
+    user_id?: IntFieldUpdateOperationsInput | number
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type notification_fdUncheckedUpdateInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    phone_number?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableEnumNotificationTypeNameFieldUpdateOperationsInput | $Enums.NotificationTypeName | null
+    user_id?: IntFieldUpdateOperationsInput | number
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type notification_fdCreateManyInput = {
+    email: string
+    phone_number: string
+    title?: string | null
+    message?: string | null
+    type?: $Enums.NotificationTypeName | null
+    user_id: number
+    is_deleted?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+  }
+
+  export type notification_fdUpdateManyMutationInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    phone_number?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableEnumNotificationTypeNameFieldUpdateOperationsInput | $Enums.NotificationTypeName | null
+    user_id?: IntFieldUpdateOperationsInput | number
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type notification_fdUncheckedUpdateManyInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    phone_number?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableEnumNotificationTypeNameFieldUpdateOperationsInput | $Enums.NotificationTypeName | null
+    user_id?: IntFieldUpdateOperationsInput | number
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -12580,6 +14009,7 @@ export namespace Prisma {
     id?: SortOrder
     name_document?: SortOrder
     author_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12590,6 +14020,7 @@ export namespace Prisma {
     id?: SortOrder
     name_document?: SortOrder
     author_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12600,6 +14031,7 @@ export namespace Prisma {
     id?: SortOrder
     name_document?: SortOrder
     author_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12614,6 +14046,7 @@ export namespace Prisma {
   export type DocumentHistoryCountOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12623,6 +14056,7 @@ export namespace Prisma {
   export type DocumentHistoryMaxOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12632,6 +14066,7 @@ export namespace Prisma {
   export type DocumentHistoryMinOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    text?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12839,6 +14274,75 @@ export namespace Prisma {
     _sum?: NestedIntFilter<$PrismaModel>
     _min?: NestedIntFilter<$PrismaModel>
     _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type EnumNotificationTypeNameNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationTypeName | EnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    in?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel> | $Enums.NotificationTypeName | null
+  }
+
+  export type notification_fdUser_idCreated_atCompoundUniqueInput = {
+    user_id: number
+    created_at: Date | string
+  }
+
+  export type notification_fdCountOrderByAggregateInput = {
+    email?: SortOrder
+    phone_number?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    type?: SortOrder
+    user_id?: SortOrder
+    is_deleted?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    deleted_at?: SortOrder
+  }
+
+  export type notification_fdAvgOrderByAggregateInput = {
+    user_id?: SortOrder
+  }
+
+  export type notification_fdMaxOrderByAggregateInput = {
+    email?: SortOrder
+    phone_number?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    type?: SortOrder
+    user_id?: SortOrder
+    is_deleted?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    deleted_at?: SortOrder
+  }
+
+  export type notification_fdMinOrderByAggregateInput = {
+    email?: SortOrder
+    phone_number?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    type?: SortOrder
+    user_id?: SortOrder
+    is_deleted?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    deleted_at?: SortOrder
+  }
+
+  export type notification_fdSumOrderByAggregateInput = {
+    user_id?: SortOrder
+  }
+
+  export type EnumNotificationTypeNameNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationTypeName | EnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    in?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumNotificationTypeNameNullableWithAggregatesFilter<$PrismaModel> | $Enums.NotificationTypeName | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel>
+    _max?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel>
   }
 
   export type UserCreateNestedManyWithoutRoleInput = {
@@ -13329,6 +14833,10 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutChat_reminder_detailsInput, UserUpdateWithoutChat_reminder_detailsInput>, UserUncheckedUpdateWithoutChat_reminder_detailsInput>
   }
 
+  export type NullableEnumNotificationTypeNameFieldUpdateOperationsInput = {
+    set?: $Enums.NotificationTypeName | null
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -13554,6 +15062,23 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedEnumNotificationTypeNameNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationTypeName | EnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    in?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel> | $Enums.NotificationTypeName | null
+  }
+
+  export type NestedEnumNotificationTypeNameNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationTypeName | EnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    in?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.NotificationTypeName[] | ListEnumNotificationTypeNameFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumNotificationTypeNameNullableWithAggregatesFilter<$PrismaModel> | $Enums.NotificationTypeName | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel>
+    _max?: NestedEnumNotificationTypeNameNullableFilter<$PrismaModel>
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     username: string
@@ -13696,6 +15221,7 @@ export namespace Prisma {
   export type MeetWiseCreateWithoutAuthorInput = {
     id?: string
     name_document: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13706,6 +15232,7 @@ export namespace Prisma {
   export type MeetWiseUncheckedCreateWithoutAuthorInput = {
     id?: string
     name_document: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13891,6 +15418,7 @@ export namespace Prisma {
     id?: StringFilter<"MeetWise"> | string
     name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
+    text?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
@@ -13991,6 +15519,7 @@ export namespace Prisma {
 
   export type DocumentHistoryCreateWithoutDocumentInput = {
     id?: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13999,6 +15528,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUncheckedCreateWithoutDocumentInput = {
     id?: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -14082,6 +15612,7 @@ export namespace Prisma {
     NOT?: DocumentHistoryScalarWhereInput | DocumentHistoryScalarWhereInput[]
     id?: StringFilter<"DocumentHistory"> | string
     document_id?: StringFilter<"DocumentHistory"> | string
+    text?: StringNullableFilter<"DocumentHistory"> | string | null
     is_deleted?: BoolFilter<"DocumentHistory"> | boolean
     created_at?: DateTimeFilter<"DocumentHistory"> | Date | string
     updated_at?: DateTimeFilter<"DocumentHistory"> | Date | string
@@ -14142,6 +15673,7 @@ export namespace Prisma {
   export type MeetWiseCreateWithoutDocument_historiesInput = {
     id?: string
     name_document: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -14153,6 +15685,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     author_id: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -14178,6 +15711,7 @@ export namespace Prisma {
   export type MeetWiseUpdateWithoutDocument_historiesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14189,6 +15723,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14762,6 +16297,7 @@ export namespace Prisma {
   export type MeetWiseCreateManyAuthorInput = {
     id?: string
     name_document: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -14844,6 +16380,7 @@ export namespace Prisma {
   export type MeetWiseUpdateWithoutAuthorInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14854,6 +16391,7 @@ export namespace Prisma {
   export type MeetWiseUncheckedUpdateWithoutAuthorInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14864,6 +16402,7 @@ export namespace Prisma {
   export type MeetWiseUncheckedUpdateManyWithoutAuthorInput = {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14941,6 +16480,7 @@ export namespace Prisma {
 
   export type DocumentHistoryCreateManyDocumentInput = {
     id?: string
+    text?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -14949,6 +16489,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUpdateWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14957,6 +16498,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUncheckedUpdateWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14965,6 +16507,7 @@ export namespace Prisma {
 
   export type DocumentHistoryUncheckedUpdateManyWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    text?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string

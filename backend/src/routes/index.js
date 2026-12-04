@@ -9,6 +9,7 @@ const meetwiseRoutes = require("./meetwise/meetwise.routes");
 const reminderRoutes = require("./reminder/reminder.routes");
 const notificationRoutes = require("./notification/notification.routes");
 const chatRoutes = require("./chat/chat.routes");
+const audio2textRoutes = require("./audio2text/audio2text.routes");
 
 // Register resource routes
 router.use("/users", userRoutes);
@@ -17,6 +18,7 @@ router.use("/documents", meetwiseRoutes);
 router.use("/reminders", reminderRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/chats", chatRoutes);
+router.use("/audio2textjs", audio2textRoutes);
 
 // Health check endpoint
 router.get("/health", (req, res) => {

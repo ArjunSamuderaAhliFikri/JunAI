@@ -97,10 +97,20 @@ export interface UpdateUserDto {
   profile_picture?: string;
 }
 
+export interface DocumentHistoryDto {
+  id: string;
+  document_id: string;
+  text?: string | null;
+  created_at: string;
+  updated_at?: string;
+  is_deleted?: boolean;
+}
+
 export interface MeetWiseDocumentDto {
   id: string;
   name_document: string;
   author_id: string;
+  text?: string | null;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -110,16 +120,13 @@ export interface MeetWiseDocumentDto {
     email: string;
     profile_picture?: string | null;
   };
-  document_histories?: {
-    id: string;
-    document_id: string;
-    created_at: string;
-  }[];
+  document_histories?: DocumentHistoryDto[];
 }
 
 export interface CreateMeetWiseDocumentDto {
   name_document: string;
-  author_id: string;
+  author_id?: string;
+  text?: string;
 }
 
 export interface ReminderDto {
@@ -293,13 +300,31 @@ export interface StartRecordingResponseDto {
 export interface StopRecordingResponseDto {
   success: boolean;
   message: string;
+  sessionId?: string;
   audio: {
     pcmPath: string;
     wavPath: string;
-  };
+  } | null;
 }
 
 export interface SummarizeMeetingResponseDto {
+  success?: boolean;
   message: string;
-  filePath: string;
+  document?: MeetWiseDocumentDto;
+  data?: {
+    title: string;
+    date: string;
+    summary: string;
+    keyPoints?: { topic: string; description: string }[];
+    actionItems?: {
+      task: string;
+      assignee: string;
+      deadline: string;
+      status: string;
+    }[];
+    [key: string]: any;
+  };
+  output_text?: string;
+  filePath?: string | null;
+  downloadUrl?: string | null;
 }

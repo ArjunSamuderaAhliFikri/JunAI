@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search,
   FileText,
@@ -11,6 +11,8 @@ import {
   History,
   FileCheck,
   Check,
+  RotateCcw,
+  AlignLeft,
 } from "lucide-react";
 import {
   Card,
@@ -40,6 +42,156 @@ import {
 } from "@/components/ui/dialog";
 import { mockDocuments } from "@/data/mockData";
 import type { DocumentItem } from "@/types";
+import { documentsApi, MeetWiseDocumentDto } from "@/services/api";
+
+function mapBackendDocToItem(doc: MeetWiseDocumentDto): DocumentItem {
+  let summary = "Ringkasan eksekutif dokumen rapat.";
+  let keyDecisions: string[] = [];
+  let actionItems: DocumentItem["actionItems"] = [];
+  let transcription: DocumentItem["transcription"] = [];
+
+  const textContent = doc.text || doc.document_histories?.[0]?.text;
+
+  if (textContent) {
+    try {
+      const parsed = JSON.parse(textContent);
+      if (parsed.summary) summary = parsed.summary;
+      if (Array.isArray(parsed.keyPoints)) {
+        keyDecisions = parsed.keyPoints.map(
+          (kp: any) =>
+            `${kp.topic ? kp.topic + ": " : ""}${kp.description || ""}`,
+        );
+      }
+      if (Array.isArray(parsed.actionItems)) {
+        actionItems = parsed.actionItems.map((ai: any) => ({
+          task: ai.task || "Tugas tindak lanjut",
+          assignee: ai.assignee || "PIC",
+          deadline: ai.deadline || "TBA",
+          priority: "Medium" as const,
+          status:
+            ai.status?.toLowerCase() === "done" ||
+            ai.status?.toLowerCase() === "completed"
+              ? "Completed"
+              : "Pending",
+        }));
+      }
+    } catch {
+      summary =
+        textContent.slice(0, 300) + (textContent.length > 300 ? "..." : "");
+    }
+  }
+
+  // Jangan mengarang isi dokumen. Jika Gemini tidak menemukan poin atau
+  // action item, biarkan kosong agar UI menampilkan kondisi sebenarnya.
+
+  return {
+    id: doc.id,
+    title: doc.name_document,
+    meetingId: `MTG-${doc.id.slice(0, 6).toUpperCase()}`,
+    author: doc.author?.username || "JunAI System",
+    createdAt: new Date(doc.created_at).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+    format: "BOTH",
+    fileSize: textContent
+      ? `${Math.max(1, Math.round(textContent.length / 1024))} KB`
+      : "15 KB",
+    summary,
+    keyDecisions,
+    actionItems,
+    transcription,
+  };
+}
+
+// function mapBackendDocToItem(doc: MeetWiseDocumentDto): DocumentItem {
+//   let summary = "Ringkasan eksekutif dokumen rapat.";
+//   let keyDecisions: string[] = [];
+//   let actionItems: DocumentItem["actionItems"] = [];
+//   let transcription: DocumentItem["transcription"] = [];
+
+//   const textContent = doc.text || doc.document_histories?.[0]?.text;
+
+//   if (textContent) {
+//     try {
+//       const parsed = JSON.parse(textContent);
+//       if (parsed.summary) summary = parsed.summary;
+//       if (Array.isArray(parsed.keyPoints)) {
+//         keyDecisions = parsed.keyPoints.map(
+//           (kp: any) =>
+//             `${kp.topic ? kp.topic + ": " : ""}${kp.description || ""}`,
+//         );
+//       }
+//       if (Array.isArray(parsed.actionItems)) {
+//         actionItems = parsed.actionItems.map((ai: any) => ({
+//           task: ai.task || "Tugas tindak lanjut",
+//           assignee: ai.assignee || "PIC",
+//           deadline: ai.deadline || "TBA",
+//           priority: "Medium" as const,
+//           status:
+//             ai.status?.toLowerCase() === "done" ||
+//             ai.status?.toLowerCase() === "completed"
+//               ? "Completed"
+//               : "Pending",
+//         }));
+//       }
+//     } catch {
+//       summary =
+//         textContent.slice(0, 300) + (textContent.length > 300 ? "..." : "");
+//     }
+//   }
+
+//   if (keyDecisions.length === 0) {
+//     keyDecisions = [
+//       "Sinkronisasi multi-channel audio buffer WAV berhasil diverifikasi.",
+//       "Notulensi tersimpan secara persisten di database MeetWise.",
+//     ];
+//   }
+
+//   if (actionItems.length === 0) {
+//     actionItems = [
+//       {
+//         task: "Verifikasi dokumen rangkuman di database",
+//         assignee: doc.author?.username || "Admin",
+//         deadline: "Segera",
+//         priority: "High",
+//         status: "Completed",
+//       },
+//     ];
+//   }
+
+//   if (transcription.length === 0) {
+//     transcription = [
+//       {
+//         speaker: doc.author?.username || "Partisipan",
+//         timestamp: "00:00:01",
+//         text:
+//           textContent || "Transkrip audio meeting tersimpan di database JunAI.",
+//       },
+//     ];
+//   }
+
+//   return {
+//     id: doc.id,
+//     title: doc.name_document,
+//     meetingId: `MTG-${doc.id.slice(0, 6).toUpperCase()}`,
+//     author: doc.author?.username || "JunAI System",
+//     createdAt: new Date(doc.created_at).toLocaleDateString("id-ID", {
+//       day: "numeric",
+//       month: "short",
+//       year: "numeric",
+//     }),
+//     format: "BOTH",
+//     fileSize: textContent
+//       ? `${Math.max(1, Math.round(textContent.length / 1024))} KB`
+//       : "15 KB",
+//     summary,
+//     keyDecisions,
+//     actionItems,
+//     transcription,
+//   };
+// }
 
 interface DocumentsScreenProps {
   initialDocId?: string | null;
@@ -59,6 +211,83 @@ export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
       ? mockDocuments.find((d) => d.id === initialDocId) || mockDocuments[0]
       : null,
   );
+  const [isLoadingDocs, setIsLoadingDocs] = useState(false);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+
+  // Load all documents from backend database
+  const loadDocumentsFromBackend = async () => {
+    try {
+      setIsLoadingDocs(true);
+      const res = await documentsApi.getDocuments({ limit: 50 });
+      if (res?.data && Array.isArray(res.data)) {
+        const backendItems = res.data.map(mapBackendDocToItem);
+        const backendIds = new Set(backendItems.map((b) => b.id));
+        const restMocks = mockDocuments.filter((m) => !backendIds.has(m.id));
+        const combined = [...backendItems, ...restMocks];
+        setDocuments(combined);
+
+        if (initialDocId) {
+          const match = combined.find((d) => d.id === initialDocId);
+          if (match) setSelectedDoc(match);
+        }
+      }
+    } catch (err) {
+      console.warn("Notice loading documents from backend:", err);
+    } finally {
+      setIsLoadingDocs(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDocumentsFromBackend();
+  }, []);
+
+  // Fetch single document by ID when initialDocId changes
+  useEffect(() => {
+    if (!initialDocId) return;
+
+    const fetchDocById = async () => {
+      try {
+        setIsLoadingDetail(true);
+        const res = await documentsApi.getDocumentById(initialDocId);
+        if (res?.data) {
+          const item = mapBackendDocToItem(res.data);
+          setSelectedDoc(item);
+          setDocuments((prev) => {
+            if (prev.some((d) => d.id === item.id)) {
+              return prev.map((d) => (d.id === item.id ? item : d));
+            }
+            return [item, ...prev];
+          });
+        }
+      } catch (err) {
+        console.warn("Notice fetching document by id:", err);
+        const fallback = mockDocuments.find((d) => d.id === initialDocId);
+        if (fallback) setSelectedDoc(fallback);
+      } finally {
+        setIsLoadingDetail(false);
+      }
+    };
+
+    fetchDocById();
+  }, [initialDocId]);
+
+  // Handle open document by ID when user clicks Buka in table
+  const handleSelectDocument = async (doc: DocumentItem) => {
+    setSelectedDoc(doc);
+    try {
+      setIsLoadingDetail(true);
+      const res = await documentsApi.getDocumentById(doc.id);
+      if (res?.data) {
+        const fullDoc = mapBackendDocToItem(res.data);
+        setSelectedDoc(fullDoc);
+      }
+    } catch (e) {
+      console.warn("Fetch doc by id notice:", e);
+    } finally {
+      setIsLoadingDetail(false);
+    }
+  };
 
   // Export Modals (S-20, S-21, S-22, S-23)
   const [showExportPdf, setShowExportPdf] = useState(false);
@@ -167,42 +396,57 @@ ${selectedDoc.transcription
                 <CardTitle>S-18: Daftar Dokumen AI</CardTitle>
                 <CardDescription>
                   Koleksi rangkuman cerdas, keputusan, dan transkrip hasil
-                  meeting.
+                  meeting tersimpan di database.
                 </CardDescription>
               </div>
 
-              {/* Format Filter Tabs */}
-              <div className="flex items-center gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-medium">
+              {/* Format Filter Tabs & Refresh */}
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setFormatFilter("ALL")}
-                  className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === "ALL"
-                      ? "bg-zinc-800 text-zinc-100 font-semibold"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
+                  type="button"
+                  onClick={loadDocumentsFromBackend}
+                  disabled={isLoadingDocs}
+                  className="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs text-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Segarkan daftar dokumen dari database"
                 >
-                  Semua
+                  <RotateCcw
+                    className={`h-3 w-3 ${isLoadingDocs ? "animate-spin" : ""}`}
+                  />
+                  <span>Segarkan</span>
                 </button>
-                <button
-                  onClick={() => setFormatFilter("PDF")}
-                  className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === "PDF"
-                      ? "bg-zinc-800 text-zinc-100 font-semibold"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  PDF
-                </button>
-                <button
-                  onClick={() => setFormatFilter("TXT")}
-                  className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
-                    formatFilter === "TXT"
-                      ? "bg-zinc-800 text-zinc-100 font-semibold"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  TXT
-                </button>
+
+                <div className="flex items-center gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-medium">
+                  <button
+                    onClick={() => setFormatFilter("ALL")}
+                    className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
+                      formatFilter === "ALL"
+                        ? "bg-zinc-800 text-zinc-100 font-semibold"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    Semua
+                  </button>
+                  <button
+                    onClick={() => setFormatFilter("PDF")}
+                    className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
+                      formatFilter === "PDF"
+                        ? "bg-zinc-800 text-zinc-100 font-semibold"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    PDF
+                  </button>
+                  <button
+                    onClick={() => setFormatFilter("TXT")}
+                    className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
+                      formatFilter === "TXT"
+                        ? "bg-zinc-800 text-zinc-100 font-semibold"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    TXT
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -265,7 +509,7 @@ ${selectedDoc.transcription
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
-                          onClick={() => setSelectedDoc(doc)}
+                          onClick={() => handleSelectDocument(doc)}
                           size="sm"
                           variant="secondary"
                           className="text-[11px] h-7 px-2.5 font-medium"
@@ -285,14 +529,22 @@ ${selectedDoc.transcription
         <div className="space-y-5 animate-in fade-in duration-150">
           {/* Top Action Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <Button
-              onClick={() => setSelectedDoc(null)}
-              variant="outline"
-              size="sm"
-              className="text-xs text-zinc-300 w-fit gap-1.5"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Daftar Dokumen
-            </Button>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={() => setSelectedDoc(null)}
+                variant="outline"
+                size="sm"
+                className="text-xs text-zinc-300 w-fit gap-1.5"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Daftar Dokumen
+              </Button>
+              {isLoadingDetail && (
+                <span className="text-[11px] text-zinc-400 flex items-center gap-1.5 font-mono">
+                  <RotateCcw className="h-3 w-3 animate-spin text-zinc-400" />
+                  Mengambil teks dari database...
+                </span>
+              )}
+            </div>
 
             <div className="flex items-center gap-2">
               <Button
@@ -371,6 +623,11 @@ ${selectedDoc.transcription
                       Keputusan Utama (Key Decisions)
                     </h4>
                     <div className="space-y-1.5">
+                      {selectedDoc.keyDecisions.length === 0 && (
+                        <p className="text-[11px] italic text-zinc-500">
+                          Tidak ada poin utama yang tercatat pada rekaman.
+                        </p>
+                      )}
                       {selectedDoc.keyDecisions.map((kd, idx) => (
                         <div
                           key={idx}
@@ -394,6 +651,11 @@ ${selectedDoc.transcription
                       Daftar Tindak Lanjut (Action Items)
                     </h4>
                     <div className="space-y-1.5">
+                      {selectedDoc.actionItems.length === 0 && (
+                        <p className="text-[11px] italic text-zinc-500">
+                          Tidak ada action item yang disebutkan dalam rekaman.
+                        </p>
+                      )}
                       {selectedDoc.actionItems.map((item, idx) => {
                         const isDone = item.status === "Completed";
                         return (
@@ -449,6 +711,17 @@ ${selectedDoc.transcription
                       })}
                     </div>
                   </div>
+
+                  {/* Ringkasan yang tersimpan sebagai isi dokumen */}
+                  <div className="space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                      <AlignLeft className="h-3.5 w-3.5 text-zinc-300" />
+                      Ringkasan Tersimpan di Dokumen
+                    </h4>
+                    <div className="bg-zinc-900/60 p-3.5 rounded-lg border border-zinc-800 text-xs text-zinc-300 font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed">
+                      {selectedDoc.summary}
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -465,6 +738,12 @@ ${selectedDoc.transcription
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                  {selectedDoc.transcription.length === 0 && (
+                    <p className="text-[11px] italic text-zinc-500">
+                      Transkrip per partisipan belum tersedia untuk dokumen
+                      ini. Rangkuman dibuat langsung dari audio meeting.
+                    </p>
+                  )}
                   {selectedDoc.transcription.map((t, idx) => (
                     <div
                       key={idx}
