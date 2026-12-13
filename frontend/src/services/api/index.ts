@@ -26,6 +26,12 @@ export { tasksApi, createTasksApi } from "./tasks.api";
 export { notificationsApi, createNotificationsApi } from "./notifications.api";
 export { chatsApi, createChatsApi } from "./chats.api";
 export { discordApi, createDiscordApi } from "./discord.api";
+export { googleMeetApi, createGoogleMeetApi } from "./googleMeet.api";
+export type {
+  GoogleMeetStatusDto,
+  GoogleMeetSpaceDto,
+  GoogleMeetSummaryResponseDto,
+} from "./googleMeet.api";
 export { healthApi, createHealthApi } from "./health.api";
 
 // Export Reusable Hooks
@@ -47,6 +53,7 @@ import { tasksApi } from "./tasks.api";
 import { notificationsApi } from "./notifications.api";
 import { chatsApi } from "./chats.api";
 import { discordApi } from "./discord.api";
+import { googleMeetApi } from "./googleMeet.api";
 import { healthApi } from "./health.api";
 
 export const api = {
@@ -59,6 +66,7 @@ export const api = {
   notifications: notificationsApi,
   chats: chatsApi,
   discord: discordApi,
+  googleMeet: googleMeetApi,
   health: healthApi,
 };
 

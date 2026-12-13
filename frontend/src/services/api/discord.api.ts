@@ -70,7 +70,7 @@ export const createDiscordApi = (client: FetchApiClient = apiClient) => ({
   },
 
   /**
-   * Process meeting audio with Gemini AI to generate executive summary & PDF report
+   * Transcribe meeting audio with Whisper, summarize its text with Gemini, and save the PDF
    * POST /summarize-meeting
    */
   summarizeMeeting: (options: {
@@ -83,7 +83,19 @@ export const createDiscordApi = (client: FetchApiClient = apiClient) => ({
     const formData = new FormData();
 
     if (options.audioFile) {
-      formData.append('audio', options.audioFile, 'meeting.wav');
+      const mimeType = options.audioFile.type.toLowerCase();
+      const extension = mimeType.includes('webm')
+        ? '.webm'
+        : mimeType.includes('ogg')
+          ? '.ogg'
+          : mimeType.includes('mp4')
+            ? '.m4a'
+            : mimeType.includes('wav')
+              ? '.wav'
+              : mimeType.includes('mpeg') || mimeType.includes('mp3')
+                ? '.mp3'
+                : '.webm';
+      formData.append('audio', options.audioFile, `meeting${extension}`);
     }
     if (options.sessionId) {
       formData.append('sessionId', options.sessionId);
@@ -98,7 +110,7 @@ export const createDiscordApi = (client: FetchApiClient = apiClient) => ({
 
     // Processing Gemini AI & PDF rendering may take longer than standard requests
     return client.upload<SummarizeMeetingResponseDto>('/summarize-meeting', formData, {
-      timeoutMs: 300000, // 5 minutes (long meeting audio + PDF rendering)
+      timeoutMs: 900000, // 15 minutes (audio transcription + summarization + PDF)
     });
   },
 });

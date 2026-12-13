@@ -7,6 +7,7 @@ const puppeteer = require("puppeteer");
 const meetwiseService = require("../../services/meetwise/meetwise.service");
 const {
   summarizeMeetingAudio,
+  summarizeMeetingTranscript,
 } = require("../../services/gemini/summarize.service");
 const {
   dispatchNotification,
@@ -46,11 +47,17 @@ const summarizeMeetingController = async (req, res) => {
     );
     const sessionPath = path.join(sessionsDir, sessionFolder);
     const sessionWavPath = path.join(sessionPath, "meeting.wav");
-    const filePath = req.file?.path
-      ? path.resolve(req.file.path)
-      : sessionWavPath;
+    const meetTranscript =
+      typeof req.meetingTranscriptText === "string"
+        ? req.meetingTranscriptText
+        : null;
+    const filePath = meetTranscript
+      ? null
+      : req.file?.path
+        ? path.resolve(req.file.path)
+        : sessionWavPath;
 
-    if (!fs.existsSync(filePath)) {
+    if (!meetTranscript && !fs.existsSync(filePath)) {
       return res.status(404).json({
         success: false,
         code: "AUDIO_NOT_FOUND",
@@ -60,32 +67,34 @@ const summarizeMeetingController = async (req, res) => {
 
     fs.mkdirSync(sessionPath, { recursive: true });
 
-    const summary = await summarizeMeetingAudio({
-      audioPath: filePath,
-      outputDir: sessionPath,
-      titleHint: req.body.title || req.body.meetingTitle || "",
-    });
+    const summary = meetTranscript
+      ? await summarizeMeetingTranscript({
+          transcriptionText: meetTranscript,
+          titleHint: req.body.title || req.body.meetingTitle || "",
+        })
+      : await summarizeMeetingAudio({
+          audioPath: filePath,
+          titleHint: req.body.title || req.body.meetingTitle || "",
+        });
 
     data = summary.data;
     rawText = summary.rawText;
     modelUsed = summary.model;
 
-    // Save as MeetWise document with DocumentHistory (.text = rawText)
     const docTitle =
       data.title ||
       req.body.title ||
       req.body.meetingTitle ||
       `Notulensi Rapat ${new Date().toLocaleDateString("id-ID")}`;
 
-    let createdDocument = await meetwiseService.createDocument({
-      name_document: docTitle,
-      author_id: req.body.userId || req.body.author_id,
-      text: rawText,
-    });
-    console.log(
-      `📄 Document successfully created & saved to database: ${createdDocument.id} (model: ${modelUsed})`,
-    );
-
+    const transcriptSection = summary.transcriptionText
+      ? `
+      <div class="section">
+        <div class="section-title">Transkrip Lengkap</div>
+        <pre class="transcript">${escapeHtml(summary.transcriptionText)}</pre>
+      </div>
+      `
+      : "";
     const htmlContent = `
     <!DOCTYPE html>
     <html lang="id">
@@ -165,6 +174,16 @@ const summarizeMeetingController = async (req, res) => {
 
         .section {
           margin-bottom: 28px;
+        }
+
+        .transcript {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 14px;
+          font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 
         /* Executive Summary Box */
@@ -332,6 +351,8 @@ const summarizeMeetingController = async (req, res) => {
         </table>
       </div>
 
+      ${transcriptSection}
+
       <!-- Footer -->
       <div class="footer">
         <span>Diproses secara otomatis oleh Gemini AI</span>
@@ -374,7 +395,37 @@ const summarizeMeetingController = async (req, res) => {
       console.log(`PDF berhasil disimpan di: ${fullFilePath}`);
     } catch (pdfErr) {
       console.warn("⚠️ [Puppeteer] PDF generation notice:", pdfErr.message);
+      if (req.requireMeetingPdf) throw pdfErr;
     }
+
+    const formattedSummary = [
+      data.title,
+      `Tanggal: ${data.date}`,
+      "",
+      data.summary,
+      "",
+      "Poin utama:",
+      ...data.keyPoints.map(
+        (item) => `- ${item.topic}: ${item.description}`,
+      ),
+      "",
+      "Tindak lanjut:",
+      ...data.actionItems.map(
+        (item) =>
+          `- ${item.task} | PIC: ${item.assignee} | Tenggat: ${item.deadline} | Status: ${item.status}`,
+      ),
+    ].join("\n");
+    const documentText = summary.transcriptionText
+      ? `${formattedSummary}\n\nTranskrip lengkap:\n${summary.transcriptionText}`
+      : rawText;
+    let createdDocument = await meetwiseService.createDocument({
+      name_document: docTitle,
+      author_id: req.user.id,
+      text: documentText,
+    });
+    console.log(
+      `📄 Document successfully created & saved to database: ${createdDocument.id} (model: ${modelUsed})`,
+    );
 
     if (fullFilePath) {
       createdDocument = await meetwiseService.updateDocumentPdfPath(
@@ -384,7 +435,7 @@ const summarizeMeetingController = async (req, res) => {
     }
 
     // Dispatch real-time notification & Discord alert
-    const targetUserId = req.body.userId ? String(req.body.userId) : null;
+    const targetUserId = String(req.user.id);
     if (targetUserId) {
       dispatchNotification({
         title: `Meeting Selesai: ${data.title || "Notulensi Rapat"}`,
@@ -441,6 +492,16 @@ const summarizeMeetingController = async (req, res) => {
         ? { detail: error.message }
         : {}),
     });
+  } finally {
+    if (req.file?.path) {
+      try {
+        await fs.promises.unlink(req.file.path);
+      } catch (cleanupError) {
+        if (cleanupError.code !== "ENOENT") {
+          console.error("Failed to remove uploaded meeting audio:", cleanupError);
+        }
+      }
+    }
   }
 };
 

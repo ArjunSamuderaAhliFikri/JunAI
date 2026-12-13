@@ -233,6 +233,35 @@ const generateSummaryWithFallback = async ({
   throw error;
 };
 
+const summarizeMeetingTranscript = async ({ transcriptionText, titleHint }) => {
+  if (!transcriptionText || !transcriptionText.trim()) {
+    const error = new Error("Hasil transkripsi meeting kosong");
+    error.code = "TRANSCRIPTION_EMPTY";
+    error.statusCode = 422;
+    error.userMessage =
+      "Tidak ada percakapan yang dapat dirangkum dari transkrip meeting.";
+    throw error;
+  }
+
+  const cleanTranscriptionText = transcriptionText.trim();
+  const meetingDate = formatMeetingDate();
+
+  const summaryResult = await generateSummaryWithFallback({
+    guideline: buildSummarizeGuideline({
+      meetingDate,
+      titleHint: String(titleHint || "").trim(),
+      transcriptionText: cleanTranscriptionText,
+    }),
+    meetingDate,
+    titleHint,
+  });
+
+  return {
+    ...summaryResult,
+    transcriptionText: cleanTranscriptionText,
+  };
+};
+
 const summarizeMeetingAudio = async ({ audioPath, titleHint }) => {
   if (!audioPath || !fs.existsSync(audioPath)) {
     const error = new Error(
@@ -255,32 +284,7 @@ const summarizeMeetingAudio = async ({ audioPath, titleHint }) => {
   }
 
   const transcriptionText = await transcribeAudioToText(audioPath);
-
-  if (!transcriptionText || !transcriptionText.trim()) {
-    const error = new Error(`Hasil transkripsi audio kosong: ${audioPath}`);
-    error.code = "TRANSCRIPTION_EMPTY";
-    error.statusCode = 422;
-    error.userMessage =
-      "Tidak ada ucapan yang terdengar jelas pada rekaman audio untuk dirangkum.";
-    throw error;
-  }
-
-  const meetingDate = formatMeetingDate();
-
-  const summaryResult = await generateSummaryWithFallback({
-    guideline: buildSummarizeGuideline({
-      meetingDate,
-      titleHint: String(titleHint || "").trim(),
-      transcriptionText,
-    }),
-    meetingDate,
-    titleHint,
-  });
-
-  return {
-    ...summaryResult,
-    transcriptionText,
-  };
+  return summarizeMeetingTranscript({ transcriptionText, titleHint });
 };
 
-module.exports = { summarizeMeetingAudio };
+module.exports = { summarizeMeetingAudio, summarizeMeetingTranscript };

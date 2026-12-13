@@ -55,9 +55,25 @@ export function App() {
   const { userId, roleId } = getAccessTokenClaims(accessToken);
 
   // Navigation & Screen State
-  const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
+  const [activeTab, setActiveTab] = useState<NavTab>(() =>
+    new URLSearchParams(window.location.search).has("googleMeet")
+      ? "meetings"
+      : "dashboard",
+  );
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("googleMeet")) return;
+
+    url.searchParams.delete("googleMeet");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, []);
 
   // Auth & RBAC State
   const [authMode, setAuthMode] = useState<
