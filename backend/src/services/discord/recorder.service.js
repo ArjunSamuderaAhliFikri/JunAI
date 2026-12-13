@@ -57,7 +57,10 @@ const stopRecording = async () => {
 
   const audio = await finalizeMeetingAudio(session);
 
-  return audio;
+  return {
+    ...audio,
+    sessionId: session.sessionId,
+  };
 };
 
 const getCurrentSession = () => {
@@ -112,4 +115,5 @@ module.exports = {
   handleUserSpeaking,
   startRecording,
   stopRecording,
+  getCurrentSession,
 };

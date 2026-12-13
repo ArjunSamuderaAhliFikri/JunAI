@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Role {
+  id         String   @id @default(uuid())
+  name       String   @unique @db.VarChar(32)
+  code       String   @unique @db.VarChar(16)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  users      User[]
+
+  @@map("roles")
+}
+
+model User {
+  id                          String                      @id @default(uuid())
+  username                    String                      @unique @db.VarChar(255)
+  address                     String?                     @db.VarChar(255)
+  email                       String                      @unique @db.VarChar(64)
+  password_hash               String                      @db.VarChar(255)
+  phone_number                String?                     @db.VarChar(64)
+  profile_picture             String?                     @db.VarChar(255)
+  status                      StatusUserName              @default(ACTIVE)
+  is_verified                 Boolean                     @default(false)
+  role_id                     String
+  created_at                  DateTime                    @default(now())
+  updated_at                  DateTime                    @updatedAt
+  deleted_at                  DateTime?
+  chat_reminder_details       ChatReminderHistoryDetail[]
+  chat_sub_reminder_histories ChatSubReminderHistory[]
+  meetwise_documents          MeetWise[]
+  notifications               Notification[]
+  reminders                   Reminder[]
+  assigned_follow_ups         FollowUp[]                  @relation("FollowUpAssignee")
+  created_follow_ups          FollowUp[]                  @relation("FollowUpCreator")
+  role                        Role                        @relation(fields: [role_id], references: [id])
+
+  @@map("users")
+}
+
+model MeetWise {
+  id                 String            @id @default(uuid())
+  name_document      String            @db.VarChar(255)
+  author_id          String
+  text               String?           @db.Text
+  pdf_path           String?           @db.VarChar(1024)
+  is_deleted         Boolean           @default(false)
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+  deleted_at         DateTime?
+  document_histories DocumentHistory[]
+  author             User              @relation(fields: [author_id], references: [id])
+
+  @@map("meetwise_documents")
+}
+
+model DocumentHistory {
+  id          String    @id @default(uuid())
+  document_id String
+  text        String?   @db.Text
+  is_deleted  Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  deleted_at  DateTime?
+  document    MeetWise  @relation(fields: [document_id], references: [id])
+
+  @@map("document_histories")
+}
+
+model Notification {
+  id         String               @id @default(uuid())
+  title      String               @db.VarChar(255)
+  message    String               @db.VarChar(255)
+  type       NotificationTypeName
+  user_id    String
+  is_read    Boolean              @default(false)
+  is_deleted Boolean              @default(false)
+  created_at DateTime             @default(now())
+  updated_at DateTime             @updatedAt
+  deleted_at DateTime?
+  user       User                 @relation(fields: [user_id], references: [id])
+
+  @@map("notifications")
+}
+
+model Reminder {
+  id                String           @id @default(uuid())
+  title             String           @db.VarChar(255)
+  timeline_activity DateTime
+  type              ReminderTypeName
+  user_id           String
+  is_deleted        Boolean          @default(false)
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @updatedAt
+  deleted_at        DateTime?
+  user              User             @relation(fields: [user_id], references: [id])
+
+  @@map("reminders")
+}
+
+model FollowUp {
+  id            String               @id @default(uuid())
+  title         String               @db.VarChar(255)
+  meeting_title String?              @db.VarChar(255)
+  description   String?              @db.Text
+  priority      FollowUpPriorityName @default(MEDIUM)
+  status        FollowUpStatusName   @default(TODO)
+  due_date      DateTime?
+  assignee_id   String?
+  created_by_id String
+  is_deleted    Boolean              @default(false)
+  deleted_at    DateTime?
+  created_at    DateTime             @default(now())
+  updated_at    DateTime             @updatedAt
+  assignee      User?                @relation("FollowUpAssignee", fields: [assignee_id], references: [id])
+  created_by    User                 @relation("FollowUpCreator", fields: [created_by_id], references: [id])
+  tasks         Task[]
+
+  @@index([status, is_deleted])
+  @@index([assignee_id])
+  @@map("follow_ups")
+}
+
+model Task {
+  id           String    @id @default(uuid())
+  follow_up_id String
+  title        String    @db.VarChar(255)
+  description  String?   @db.Text
+  is_completed Boolean   @default(false)
+  is_deleted   Boolean   @default(false)
+  deleted_at   DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  follow_up    FollowUp  @relation(fields: [follow_up_id], references: [id], onDelete: Cascade)
+
+  @@index([follow_up_id, is_deleted])
+  @@map("tasks")
+}
+
+model ChatSubReminderHistory {
+  id         String                      @id @default(uuid())
+  title      String                      @db.VarChar(255)
+  user_id    String
+  created_at DateTime                    @default(now())
+  updated_at DateTime                    @updatedAt
+  deleted_at DateTime?
+  details    ChatReminderHistoryDetail[]
+  user       User                        @relation(fields: [user_id], references: [id])
+
+  @@map("chat_sub_reminder_histories")
+}
+
+model ChatReminderHistoryDetail {
+  id             String                 @id @default(uuid())
+  message        String                 @db.VarChar(255)
+  message_length Int
+  parent_chat_id String
+  user_id        String
+  created_at     DateTime               @default(now())
+  parent_chat    ChatSubReminderHistory @relation(fields: [parent_chat_id], references: [id])
+  user           User                   @relation(fields: [user_id], references: [id])
+
+  @@map("chat_reminder_history_details")
+}
+
+model notification_fd {
+  email        String                @db.VarChar(32)
+  phone_number String                @db.VarChar(32)
+  title        String?               @db.VarChar(255)
+  message      String?               @db.VarChar(255)
+  type         NotificationTypeName?
+  user_id      Int
+  is_deleted   Boolean               @default(false)
+  created_at   DateTime              @default(now()) @db.Timestamp(6)
+  updated_at   DateTime              @updatedAt @db.Timestamp(6)
+  deleted_at   DateTime?             @db.Timestamp(6)
+
+  @@id([user_id, created_at])
+  @@map("Notification_FD")
+}
+
+enum ReminderTypeName {
+  KICK_OFF  @map("Kick Off")
+  DEADLINE  @map("Deadline")
+  FOLLOW_UP @map("Follow Up")
+  CUSTOM    @map("Custom")
+}
+
+enum NotificationTypeName {
+  MEETING_REMINDER @map("Meeting Reminder")
+  MEETING_STARTED  @map("Meeting Started")
+  MEETING_ENDED    @map("Meeting Ended")
+}
+
+enum FollowUpPriorityName {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum FollowUpStatusName {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum StatusUserName {
+  ACTIVE    @map("Active")
+  INACTIVE  @map("Inactive")
+  SUSPENDED @map("Suspended")
+}
