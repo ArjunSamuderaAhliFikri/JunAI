@@ -196,13 +196,16 @@ function mapBackendDocToItem(doc: MeetWiseDocumentDto): DocumentItem {
 interface DocumentsScreenProps {
   initialDocId?: string | null;
   onBackToDashboard: () => void;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
 }
 
 export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
   initialDocId,
+  searchQuery,
+  onSearchQueryChange,
 }) => {
   const [documents, setDocuments] = useState<DocumentItem[]>(mockDocuments);
-  const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<"ALL" | "PDF" | "TXT">(
     "ALL",
   );
@@ -295,6 +298,8 @@ export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
   const [showDownloadAlert, setShowDownloadAlert] = useState<string | null>(
     null,
   );
+  const [pdfDownloadError, setPdfDownloadError] = useState<string | null>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [showDocHistory, setShowDocHistory] = useState(false);
 
   const filteredDocs = documents.filter((doc) => {
@@ -323,7 +328,7 @@ export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
     );
   };
 
-  const handleDownloadFile = (format: "PDF" | "TXT") => {
+  const handleDownloadFile = async (format: "PDF" | "TXT") => {
     if (!selectedDoc) return;
 
     if (format === "TXT") {
@@ -358,7 +363,35 @@ ${selectedDoc.transcription
       link.href = url;
       link.download = `${selectedDoc.title.replace(/\s+/g, "_")}.txt`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } else {
+      setIsDownloadingPdf(true);
+      setPdfDownloadError(null);
+      try {
+        const pdfBlob = await documentsApi.downloadDocumentPdf(selectedDoc.id);
+        if (!(pdfBlob instanceof Blob) || pdfBlob.size === 0) {
+          throw new Error("File PDF kosong atau tidak valid.");
+        }
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement("a");
+        const safeTitle =
+          selectedDoc.title.replace(/[\\/:*?"<>|]+/g, "_").trim() ||
+          "Rangkuman_Rapat";
+        link.href = url;
+        link.download = `${safeTitle}.pdf`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        console.error("Gagal mengunduh PDF meeting:", error);
+        setPdfDownloadError(
+          error instanceof Error
+            ? error.message
+            : "PDF gagal diunduh. Silakan coba lagi.",
+        );
+        return;
+      } finally {
+        setIsDownloadingPdf(false);
+      }
     }
 
     setShowExportPdf(false);
@@ -456,7 +489,7 @@ ${selectedDoc.transcription
                 icon={<Search className="h-3.5 w-3.5" />}
                 placeholder="Cari berdasarkan kata kunci dokumen, author, atau isi..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => onSearchQueryChange(e.target.value)}
               />
             </div>
           </CardHeader>
@@ -565,12 +598,14 @@ ${selectedDoc.transcription
                 TXT
               </Button>
               <Button
-                onClick={() => setShowExportPdf(true)}
+                onClick={() => {
+                  setPdfDownloadError(null);
+                  setShowExportPdf(true);
+                }}
                 size="sm"
                 className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5 shadow-xs"
               >
-                <Download className="h-3.5 w-3.5 text-zinc-950" /> S-20 Ekspor
-                PDF
+                <Download className="h-3.5 w-3.5 text-zinc-950" /> Unduh PDF
               </Button>
             </div>
           </div>
@@ -740,8 +775,8 @@ ${selectedDoc.transcription
                 <CardContent className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
                   {selectedDoc.transcription.length === 0 && (
                     <p className="text-[11px] italic text-zinc-500">
-                      Transkrip per partisipan belum tersedia untuk dokumen
-                      ini. Rangkuman dibuat langsung dari audio meeting.
+                      Transkrip per partisipan belum tersedia untuk dokumen ini.
+                      Rangkuman dibuat langsung dari audio meeting.
                     </p>
                   )}
                   {selectedDoc.transcription.map((t, idx) => (
@@ -786,32 +821,33 @@ ${selectedDoc.transcription
       <Dialog open={showExportPdf} onOpenChange={setShowExportPdf}>
         <DialogContent onClose={() => setShowExportPdf(false)}>
           <DialogHeader>
-            <DialogTitle>S-20: Ekspor Rangkuman ke PDF</DialogTitle>
+            <DialogTitle>Unduh Ulang PDF Meeting</DialogTitle>
             <DialogDescription>
-              Buat dokumen PDF resmi dengan tata letak eksekutif dan transkrip
-              terstruktur.
+              Unduh file PDF asli yang tersimpan di folder sesi meeting.
             </DialogDescription>
           </DialogHeader>
 
           <div className="my-2 p-3 bg-zinc-900 rounded-lg border border-zinc-800 text-xs text-zinc-300">
-            <span className="font-medium text-zinc-200">
-              Tata Letak Laporan PDF
-            </span>
-            <p className="text-zinc-400 mt-1">
-              A4 Portrait • Font Inter • Lampiran Action Items &amp; Timestamp
-              Diarization.
-            </p>
+            <span className="font-medium text-zinc-200">File meeting</span>
+            <p className="mt-1 break-all text-zinc-400">{selectedDoc?.title}</p>
           </div>
+
+          {pdfDownloadError && (
+            <p role="alert" className="my-2 text-xs text-red-400">
+              {pdfDownloadError}
+            </p>
+          )}
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowExportPdf(false)}>
               Batal
             </Button>
             <Button
-              onClick={() => handleDownloadFile("PDF")}
+              disabled={isDownloadingPdf}
+              onClick={() => void handleDownloadFile("PDF")}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium"
             >
-              Unduh Berkas PDF Sekarang
+              {isDownloadingPdf ? "Mengunduh..." : "Unduh PDF"}
             </Button>
           </DialogFooter>
         </DialogContent>

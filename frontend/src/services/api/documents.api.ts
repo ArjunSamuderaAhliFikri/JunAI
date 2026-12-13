@@ -27,6 +27,14 @@ export const createDocumentsApi = (client: FetchApiClient = apiClient) => ({
   },
 
   /**
+   * Download the original generated meeting PDF
+   * GET /api/v1/documents/:id/pdf
+   */
+  downloadDocumentPdf: (id: string | number): Promise<Blob> => {
+    return client.get<Blob>(`/api/v1/documents/${id}/pdf`);
+  },
+
+  /**
    * Create new document
    * POST /api/v1/documents
    */

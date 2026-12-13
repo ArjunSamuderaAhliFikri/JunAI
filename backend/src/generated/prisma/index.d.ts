@@ -44,6 +44,16 @@ export type Notification = $Result.DefaultSelection<Prisma.$NotificationPayload>
  */
 export type Reminder = $Result.DefaultSelection<Prisma.$ReminderPayload>
 /**
+ * Model FollowUp
+ * 
+ */
+export type FollowUp = $Result.DefaultSelection<Prisma.$FollowUpPayload>
+/**
+ * Model Task
+ * 
+ */
+export type Task = $Result.DefaultSelection<Prisma.$TaskPayload>
+/**
  * Model ChatSubReminderHistory
  * 
  */
@@ -82,6 +92,24 @@ export const NotificationTypeName: {
 export type NotificationTypeName = (typeof NotificationTypeName)[keyof typeof NotificationTypeName]
 
 
+export const FollowUpPriorityName: {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+};
+
+export type FollowUpPriorityName = (typeof FollowUpPriorityName)[keyof typeof FollowUpPriorityName]
+
+
+export const FollowUpStatusName: {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE'
+};
+
+export type FollowUpStatusName = (typeof FollowUpStatusName)[keyof typeof FollowUpStatusName]
+
+
 export const StatusUserName: {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
@@ -99,6 +127,14 @@ export const ReminderTypeName: typeof $Enums.ReminderTypeName
 export type NotificationTypeName = $Enums.NotificationTypeName
 
 export const NotificationTypeName: typeof $Enums.NotificationTypeName
+
+export type FollowUpPriorityName = $Enums.FollowUpPriorityName
+
+export const FollowUpPriorityName: typeof $Enums.FollowUpPriorityName
+
+export type FollowUpStatusName = $Enums.FollowUpStatusName
+
+export const FollowUpStatusName: typeof $Enums.FollowUpStatusName
 
 export type StatusUserName = $Enums.StatusUserName
 
@@ -284,6 +320,26 @@ export class PrismaClient<
     * ```
     */
   get reminder(): Prisma.ReminderDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.followUp`: Exposes CRUD operations for the **FollowUp** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FollowUps
+    * const followUps = await prisma.followUp.findMany()
+    * ```
+    */
+  get followUp(): Prisma.FollowUpDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.task`: Exposes CRUD operations for the **Task** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Tasks
+    * const tasks = await prisma.task.findMany()
+    * ```
+    */
+  get task(): Prisma.TaskDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.chatSubReminderHistory`: Exposes CRUD operations for the **ChatSubReminderHistory** model.
@@ -767,6 +823,8 @@ export namespace Prisma {
     DocumentHistory: 'DocumentHistory',
     Notification: 'Notification',
     Reminder: 'Reminder',
+    FollowUp: 'FollowUp',
+    Task: 'Task',
     ChatSubReminderHistory: 'ChatSubReminderHistory',
     ChatReminderHistoryDetail: 'ChatReminderHistoryDetail',
     notification_fd: 'notification_fd'
@@ -785,7 +843,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "role" | "user" | "meetWise" | "documentHistory" | "notification" | "reminder" | "chatSubReminderHistory" | "chatReminderHistoryDetail" | "notification_fd"
+      modelProps: "role" | "user" | "meetWise" | "documentHistory" | "notification" | "reminder" | "followUp" | "task" | "chatSubReminderHistory" | "chatReminderHistoryDetail" | "notification_fd"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1233,6 +1291,154 @@ export namespace Prisma {
           }
         }
       }
+      FollowUp: {
+        payload: Prisma.$FollowUpPayload<ExtArgs>
+        fields: Prisma.FollowUpFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FollowUpFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FollowUpFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          findFirst: {
+            args: Prisma.FollowUpFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FollowUpFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          findMany: {
+            args: Prisma.FollowUpFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>[]
+          }
+          create: {
+            args: Prisma.FollowUpCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          createMany: {
+            args: Prisma.FollowUpCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FollowUpCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>[]
+          }
+          delete: {
+            args: Prisma.FollowUpDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          update: {
+            args: Prisma.FollowUpUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          deleteMany: {
+            args: Prisma.FollowUpDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FollowUpUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FollowUpUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>[]
+          }
+          upsert: {
+            args: Prisma.FollowUpUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FollowUpPayload>
+          }
+          aggregate: {
+            args: Prisma.FollowUpAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFollowUp>
+          }
+          groupBy: {
+            args: Prisma.FollowUpGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FollowUpGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FollowUpCountArgs<ExtArgs>
+            result: $Utils.Optional<FollowUpCountAggregateOutputType> | number
+          }
+        }
+      }
+      Task: {
+        payload: Prisma.$TaskPayload<ExtArgs>
+        fields: Prisma.TaskFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TaskFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TaskFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          findFirst: {
+            args: Prisma.TaskFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TaskFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          findMany: {
+            args: Prisma.TaskFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>[]
+          }
+          create: {
+            args: Prisma.TaskCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          createMany: {
+            args: Prisma.TaskCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TaskCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>[]
+          }
+          delete: {
+            args: Prisma.TaskDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          update: {
+            args: Prisma.TaskUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          deleteMany: {
+            args: Prisma.TaskDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TaskUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TaskUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>[]
+          }
+          upsert: {
+            args: Prisma.TaskUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskPayload>
+          }
+          aggregate: {
+            args: Prisma.TaskAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTask>
+          }
+          groupBy: {
+            args: Prisma.TaskGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TaskGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TaskCountArgs<ExtArgs>
+            result: $Utils.Optional<TaskCountAggregateOutputType> | number
+          }
+        }
+      }
       ChatSubReminderHistory: {
         payload: Prisma.$ChatSubReminderHistoryPayload<ExtArgs>
         fields: Prisma.ChatSubReminderHistoryFieldRefs
@@ -1584,6 +1790,8 @@ export namespace Prisma {
     documentHistory?: DocumentHistoryOmit
     notification?: NotificationOmit
     reminder?: ReminderOmit
+    followUp?: FollowUpOmit
+    task?: TaskOmit
     chatSubReminderHistory?: ChatSubReminderHistoryOmit
     chatReminderHistoryDetail?: ChatReminderHistoryDetailOmit
     notification_fd?: notification_fdOmit
@@ -1703,6 +1911,8 @@ export namespace Prisma {
     meetwise_documents: number
     notifications: number
     reminders: number
+    assigned_follow_ups: number
+    created_follow_ups: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -1711,6 +1921,8 @@ export namespace Prisma {
     meetwise_documents?: boolean | UserCountOutputTypeCountMeetwise_documentsArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     reminders?: boolean | UserCountOutputTypeCountRemindersArgs
+    assigned_follow_ups?: boolean | UserCountOutputTypeCountAssigned_follow_upsArgs
+    created_follow_ups?: boolean | UserCountOutputTypeCountCreated_follow_upsArgs
   }
 
   // Custom InputTypes
@@ -1759,6 +1971,20 @@ export namespace Prisma {
     where?: ReminderWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAssigned_follow_upsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FollowUpWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreated_follow_upsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FollowUpWhereInput
+  }
+
 
   /**
    * Count Type MeetWiseCountOutputType
@@ -1788,6 +2014,37 @@ export namespace Prisma {
    */
   export type MeetWiseCountOutputTypeCountDocument_historiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DocumentHistoryWhereInput
+  }
+
+
+  /**
+   * Count Type FollowUpCountOutputType
+   */
+
+  export type FollowUpCountOutputType = {
+    tasks: number
+  }
+
+  export type FollowUpCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tasks?: boolean | FollowUpCountOutputTypeCountTasksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * FollowUpCountOutputType without action
+   */
+  export type FollowUpCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUpCountOutputType
+     */
+    select?: FollowUpCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * FollowUpCountOutputType without action
+   */
+  export type FollowUpCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskWhereInput
   }
 
 
@@ -3147,6 +3404,8 @@ export namespace Prisma {
     meetwise_documents?: boolean | User$meetwise_documentsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     reminders?: boolean | User$remindersArgs<ExtArgs>
+    assigned_follow_ups?: boolean | User$assigned_follow_upsArgs<ExtArgs>
+    created_follow_ups?: boolean | User$created_follow_upsArgs<ExtArgs>
     role?: boolean | RoleDefaultArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -3208,6 +3467,8 @@ export namespace Prisma {
     meetwise_documents?: boolean | User$meetwise_documentsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     reminders?: boolean | User$remindersArgs<ExtArgs>
+    assigned_follow_ups?: boolean | User$assigned_follow_upsArgs<ExtArgs>
+    created_follow_ups?: boolean | User$created_follow_upsArgs<ExtArgs>
     role?: boolean | RoleDefaultArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -3226,6 +3487,8 @@ export namespace Prisma {
       meetwise_documents: Prisma.$MeetWisePayload<ExtArgs>[]
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       reminders: Prisma.$ReminderPayload<ExtArgs>[]
+      assigned_follow_ups: Prisma.$FollowUpPayload<ExtArgs>[]
+      created_follow_ups: Prisma.$FollowUpPayload<ExtArgs>[]
       role: Prisma.$RolePayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -3641,6 +3904,8 @@ export namespace Prisma {
     meetwise_documents<T extends User$meetwise_documentsArgs<ExtArgs> = {}>(args?: Subset<T, User$meetwise_documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MeetWisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reminders<T extends User$remindersArgs<ExtArgs> = {}>(args?: Subset<T, User$remindersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    assigned_follow_ups<T extends User$assigned_follow_upsArgs<ExtArgs> = {}>(args?: Subset<T, User$assigned_follow_upsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    created_follow_ups<T extends User$created_follow_upsArgs<ExtArgs> = {}>(args?: Subset<T, User$created_follow_upsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     role<T extends RoleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RoleDefaultArgs<ExtArgs>>): Prisma__RoleClient<$Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4205,6 +4470,54 @@ export namespace Prisma {
   }
 
   /**
+   * User.assigned_follow_ups
+   */
+  export type User$assigned_follow_upsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    where?: FollowUpWhereInput
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    cursor?: FollowUpWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FollowUpScalarFieldEnum | FollowUpScalarFieldEnum[]
+  }
+
+  /**
+   * User.created_follow_ups
+   */
+  export type User$created_follow_upsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    where?: FollowUpWhereInput
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    cursor?: FollowUpWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FollowUpScalarFieldEnum | FollowUpScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4238,6 +4551,7 @@ export namespace Prisma {
     name_document: string | null
     author_id: string | null
     text: string | null
+    pdf_path: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -4249,6 +4563,7 @@ export namespace Prisma {
     name_document: string | null
     author_id: string | null
     text: string | null
+    pdf_path: string | null
     is_deleted: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -4260,6 +4575,7 @@ export namespace Prisma {
     name_document: number
     author_id: number
     text: number
+    pdf_path: number
     is_deleted: number
     created_at: number
     updated_at: number
@@ -4273,6 +4589,7 @@ export namespace Prisma {
     name_document?: true
     author_id?: true
     text?: true
+    pdf_path?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4284,6 +4601,7 @@ export namespace Prisma {
     name_document?: true
     author_id?: true
     text?: true
+    pdf_path?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4295,6 +4613,7 @@ export namespace Prisma {
     name_document?: true
     author_id?: true
     text?: true
+    pdf_path?: true
     is_deleted?: true
     created_at?: true
     updated_at?: true
@@ -4379,6 +4698,7 @@ export namespace Prisma {
     name_document: string
     author_id: string
     text: string | null
+    pdf_path: string | null
     is_deleted: boolean
     created_at: Date
     updated_at: Date
@@ -4407,6 +4727,7 @@ export namespace Prisma {
     name_document?: boolean
     author_id?: boolean
     text?: boolean
+    pdf_path?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4421,6 +4742,7 @@ export namespace Prisma {
     name_document?: boolean
     author_id?: boolean
     text?: boolean
+    pdf_path?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4433,6 +4755,7 @@ export namespace Prisma {
     name_document?: boolean
     author_id?: boolean
     text?: boolean
+    pdf_path?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -4445,13 +4768,14 @@ export namespace Prisma {
     name_document?: boolean
     author_id?: boolean
     text?: boolean
+    pdf_path?: boolean
     is_deleted?: boolean
     created_at?: boolean
     updated_at?: boolean
     deleted_at?: boolean
   }
 
-  export type MeetWiseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name_document" | "author_id" | "text" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["meetWise"]>
+  export type MeetWiseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name_document" | "author_id" | "text" | "pdf_path" | "is_deleted" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["meetWise"]>
   export type MeetWiseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     document_histories?: boolean | MeetWise$document_historiesArgs<ExtArgs>
     author?: boolean | UserDefaultArgs<ExtArgs>
@@ -4475,6 +4799,7 @@ export namespace Prisma {
       name_document: string
       author_id: string
       text: string | null
+      pdf_path: string | null
       is_deleted: boolean
       created_at: Date
       updated_at: Date
@@ -4908,6 +5233,7 @@ export namespace Prisma {
     readonly name_document: FieldRef<"MeetWise", 'String'>
     readonly author_id: FieldRef<"MeetWise", 'String'>
     readonly text: FieldRef<"MeetWise", 'String'>
+    readonly pdf_path: FieldRef<"MeetWise", 'String'>
     readonly is_deleted: FieldRef<"MeetWise", 'Boolean'>
     readonly created_at: FieldRef<"MeetWise", 'DateTime'>
     readonly updated_at: FieldRef<"MeetWise", 'DateTime'>
@@ -8688,6 +9014,2345 @@ export namespace Prisma {
 
 
   /**
+   * Model FollowUp
+   */
+
+  export type AggregateFollowUp = {
+    _count: FollowUpCountAggregateOutputType | null
+    _min: FollowUpMinAggregateOutputType | null
+    _max: FollowUpMaxAggregateOutputType | null
+  }
+
+  export type FollowUpMinAggregateOutputType = {
+    id: string | null
+    title: string | null
+    meeting_title: string | null
+    description: string | null
+    priority: $Enums.FollowUpPriorityName | null
+    status: $Enums.FollowUpStatusName | null
+    due_date: Date | null
+    assignee_id: string | null
+    created_by_id: string | null
+    is_deleted: boolean | null
+    deleted_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type FollowUpMaxAggregateOutputType = {
+    id: string | null
+    title: string | null
+    meeting_title: string | null
+    description: string | null
+    priority: $Enums.FollowUpPriorityName | null
+    status: $Enums.FollowUpStatusName | null
+    due_date: Date | null
+    assignee_id: string | null
+    created_by_id: string | null
+    is_deleted: boolean | null
+    deleted_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type FollowUpCountAggregateOutputType = {
+    id: number
+    title: number
+    meeting_title: number
+    description: number
+    priority: number
+    status: number
+    due_date: number
+    assignee_id: number
+    created_by_id: number
+    is_deleted: number
+    deleted_at: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type FollowUpMinAggregateInputType = {
+    id?: true
+    title?: true
+    meeting_title?: true
+    description?: true
+    priority?: true
+    status?: true
+    due_date?: true
+    assignee_id?: true
+    created_by_id?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type FollowUpMaxAggregateInputType = {
+    id?: true
+    title?: true
+    meeting_title?: true
+    description?: true
+    priority?: true
+    status?: true
+    due_date?: true
+    assignee_id?: true
+    created_by_id?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type FollowUpCountAggregateInputType = {
+    id?: true
+    title?: true
+    meeting_title?: true
+    description?: true
+    priority?: true
+    status?: true
+    due_date?: true
+    assignee_id?: true
+    created_by_id?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type FollowUpAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FollowUp to aggregate.
+     */
+    where?: FollowUpWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FollowUps to fetch.
+     */
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FollowUpWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FollowUps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FollowUps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FollowUps
+    **/
+    _count?: true | FollowUpCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FollowUpMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FollowUpMaxAggregateInputType
+  }
+
+  export type GetFollowUpAggregateType<T extends FollowUpAggregateArgs> = {
+        [P in keyof T & keyof AggregateFollowUp]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFollowUp[P]>
+      : GetScalarType<T[P], AggregateFollowUp[P]>
+  }
+
+
+
+
+  export type FollowUpGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FollowUpWhereInput
+    orderBy?: FollowUpOrderByWithAggregationInput | FollowUpOrderByWithAggregationInput[]
+    by: FollowUpScalarFieldEnum[] | FollowUpScalarFieldEnum
+    having?: FollowUpScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FollowUpCountAggregateInputType | true
+    _min?: FollowUpMinAggregateInputType
+    _max?: FollowUpMaxAggregateInputType
+  }
+
+  export type FollowUpGroupByOutputType = {
+    id: string
+    title: string
+    meeting_title: string | null
+    description: string | null
+    priority: $Enums.FollowUpPriorityName
+    status: $Enums.FollowUpStatusName
+    due_date: Date | null
+    assignee_id: string | null
+    created_by_id: string
+    is_deleted: boolean
+    deleted_at: Date | null
+    created_at: Date
+    updated_at: Date
+    _count: FollowUpCountAggregateOutputType | null
+    _min: FollowUpMinAggregateOutputType | null
+    _max: FollowUpMaxAggregateOutputType | null
+  }
+
+  type GetFollowUpGroupByPayload<T extends FollowUpGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FollowUpGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FollowUpGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FollowUpGroupByOutputType[P]>
+            : GetScalarType<T[P], FollowUpGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FollowUpSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    meeting_title?: boolean
+    description?: boolean
+    priority?: boolean
+    status?: boolean
+    due_date?: boolean
+    assignee_id?: boolean
+    created_by_id?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+    tasks?: boolean | FollowUp$tasksArgs<ExtArgs>
+    _count?: boolean | FollowUpCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["followUp"]>
+
+  export type FollowUpSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    meeting_title?: boolean
+    description?: boolean
+    priority?: boolean
+    status?: boolean
+    due_date?: boolean
+    assignee_id?: boolean
+    created_by_id?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["followUp"]>
+
+  export type FollowUpSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    meeting_title?: boolean
+    description?: boolean
+    priority?: boolean
+    status?: boolean
+    due_date?: boolean
+    assignee_id?: boolean
+    created_by_id?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["followUp"]>
+
+  export type FollowUpSelectScalar = {
+    id?: boolean
+    title?: boolean
+    meeting_title?: boolean
+    description?: boolean
+    priority?: boolean
+    status?: boolean
+    due_date?: boolean
+    assignee_id?: boolean
+    created_by_id?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type FollowUpOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "meeting_title" | "description" | "priority" | "status" | "due_date" | "assignee_id" | "created_by_id" | "is_deleted" | "deleted_at" | "created_at" | "updated_at", ExtArgs["result"]["followUp"]>
+  export type FollowUpInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+    tasks?: boolean | FollowUp$tasksArgs<ExtArgs>
+    _count?: boolean | FollowUpCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type FollowUpIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type FollowUpIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assignee?: boolean | FollowUp$assigneeArgs<ExtArgs>
+    created_by?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $FollowUpPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FollowUp"
+    objects: {
+      assignee: Prisma.$UserPayload<ExtArgs> | null
+      created_by: Prisma.$UserPayload<ExtArgs>
+      tasks: Prisma.$TaskPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      title: string
+      meeting_title: string | null
+      description: string | null
+      priority: $Enums.FollowUpPriorityName
+      status: $Enums.FollowUpStatusName
+      due_date: Date | null
+      assignee_id: string | null
+      created_by_id: string
+      is_deleted: boolean
+      deleted_at: Date | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["followUp"]>
+    composites: {}
+  }
+
+  type FollowUpGetPayload<S extends boolean | null | undefined | FollowUpDefaultArgs> = $Result.GetResult<Prisma.$FollowUpPayload, S>
+
+  type FollowUpCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FollowUpFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FollowUpCountAggregateInputType | true
+    }
+
+  export interface FollowUpDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FollowUp'], meta: { name: 'FollowUp' } }
+    /**
+     * Find zero or one FollowUp that matches the filter.
+     * @param {FollowUpFindUniqueArgs} args - Arguments to find a FollowUp
+     * @example
+     * // Get one FollowUp
+     * const followUp = await prisma.followUp.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FollowUpFindUniqueArgs>(args: SelectSubset<T, FollowUpFindUniqueArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FollowUp that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FollowUpFindUniqueOrThrowArgs} args - Arguments to find a FollowUp
+     * @example
+     * // Get one FollowUp
+     * const followUp = await prisma.followUp.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FollowUpFindUniqueOrThrowArgs>(args: SelectSubset<T, FollowUpFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FollowUp that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpFindFirstArgs} args - Arguments to find a FollowUp
+     * @example
+     * // Get one FollowUp
+     * const followUp = await prisma.followUp.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FollowUpFindFirstArgs>(args?: SelectSubset<T, FollowUpFindFirstArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FollowUp that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpFindFirstOrThrowArgs} args - Arguments to find a FollowUp
+     * @example
+     * // Get one FollowUp
+     * const followUp = await prisma.followUp.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FollowUpFindFirstOrThrowArgs>(args?: SelectSubset<T, FollowUpFindFirstOrThrowArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FollowUps that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FollowUps
+     * const followUps = await prisma.followUp.findMany()
+     * 
+     * // Get first 10 FollowUps
+     * const followUps = await prisma.followUp.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const followUpWithIdOnly = await prisma.followUp.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FollowUpFindManyArgs>(args?: SelectSubset<T, FollowUpFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FollowUp.
+     * @param {FollowUpCreateArgs} args - Arguments to create a FollowUp.
+     * @example
+     * // Create one FollowUp
+     * const FollowUp = await prisma.followUp.create({
+     *   data: {
+     *     // ... data to create a FollowUp
+     *   }
+     * })
+     * 
+     */
+    create<T extends FollowUpCreateArgs>(args: SelectSubset<T, FollowUpCreateArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FollowUps.
+     * @param {FollowUpCreateManyArgs} args - Arguments to create many FollowUps.
+     * @example
+     * // Create many FollowUps
+     * const followUp = await prisma.followUp.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FollowUpCreateManyArgs>(args?: SelectSubset<T, FollowUpCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FollowUps and returns the data saved in the database.
+     * @param {FollowUpCreateManyAndReturnArgs} args - Arguments to create many FollowUps.
+     * @example
+     * // Create many FollowUps
+     * const followUp = await prisma.followUp.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FollowUps and only return the `id`
+     * const followUpWithIdOnly = await prisma.followUp.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FollowUpCreateManyAndReturnArgs>(args?: SelectSubset<T, FollowUpCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FollowUp.
+     * @param {FollowUpDeleteArgs} args - Arguments to delete one FollowUp.
+     * @example
+     * // Delete one FollowUp
+     * const FollowUp = await prisma.followUp.delete({
+     *   where: {
+     *     // ... filter to delete one FollowUp
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FollowUpDeleteArgs>(args: SelectSubset<T, FollowUpDeleteArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FollowUp.
+     * @param {FollowUpUpdateArgs} args - Arguments to update one FollowUp.
+     * @example
+     * // Update one FollowUp
+     * const followUp = await prisma.followUp.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FollowUpUpdateArgs>(args: SelectSubset<T, FollowUpUpdateArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FollowUps.
+     * @param {FollowUpDeleteManyArgs} args - Arguments to filter FollowUps to delete.
+     * @example
+     * // Delete a few FollowUps
+     * const { count } = await prisma.followUp.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FollowUpDeleteManyArgs>(args?: SelectSubset<T, FollowUpDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FollowUps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FollowUps
+     * const followUp = await prisma.followUp.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FollowUpUpdateManyArgs>(args: SelectSubset<T, FollowUpUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FollowUps and returns the data updated in the database.
+     * @param {FollowUpUpdateManyAndReturnArgs} args - Arguments to update many FollowUps.
+     * @example
+     * // Update many FollowUps
+     * const followUp = await prisma.followUp.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FollowUps and only return the `id`
+     * const followUpWithIdOnly = await prisma.followUp.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FollowUpUpdateManyAndReturnArgs>(args: SelectSubset<T, FollowUpUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FollowUp.
+     * @param {FollowUpUpsertArgs} args - Arguments to update or create a FollowUp.
+     * @example
+     * // Update or create a FollowUp
+     * const followUp = await prisma.followUp.upsert({
+     *   create: {
+     *     // ... data to create a FollowUp
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FollowUp we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FollowUpUpsertArgs>(args: SelectSubset<T, FollowUpUpsertArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FollowUps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpCountArgs} args - Arguments to filter FollowUps to count.
+     * @example
+     * // Count the number of FollowUps
+     * const count = await prisma.followUp.count({
+     *   where: {
+     *     // ... the filter for the FollowUps we want to count
+     *   }
+     * })
+    **/
+    count<T extends FollowUpCountArgs>(
+      args?: Subset<T, FollowUpCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FollowUpCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FollowUp.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FollowUpAggregateArgs>(args: Subset<T, FollowUpAggregateArgs>): Prisma.PrismaPromise<GetFollowUpAggregateType<T>>
+
+    /**
+     * Group by FollowUp.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FollowUpGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FollowUpGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FollowUpGroupByArgs['orderBy'] }
+        : { orderBy?: FollowUpGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FollowUpGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFollowUpGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FollowUp model
+   */
+  readonly fields: FollowUpFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FollowUp.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FollowUpClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    assignee<T extends FollowUp$assigneeArgs<ExtArgs> = {}>(args?: Subset<T, FollowUp$assigneeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    created_by<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    tasks<T extends FollowUp$tasksArgs<ExtArgs> = {}>(args?: Subset<T, FollowUp$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FollowUp model
+   */
+  interface FollowUpFieldRefs {
+    readonly id: FieldRef<"FollowUp", 'String'>
+    readonly title: FieldRef<"FollowUp", 'String'>
+    readonly meeting_title: FieldRef<"FollowUp", 'String'>
+    readonly description: FieldRef<"FollowUp", 'String'>
+    readonly priority: FieldRef<"FollowUp", 'FollowUpPriorityName'>
+    readonly status: FieldRef<"FollowUp", 'FollowUpStatusName'>
+    readonly due_date: FieldRef<"FollowUp", 'DateTime'>
+    readonly assignee_id: FieldRef<"FollowUp", 'String'>
+    readonly created_by_id: FieldRef<"FollowUp", 'String'>
+    readonly is_deleted: FieldRef<"FollowUp", 'Boolean'>
+    readonly deleted_at: FieldRef<"FollowUp", 'DateTime'>
+    readonly created_at: FieldRef<"FollowUp", 'DateTime'>
+    readonly updated_at: FieldRef<"FollowUp", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FollowUp findUnique
+   */
+  export type FollowUpFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter, which FollowUp to fetch.
+     */
+    where: FollowUpWhereUniqueInput
+  }
+
+  /**
+   * FollowUp findUniqueOrThrow
+   */
+  export type FollowUpFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter, which FollowUp to fetch.
+     */
+    where: FollowUpWhereUniqueInput
+  }
+
+  /**
+   * FollowUp findFirst
+   */
+  export type FollowUpFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter, which FollowUp to fetch.
+     */
+    where?: FollowUpWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FollowUps to fetch.
+     */
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FollowUps.
+     */
+    cursor?: FollowUpWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FollowUps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FollowUps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FollowUps.
+     */
+    distinct?: FollowUpScalarFieldEnum | FollowUpScalarFieldEnum[]
+  }
+
+  /**
+   * FollowUp findFirstOrThrow
+   */
+  export type FollowUpFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter, which FollowUp to fetch.
+     */
+    where?: FollowUpWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FollowUps to fetch.
+     */
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FollowUps.
+     */
+    cursor?: FollowUpWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FollowUps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FollowUps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FollowUps.
+     */
+    distinct?: FollowUpScalarFieldEnum | FollowUpScalarFieldEnum[]
+  }
+
+  /**
+   * FollowUp findMany
+   */
+  export type FollowUpFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter, which FollowUps to fetch.
+     */
+    where?: FollowUpWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FollowUps to fetch.
+     */
+    orderBy?: FollowUpOrderByWithRelationInput | FollowUpOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FollowUps.
+     */
+    cursor?: FollowUpWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FollowUps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FollowUps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FollowUps.
+     */
+    distinct?: FollowUpScalarFieldEnum | FollowUpScalarFieldEnum[]
+  }
+
+  /**
+   * FollowUp create
+   */
+  export type FollowUpCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FollowUp.
+     */
+    data: XOR<FollowUpCreateInput, FollowUpUncheckedCreateInput>
+  }
+
+  /**
+   * FollowUp createMany
+   */
+  export type FollowUpCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FollowUps.
+     */
+    data: FollowUpCreateManyInput | FollowUpCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FollowUp createManyAndReturn
+   */
+  export type FollowUpCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * The data used to create many FollowUps.
+     */
+    data: FollowUpCreateManyInput | FollowUpCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FollowUp update
+   */
+  export type FollowUpUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FollowUp.
+     */
+    data: XOR<FollowUpUpdateInput, FollowUpUncheckedUpdateInput>
+    /**
+     * Choose, which FollowUp to update.
+     */
+    where: FollowUpWhereUniqueInput
+  }
+
+  /**
+   * FollowUp updateMany
+   */
+  export type FollowUpUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FollowUps.
+     */
+    data: XOR<FollowUpUpdateManyMutationInput, FollowUpUncheckedUpdateManyInput>
+    /**
+     * Filter which FollowUps to update
+     */
+    where?: FollowUpWhereInput
+    /**
+     * Limit how many FollowUps to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FollowUp updateManyAndReturn
+   */
+  export type FollowUpUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * The data used to update FollowUps.
+     */
+    data: XOR<FollowUpUpdateManyMutationInput, FollowUpUncheckedUpdateManyInput>
+    /**
+     * Filter which FollowUps to update
+     */
+    where?: FollowUpWhereInput
+    /**
+     * Limit how many FollowUps to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FollowUp upsert
+   */
+  export type FollowUpUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FollowUp to update in case it exists.
+     */
+    where: FollowUpWhereUniqueInput
+    /**
+     * In case the FollowUp found by the `where` argument doesn't exist, create a new FollowUp with this data.
+     */
+    create: XOR<FollowUpCreateInput, FollowUpUncheckedCreateInput>
+    /**
+     * In case the FollowUp was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FollowUpUpdateInput, FollowUpUncheckedUpdateInput>
+  }
+
+  /**
+   * FollowUp delete
+   */
+  export type FollowUpDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+    /**
+     * Filter which FollowUp to delete.
+     */
+    where: FollowUpWhereUniqueInput
+  }
+
+  /**
+   * FollowUp deleteMany
+   */
+  export type FollowUpDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FollowUps to delete
+     */
+    where?: FollowUpWhereInput
+    /**
+     * Limit how many FollowUps to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FollowUp.assignee
+   */
+  export type FollowUp$assigneeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * FollowUp.tasks
+   */
+  export type FollowUp$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    where?: TaskWhereInput
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    cursor?: TaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
+
+  /**
+   * FollowUp without action
+   */
+  export type FollowUpDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FollowUp
+     */
+    select?: FollowUpSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FollowUp
+     */
+    omit?: FollowUpOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FollowUpInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Task
+   */
+
+  export type AggregateTask = {
+    _count: TaskCountAggregateOutputType | null
+    _min: TaskMinAggregateOutputType | null
+    _max: TaskMaxAggregateOutputType | null
+  }
+
+  export type TaskMinAggregateOutputType = {
+    id: string | null
+    follow_up_id: string | null
+    title: string | null
+    description: string | null
+    is_completed: boolean | null
+    is_deleted: boolean | null
+    deleted_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type TaskMaxAggregateOutputType = {
+    id: string | null
+    follow_up_id: string | null
+    title: string | null
+    description: string | null
+    is_completed: boolean | null
+    is_deleted: boolean | null
+    deleted_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type TaskCountAggregateOutputType = {
+    id: number
+    follow_up_id: number
+    title: number
+    description: number
+    is_completed: number
+    is_deleted: number
+    deleted_at: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type TaskMinAggregateInputType = {
+    id?: true
+    follow_up_id?: true
+    title?: true
+    description?: true
+    is_completed?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type TaskMaxAggregateInputType = {
+    id?: true
+    follow_up_id?: true
+    title?: true
+    description?: true
+    is_completed?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type TaskCountAggregateInputType = {
+    id?: true
+    follow_up_id?: true
+    title?: true
+    description?: true
+    is_completed?: true
+    is_deleted?: true
+    deleted_at?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type TaskAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Task to aggregate.
+     */
+    where?: TaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Tasks to fetch.
+     */
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Tasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Tasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Tasks
+    **/
+    _count?: true | TaskCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TaskMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TaskMaxAggregateInputType
+  }
+
+  export type GetTaskAggregateType<T extends TaskAggregateArgs> = {
+        [P in keyof T & keyof AggregateTask]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTask[P]>
+      : GetScalarType<T[P], AggregateTask[P]>
+  }
+
+
+
+
+  export type TaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskWhereInput
+    orderBy?: TaskOrderByWithAggregationInput | TaskOrderByWithAggregationInput[]
+    by: TaskScalarFieldEnum[] | TaskScalarFieldEnum
+    having?: TaskScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TaskCountAggregateInputType | true
+    _min?: TaskMinAggregateInputType
+    _max?: TaskMaxAggregateInputType
+  }
+
+  export type TaskGroupByOutputType = {
+    id: string
+    follow_up_id: string
+    title: string
+    description: string | null
+    is_completed: boolean
+    is_deleted: boolean
+    deleted_at: Date | null
+    created_at: Date
+    updated_at: Date
+    _count: TaskCountAggregateOutputType | null
+    _min: TaskMinAggregateOutputType | null
+    _max: TaskMaxAggregateOutputType | null
+  }
+
+  type GetTaskGroupByPayload<T extends TaskGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TaskGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TaskGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TaskGroupByOutputType[P]>
+            : GetScalarType<T[P], TaskGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    follow_up_id?: boolean
+    title?: boolean
+    description?: boolean
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
+
+  export type TaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    follow_up_id?: boolean
+    title?: boolean
+    description?: boolean
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
+
+  export type TaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    follow_up_id?: boolean
+    title?: boolean
+    description?: boolean
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
+
+  export type TaskSelectScalar = {
+    id?: boolean
+    follow_up_id?: boolean
+    title?: boolean
+    description?: boolean
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "follow_up_id" | "title" | "description" | "is_completed" | "is_deleted" | "deleted_at" | "created_at" | "updated_at", ExtArgs["result"]["task"]>
+  export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }
+  export type TaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }
+  export type TaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    follow_up?: boolean | FollowUpDefaultArgs<ExtArgs>
+  }
+
+  export type $TaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Task"
+    objects: {
+      follow_up: Prisma.$FollowUpPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      follow_up_id: string
+      title: string
+      description: string | null
+      is_completed: boolean
+      is_deleted: boolean
+      deleted_at: Date | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["task"]>
+    composites: {}
+  }
+
+  type TaskGetPayload<S extends boolean | null | undefined | TaskDefaultArgs> = $Result.GetResult<Prisma.$TaskPayload, S>
+
+  type TaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TaskFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TaskCountAggregateInputType | true
+    }
+
+  export interface TaskDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Task'], meta: { name: 'Task' } }
+    /**
+     * Find zero or one Task that matches the filter.
+     * @param {TaskFindUniqueArgs} args - Arguments to find a Task
+     * @example
+     * // Get one Task
+     * const task = await prisma.task.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TaskFindUniqueArgs>(args: SelectSubset<T, TaskFindUniqueArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Task that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TaskFindUniqueOrThrowArgs} args - Arguments to find a Task
+     * @example
+     * // Get one Task
+     * const task = await prisma.task.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TaskFindUniqueOrThrowArgs>(args: SelectSubset<T, TaskFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Task that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskFindFirstArgs} args - Arguments to find a Task
+     * @example
+     * // Get one Task
+     * const task = await prisma.task.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TaskFindFirstArgs>(args?: SelectSubset<T, TaskFindFirstArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Task that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskFindFirstOrThrowArgs} args - Arguments to find a Task
+     * @example
+     * // Get one Task
+     * const task = await prisma.task.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TaskFindFirstOrThrowArgs>(args?: SelectSubset<T, TaskFindFirstOrThrowArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Tasks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Tasks
+     * const tasks = await prisma.task.findMany()
+     * 
+     * // Get first 10 Tasks
+     * const tasks = await prisma.task.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const taskWithIdOnly = await prisma.task.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TaskFindManyArgs>(args?: SelectSubset<T, TaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Task.
+     * @param {TaskCreateArgs} args - Arguments to create a Task.
+     * @example
+     * // Create one Task
+     * const Task = await prisma.task.create({
+     *   data: {
+     *     // ... data to create a Task
+     *   }
+     * })
+     * 
+     */
+    create<T extends TaskCreateArgs>(args: SelectSubset<T, TaskCreateArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Tasks.
+     * @param {TaskCreateManyArgs} args - Arguments to create many Tasks.
+     * @example
+     * // Create many Tasks
+     * const task = await prisma.task.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TaskCreateManyArgs>(args?: SelectSubset<T, TaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Tasks and returns the data saved in the database.
+     * @param {TaskCreateManyAndReturnArgs} args - Arguments to create many Tasks.
+     * @example
+     * // Create many Tasks
+     * const task = await prisma.task.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Tasks and only return the `id`
+     * const taskWithIdOnly = await prisma.task.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TaskCreateManyAndReturnArgs>(args?: SelectSubset<T, TaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Task.
+     * @param {TaskDeleteArgs} args - Arguments to delete one Task.
+     * @example
+     * // Delete one Task
+     * const Task = await prisma.task.delete({
+     *   where: {
+     *     // ... filter to delete one Task
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TaskDeleteArgs>(args: SelectSubset<T, TaskDeleteArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Task.
+     * @param {TaskUpdateArgs} args - Arguments to update one Task.
+     * @example
+     * // Update one Task
+     * const task = await prisma.task.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TaskUpdateArgs>(args: SelectSubset<T, TaskUpdateArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Tasks.
+     * @param {TaskDeleteManyArgs} args - Arguments to filter Tasks to delete.
+     * @example
+     * // Delete a few Tasks
+     * const { count } = await prisma.task.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TaskDeleteManyArgs>(args?: SelectSubset<T, TaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Tasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Tasks
+     * const task = await prisma.task.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TaskUpdateManyArgs>(args: SelectSubset<T, TaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Tasks and returns the data updated in the database.
+     * @param {TaskUpdateManyAndReturnArgs} args - Arguments to update many Tasks.
+     * @example
+     * // Update many Tasks
+     * const task = await prisma.task.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Tasks and only return the `id`
+     * const taskWithIdOnly = await prisma.task.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TaskUpdateManyAndReturnArgs>(args: SelectSubset<T, TaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Task.
+     * @param {TaskUpsertArgs} args - Arguments to update or create a Task.
+     * @example
+     * // Update or create a Task
+     * const task = await prisma.task.upsert({
+     *   create: {
+     *     // ... data to create a Task
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Task we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TaskUpsertArgs>(args: SelectSubset<T, TaskUpsertArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Tasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCountArgs} args - Arguments to filter Tasks to count.
+     * @example
+     * // Count the number of Tasks
+     * const count = await prisma.task.count({
+     *   where: {
+     *     // ... the filter for the Tasks we want to count
+     *   }
+     * })
+    **/
+    count<T extends TaskCountArgs>(
+      args?: Subset<T, TaskCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TaskCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Task.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TaskAggregateArgs>(args: Subset<T, TaskAggregateArgs>): Prisma.PrismaPromise<GetTaskAggregateType<T>>
+
+    /**
+     * Group by Task.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TaskGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TaskGroupByArgs['orderBy'] }
+        : { orderBy?: TaskGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TaskGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Task model
+   */
+  readonly fields: TaskFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Task.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    follow_up<T extends FollowUpDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FollowUpDefaultArgs<ExtArgs>>): Prisma__FollowUpClient<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Task model
+   */
+  interface TaskFieldRefs {
+    readonly id: FieldRef<"Task", 'String'>
+    readonly follow_up_id: FieldRef<"Task", 'String'>
+    readonly title: FieldRef<"Task", 'String'>
+    readonly description: FieldRef<"Task", 'String'>
+    readonly is_completed: FieldRef<"Task", 'Boolean'>
+    readonly is_deleted: FieldRef<"Task", 'Boolean'>
+    readonly deleted_at: FieldRef<"Task", 'DateTime'>
+    readonly created_at: FieldRef<"Task", 'DateTime'>
+    readonly updated_at: FieldRef<"Task", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Task findUnique
+   */
+  export type TaskFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Task to fetch.
+     */
+    where: TaskWhereUniqueInput
+  }
+
+  /**
+   * Task findUniqueOrThrow
+   */
+  export type TaskFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Task to fetch.
+     */
+    where: TaskWhereUniqueInput
+  }
+
+  /**
+   * Task findFirst
+   */
+  export type TaskFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Task to fetch.
+     */
+    where?: TaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Tasks to fetch.
+     */
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Tasks.
+     */
+    cursor?: TaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Tasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Tasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Tasks.
+     */
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
+
+  /**
+   * Task findFirstOrThrow
+   */
+  export type TaskFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Task to fetch.
+     */
+    where?: TaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Tasks to fetch.
+     */
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Tasks.
+     */
+    cursor?: TaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Tasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Tasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Tasks.
+     */
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
+
+  /**
+   * Task findMany
+   */
+  export type TaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Tasks to fetch.
+     */
+    where?: TaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Tasks to fetch.
+     */
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Tasks.
+     */
+    cursor?: TaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Tasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Tasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Tasks.
+     */
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
+
+  /**
+   * Task create
+   */
+  export type TaskCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Task.
+     */
+    data: XOR<TaskCreateInput, TaskUncheckedCreateInput>
+  }
+
+  /**
+   * Task createMany
+   */
+  export type TaskCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Tasks.
+     */
+    data: TaskCreateManyInput | TaskCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Task createManyAndReturn
+   */
+  export type TaskCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * The data used to create many Tasks.
+     */
+    data: TaskCreateManyInput | TaskCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Task update
+   */
+  export type TaskUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Task.
+     */
+    data: XOR<TaskUpdateInput, TaskUncheckedUpdateInput>
+    /**
+     * Choose, which Task to update.
+     */
+    where: TaskWhereUniqueInput
+  }
+
+  /**
+   * Task updateMany
+   */
+  export type TaskUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Tasks.
+     */
+    data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyInput>
+    /**
+     * Filter which Tasks to update
+     */
+    where?: TaskWhereInput
+    /**
+     * Limit how many Tasks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Task updateManyAndReturn
+   */
+  export type TaskUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * The data used to update Tasks.
+     */
+    data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyInput>
+    /**
+     * Filter which Tasks to update
+     */
+    where?: TaskWhereInput
+    /**
+     * Limit how many Tasks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Task upsert
+   */
+  export type TaskUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Task to update in case it exists.
+     */
+    where: TaskWhereUniqueInput
+    /**
+     * In case the Task found by the `where` argument doesn't exist, create a new Task with this data.
+     */
+    create: XOR<TaskCreateInput, TaskUncheckedCreateInput>
+    /**
+     * In case the Task was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TaskUpdateInput, TaskUncheckedUpdateInput>
+  }
+
+  /**
+   * Task delete
+   */
+  export type TaskDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter which Task to delete.
+     */
+    where: TaskWhereUniqueInput
+  }
+
+  /**
+   * Task deleteMany
+   */
+  export type TaskDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Tasks to delete
+     */
+    where?: TaskWhereInput
+    /**
+     * Limit how many Tasks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Task without action
+   */
+  export type TaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model ChatSubReminderHistory
    */
 
@@ -12060,6 +14725,7 @@ export namespace Prisma {
     name_document: 'name_document',
     author_id: 'author_id',
     text: 'text',
+    pdf_path: 'pdf_path',
     is_deleted: 'is_deleted',
     created_at: 'created_at',
     updated_at: 'updated_at',
@@ -12111,6 +14777,40 @@ export namespace Prisma {
   };
 
   export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typeof ReminderScalarFieldEnum]
+
+
+  export const FollowUpScalarFieldEnum: {
+    id: 'id',
+    title: 'title',
+    meeting_title: 'meeting_title',
+    description: 'description',
+    priority: 'priority',
+    status: 'status',
+    due_date: 'due_date',
+    assignee_id: 'assignee_id',
+    created_by_id: 'created_by_id',
+    is_deleted: 'is_deleted',
+    deleted_at: 'deleted_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type FollowUpScalarFieldEnum = (typeof FollowUpScalarFieldEnum)[keyof typeof FollowUpScalarFieldEnum]
+
+
+  export const TaskScalarFieldEnum: {
+    id: 'id',
+    follow_up_id: 'follow_up_id',
+    title: 'title',
+    description: 'description',
+    is_completed: 'is_completed',
+    is_deleted: 'is_deleted',
+    deleted_at: 'deleted_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
 
 
   export const ChatSubReminderHistoryScalarFieldEnum: {
@@ -12260,6 +14960,34 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'FollowUpPriorityName'
+   */
+  export type EnumFollowUpPriorityNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpPriorityName'>
+    
+
+
+  /**
+   * Reference to a field of type 'FollowUpPriorityName[]'
+   */
+  export type ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpPriorityName[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'FollowUpStatusName'
+   */
+  export type EnumFollowUpStatusNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpStatusName'>
+    
+
+
+  /**
+   * Reference to a field of type 'FollowUpStatusName[]'
+   */
+  export type ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpStatusName[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -12372,6 +15100,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseListRelationFilter
     notifications?: NotificationListRelationFilter
     reminders?: ReminderListRelationFilter
+    assigned_follow_ups?: FollowUpListRelationFilter
+    created_follow_ups?: FollowUpListRelationFilter
     role?: XOR<RoleScalarRelationFilter, RoleWhereInput>
   }
 
@@ -12394,6 +15124,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseOrderByRelationAggregateInput
     notifications?: NotificationOrderByRelationAggregateInput
     reminders?: ReminderOrderByRelationAggregateInput
+    assigned_follow_ups?: FollowUpOrderByRelationAggregateInput
+    created_follow_ups?: FollowUpOrderByRelationAggregateInput
     role?: RoleOrderByWithRelationInput
   }
 
@@ -12419,6 +15151,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseListRelationFilter
     notifications?: NotificationListRelationFilter
     reminders?: ReminderListRelationFilter
+    assigned_follow_ups?: FollowUpListRelationFilter
+    created_follow_ups?: FollowUpListRelationFilter
     role?: XOR<RoleScalarRelationFilter, RoleWhereInput>
   }, "id" | "username" | "email">
 
@@ -12468,6 +15202,7 @@ export namespace Prisma {
     name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
     text?: StringNullableFilter<"MeetWise"> | string | null
+    pdf_path?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
@@ -12481,6 +15216,7 @@ export namespace Prisma {
     name_document?: SortOrder
     author_id?: SortOrder
     text?: SortOrderInput | SortOrder
+    pdf_path?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12497,6 +15233,7 @@ export namespace Prisma {
     name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
     text?: StringNullableFilter<"MeetWise"> | string | null
+    pdf_path?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
@@ -12510,6 +15247,7 @@ export namespace Prisma {
     name_document?: SortOrder
     author_id?: SortOrder
     text?: SortOrderInput | SortOrder
+    pdf_path?: SortOrderInput | SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -12527,6 +15265,7 @@ export namespace Prisma {
     name_document?: StringWithAggregatesFilter<"MeetWise"> | string
     author_id?: StringWithAggregatesFilter<"MeetWise"> | string
     text?: StringNullableWithAggregatesFilter<"MeetWise"> | string | null
+    pdf_path?: StringNullableWithAggregatesFilter<"MeetWise"> | string | null
     is_deleted?: BoolWithAggregatesFilter<"MeetWise"> | boolean
     created_at?: DateTimeWithAggregatesFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"MeetWise"> | Date | string
@@ -12751,6 +15490,182 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"Reminder"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Reminder"> | Date | string
     deleted_at?: DateTimeNullableWithAggregatesFilter<"Reminder"> | Date | string | null
+  }
+
+  export type FollowUpWhereInput = {
+    AND?: FollowUpWhereInput | FollowUpWhereInput[]
+    OR?: FollowUpWhereInput[]
+    NOT?: FollowUpWhereInput | FollowUpWhereInput[]
+    id?: StringFilter<"FollowUp"> | string
+    title?: StringFilter<"FollowUp"> | string
+    meeting_title?: StringNullableFilter<"FollowUp"> | string | null
+    description?: StringNullableFilter<"FollowUp"> | string | null
+    priority?: EnumFollowUpPriorityNameFilter<"FollowUp"> | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFilter<"FollowUp"> | $Enums.FollowUpStatusName
+    due_date?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    assignee_id?: StringNullableFilter<"FollowUp"> | string | null
+    created_by_id?: StringFilter<"FollowUp"> | string
+    is_deleted?: BoolFilter<"FollowUp"> | boolean
+    deleted_at?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    created_at?: DateTimeFilter<"FollowUp"> | Date | string
+    updated_at?: DateTimeFilter<"FollowUp"> | Date | string
+    assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    created_by?: XOR<UserScalarRelationFilter, UserWhereInput>
+    tasks?: TaskListRelationFilter
+  }
+
+  export type FollowUpOrderByWithRelationInput = {
+    id?: SortOrder
+    title?: SortOrder
+    meeting_title?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    due_date?: SortOrderInput | SortOrder
+    assignee_id?: SortOrderInput | SortOrder
+    created_by_id?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    assignee?: UserOrderByWithRelationInput
+    created_by?: UserOrderByWithRelationInput
+    tasks?: TaskOrderByRelationAggregateInput
+  }
+
+  export type FollowUpWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FollowUpWhereInput | FollowUpWhereInput[]
+    OR?: FollowUpWhereInput[]
+    NOT?: FollowUpWhereInput | FollowUpWhereInput[]
+    title?: StringFilter<"FollowUp"> | string
+    meeting_title?: StringNullableFilter<"FollowUp"> | string | null
+    description?: StringNullableFilter<"FollowUp"> | string | null
+    priority?: EnumFollowUpPriorityNameFilter<"FollowUp"> | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFilter<"FollowUp"> | $Enums.FollowUpStatusName
+    due_date?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    assignee_id?: StringNullableFilter<"FollowUp"> | string | null
+    created_by_id?: StringFilter<"FollowUp"> | string
+    is_deleted?: BoolFilter<"FollowUp"> | boolean
+    deleted_at?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    created_at?: DateTimeFilter<"FollowUp"> | Date | string
+    updated_at?: DateTimeFilter<"FollowUp"> | Date | string
+    assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    created_by?: XOR<UserScalarRelationFilter, UserWhereInput>
+    tasks?: TaskListRelationFilter
+  }, "id">
+
+  export type FollowUpOrderByWithAggregationInput = {
+    id?: SortOrder
+    title?: SortOrder
+    meeting_title?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    due_date?: SortOrderInput | SortOrder
+    assignee_id?: SortOrderInput | SortOrder
+    created_by_id?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: FollowUpCountOrderByAggregateInput
+    _max?: FollowUpMaxOrderByAggregateInput
+    _min?: FollowUpMinOrderByAggregateInput
+  }
+
+  export type FollowUpScalarWhereWithAggregatesInput = {
+    AND?: FollowUpScalarWhereWithAggregatesInput | FollowUpScalarWhereWithAggregatesInput[]
+    OR?: FollowUpScalarWhereWithAggregatesInput[]
+    NOT?: FollowUpScalarWhereWithAggregatesInput | FollowUpScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FollowUp"> | string
+    title?: StringWithAggregatesFilter<"FollowUp"> | string
+    meeting_title?: StringNullableWithAggregatesFilter<"FollowUp"> | string | null
+    description?: StringNullableWithAggregatesFilter<"FollowUp"> | string | null
+    priority?: EnumFollowUpPriorityNameWithAggregatesFilter<"FollowUp"> | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameWithAggregatesFilter<"FollowUp"> | $Enums.FollowUpStatusName
+    due_date?: DateTimeNullableWithAggregatesFilter<"FollowUp"> | Date | string | null
+    assignee_id?: StringNullableWithAggregatesFilter<"FollowUp"> | string | null
+    created_by_id?: StringWithAggregatesFilter<"FollowUp"> | string
+    is_deleted?: BoolWithAggregatesFilter<"FollowUp"> | boolean
+    deleted_at?: DateTimeNullableWithAggregatesFilter<"FollowUp"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"FollowUp"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"FollowUp"> | Date | string
+  }
+
+  export type TaskWhereInput = {
+    AND?: TaskWhereInput | TaskWhereInput[]
+    OR?: TaskWhereInput[]
+    NOT?: TaskWhereInput | TaskWhereInput[]
+    id?: StringFilter<"Task"> | string
+    follow_up_id?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    is_completed?: BoolFilter<"Task"> | boolean
+    is_deleted?: BoolFilter<"Task"> | boolean
+    deleted_at?: DateTimeNullableFilter<"Task"> | Date | string | null
+    created_at?: DateTimeFilter<"Task"> | Date | string
+    updated_at?: DateTimeFilter<"Task"> | Date | string
+    follow_up?: XOR<FollowUpScalarRelationFilter, FollowUpWhereInput>
+  }
+
+  export type TaskOrderByWithRelationInput = {
+    id?: SortOrder
+    follow_up_id?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    is_completed?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    follow_up?: FollowUpOrderByWithRelationInput
+  }
+
+  export type TaskWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TaskWhereInput | TaskWhereInput[]
+    OR?: TaskWhereInput[]
+    NOT?: TaskWhereInput | TaskWhereInput[]
+    follow_up_id?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    is_completed?: BoolFilter<"Task"> | boolean
+    is_deleted?: BoolFilter<"Task"> | boolean
+    deleted_at?: DateTimeNullableFilter<"Task"> | Date | string | null
+    created_at?: DateTimeFilter<"Task"> | Date | string
+    updated_at?: DateTimeFilter<"Task"> | Date | string
+    follow_up?: XOR<FollowUpScalarRelationFilter, FollowUpWhereInput>
+  }, "id">
+
+  export type TaskOrderByWithAggregationInput = {
+    id?: SortOrder
+    follow_up_id?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    is_completed?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: TaskCountOrderByAggregateInput
+    _max?: TaskMaxOrderByAggregateInput
+    _min?: TaskMinOrderByAggregateInput
+  }
+
+  export type TaskScalarWhereWithAggregatesInput = {
+    AND?: TaskScalarWhereWithAggregatesInput | TaskScalarWhereWithAggregatesInput[]
+    OR?: TaskScalarWhereWithAggregatesInput[]
+    NOT?: TaskScalarWhereWithAggregatesInput | TaskScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Task"> | string
+    follow_up_id?: StringWithAggregatesFilter<"Task"> | string
+    title?: StringWithAggregatesFilter<"Task"> | string
+    description?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    is_completed?: BoolWithAggregatesFilter<"Task"> | boolean
+    is_deleted?: BoolWithAggregatesFilter<"Task"> | boolean
+    deleted_at?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"Task"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"Task"> | Date | string
   }
 
   export type ChatSubReminderHistoryWhereInput = {
@@ -13046,6 +15961,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -13068,6 +15985,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserUpdateInput = {
@@ -13088,6 +16007,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -13110,6 +16031,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -13163,6 +16086,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13176,6 +16100,7 @@ export namespace Prisma {
     name_document: string
     author_id: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13187,6 +16112,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -13200,6 +16126,7 @@ export namespace Prisma {
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -13212,6 +16139,7 @@ export namespace Prisma {
     name_document: string
     author_id: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -13222,6 +16150,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -13233,6 +16162,7 @@ export namespace Prisma {
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -13479,6 +16409,203 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FollowUpCreateInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    assignee?: UserCreateNestedOneWithoutAssigned_follow_upsInput
+    created_by: UserCreateNestedOneWithoutCreated_follow_upsInput
+    tasks?: TaskCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpUncheckedCreateInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    assignee_id?: string | null
+    created_by_id: string
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    tasks?: TaskUncheckedCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignee?: UserUpdateOneWithoutAssigned_follow_upsNestedInput
+    created_by?: UserUpdateOneRequiredWithoutCreated_follow_upsNestedInput
+    tasks?: TaskUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by_id?: StringFieldUpdateOperationsInput | string
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: TaskUncheckedUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpCreateManyInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    assignee_id?: string | null
+    created_by_id: string
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type FollowUpUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FollowUpUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by_id?: StringFieldUpdateOperationsInput | string
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCreateInput = {
+    id?: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    follow_up: FollowUpCreateNestedOneWithoutTasksInput
+  }
+
+  export type TaskUncheckedCreateInput = {
+    id?: string
+    follow_up_id: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TaskUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    follow_up?: FollowUpUpdateOneRequiredWithoutTasksNestedInput
+  }
+
+  export type TaskUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    follow_up_id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCreateManyInput = {
+    id?: string
+    follow_up_id: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TaskUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    follow_up_id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ChatSubReminderHistoryCreateInput = {
@@ -13870,6 +16997,12 @@ export namespace Prisma {
     none?: ReminderWhereInput
   }
 
+  export type FollowUpListRelationFilter = {
+    every?: FollowUpWhereInput
+    some?: FollowUpWhereInput
+    none?: FollowUpWhereInput
+  }
+
   export type RoleScalarRelationFilter = {
     is?: RoleWhereInput
     isNot?: RoleWhereInput
@@ -13897,6 +17030,10 @@ export namespace Prisma {
   }
 
   export type ReminderOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FollowUpOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -14010,6 +17147,7 @@ export namespace Prisma {
     name_document?: SortOrder
     author_id?: SortOrder
     text?: SortOrder
+    pdf_path?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -14021,6 +17159,7 @@ export namespace Prisma {
     name_document?: SortOrder
     author_id?: SortOrder
     text?: SortOrder
+    pdf_path?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -14032,6 +17171,7 @@ export namespace Prisma {
     name_document?: SortOrder
     author_id?: SortOrder
     text?: SortOrder
+    pdf_path?: SortOrder
     is_deleted?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -14180,6 +17320,144 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumReminderTypeNameFilter<$PrismaModel>
     _max?: NestedEnumReminderTypeNameFilter<$PrismaModel>
+  }
+
+  export type EnumFollowUpPriorityNameFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpPriorityName | EnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel> | $Enums.FollowUpPriorityName
+  }
+
+  export type EnumFollowUpStatusNameFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpStatusName | EnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpStatusNameFilter<$PrismaModel> | $Enums.FollowUpStatusName
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type TaskListRelationFilter = {
+    every?: TaskWhereInput
+    some?: TaskWhereInput
+    none?: TaskWhereInput
+  }
+
+  export type TaskOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FollowUpCountOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    meeting_title?: SortOrder
+    description?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    due_date?: SortOrder
+    assignee_id?: SortOrder
+    created_by_id?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type FollowUpMaxOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    meeting_title?: SortOrder
+    description?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    due_date?: SortOrder
+    assignee_id?: SortOrder
+    created_by_id?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type FollowUpMinOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    meeting_title?: SortOrder
+    description?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    due_date?: SortOrder
+    assignee_id?: SortOrder
+    created_by_id?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type EnumFollowUpPriorityNameWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpPriorityName | EnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpPriorityNameWithAggregatesFilter<$PrismaModel> | $Enums.FollowUpPriorityName
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel>
+    _max?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel>
+  }
+
+  export type EnumFollowUpStatusNameWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpStatusName | EnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpStatusNameWithAggregatesFilter<$PrismaModel> | $Enums.FollowUpStatusName
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFollowUpStatusNameFilter<$PrismaModel>
+    _max?: NestedEnumFollowUpStatusNameFilter<$PrismaModel>
+  }
+
+  export type FollowUpScalarRelationFilter = {
+    is?: FollowUpWhereInput
+    isNot?: FollowUpWhereInput
+  }
+
+  export type TaskCountOrderByAggregateInput = {
+    id?: SortOrder
+    follow_up_id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    is_completed?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type TaskMaxOrderByAggregateInput = {
+    id?: SortOrder
+    follow_up_id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    is_completed?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type TaskMinOrderByAggregateInput = {
+    id?: SortOrder
+    follow_up_id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    is_completed?: SortOrder
+    is_deleted?: SortOrder
+    deleted_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
   }
 
   export type ChatSubReminderHistoryCountOrderByAggregateInput = {
@@ -14434,6 +17712,20 @@ export namespace Prisma {
     connect?: ReminderWhereUniqueInput | ReminderWhereUniqueInput[]
   }
 
+  export type FollowUpCreateNestedManyWithoutAssigneeInput = {
+    create?: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput> | FollowUpCreateWithoutAssigneeInput[] | FollowUpUncheckedCreateWithoutAssigneeInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutAssigneeInput | FollowUpCreateOrConnectWithoutAssigneeInput[]
+    createMany?: FollowUpCreateManyAssigneeInputEnvelope
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+  }
+
+  export type FollowUpCreateNestedManyWithoutCreated_byInput = {
+    create?: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput> | FollowUpCreateWithoutCreated_byInput[] | FollowUpUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutCreated_byInput | FollowUpCreateOrConnectWithoutCreated_byInput[]
+    createMany?: FollowUpCreateManyCreated_byInputEnvelope
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+  }
+
   export type RoleCreateNestedOneWithoutUsersInput = {
     create?: XOR<RoleCreateWithoutUsersInput, RoleUncheckedCreateWithoutUsersInput>
     connectOrCreate?: RoleCreateOrConnectWithoutUsersInput
@@ -14473,6 +17765,20 @@ export namespace Prisma {
     connectOrCreate?: ReminderCreateOrConnectWithoutUserInput | ReminderCreateOrConnectWithoutUserInput[]
     createMany?: ReminderCreateManyUserInputEnvelope
     connect?: ReminderWhereUniqueInput | ReminderWhereUniqueInput[]
+  }
+
+  export type FollowUpUncheckedCreateNestedManyWithoutAssigneeInput = {
+    create?: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput> | FollowUpCreateWithoutAssigneeInput[] | FollowUpUncheckedCreateWithoutAssigneeInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutAssigneeInput | FollowUpCreateOrConnectWithoutAssigneeInput[]
+    createMany?: FollowUpCreateManyAssigneeInputEnvelope
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+  }
+
+  export type FollowUpUncheckedCreateNestedManyWithoutCreated_byInput = {
+    create?: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput> | FollowUpCreateWithoutCreated_byInput[] | FollowUpUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutCreated_byInput | FollowUpCreateOrConnectWithoutCreated_byInput[]
+    createMany?: FollowUpCreateManyCreated_byInputEnvelope
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -14557,6 +17863,34 @@ export namespace Prisma {
     deleteMany?: ReminderScalarWhereInput | ReminderScalarWhereInput[]
   }
 
+  export type FollowUpUpdateManyWithoutAssigneeNestedInput = {
+    create?: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput> | FollowUpCreateWithoutAssigneeInput[] | FollowUpUncheckedCreateWithoutAssigneeInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutAssigneeInput | FollowUpCreateOrConnectWithoutAssigneeInput[]
+    upsert?: FollowUpUpsertWithWhereUniqueWithoutAssigneeInput | FollowUpUpsertWithWhereUniqueWithoutAssigneeInput[]
+    createMany?: FollowUpCreateManyAssigneeInputEnvelope
+    set?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    disconnect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    delete?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    update?: FollowUpUpdateWithWhereUniqueWithoutAssigneeInput | FollowUpUpdateWithWhereUniqueWithoutAssigneeInput[]
+    updateMany?: FollowUpUpdateManyWithWhereWithoutAssigneeInput | FollowUpUpdateManyWithWhereWithoutAssigneeInput[]
+    deleteMany?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+  }
+
+  export type FollowUpUpdateManyWithoutCreated_byNestedInput = {
+    create?: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput> | FollowUpCreateWithoutCreated_byInput[] | FollowUpUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutCreated_byInput | FollowUpCreateOrConnectWithoutCreated_byInput[]
+    upsert?: FollowUpUpsertWithWhereUniqueWithoutCreated_byInput | FollowUpUpsertWithWhereUniqueWithoutCreated_byInput[]
+    createMany?: FollowUpCreateManyCreated_byInputEnvelope
+    set?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    disconnect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    delete?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    update?: FollowUpUpdateWithWhereUniqueWithoutCreated_byInput | FollowUpUpdateWithWhereUniqueWithoutCreated_byInput[]
+    updateMany?: FollowUpUpdateManyWithWhereWithoutCreated_byInput | FollowUpUpdateManyWithWhereWithoutCreated_byInput[]
+    deleteMany?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+  }
+
   export type RoleUpdateOneRequiredWithoutUsersNestedInput = {
     create?: XOR<RoleCreateWithoutUsersInput, RoleUncheckedCreateWithoutUsersInput>
     connectOrCreate?: RoleCreateOrConnectWithoutUsersInput
@@ -14633,6 +17967,34 @@ export namespace Prisma {
     update?: ReminderUpdateWithWhereUniqueWithoutUserInput | ReminderUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: ReminderUpdateManyWithWhereWithoutUserInput | ReminderUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: ReminderScalarWhereInput | ReminderScalarWhereInput[]
+  }
+
+  export type FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput = {
+    create?: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput> | FollowUpCreateWithoutAssigneeInput[] | FollowUpUncheckedCreateWithoutAssigneeInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutAssigneeInput | FollowUpCreateOrConnectWithoutAssigneeInput[]
+    upsert?: FollowUpUpsertWithWhereUniqueWithoutAssigneeInput | FollowUpUpsertWithWhereUniqueWithoutAssigneeInput[]
+    createMany?: FollowUpCreateManyAssigneeInputEnvelope
+    set?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    disconnect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    delete?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    update?: FollowUpUpdateWithWhereUniqueWithoutAssigneeInput | FollowUpUpdateWithWhereUniqueWithoutAssigneeInput[]
+    updateMany?: FollowUpUpdateManyWithWhereWithoutAssigneeInput | FollowUpUpdateManyWithWhereWithoutAssigneeInput[]
+    deleteMany?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+  }
+
+  export type FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput = {
+    create?: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput> | FollowUpCreateWithoutCreated_byInput[] | FollowUpUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: FollowUpCreateOrConnectWithoutCreated_byInput | FollowUpCreateOrConnectWithoutCreated_byInput[]
+    upsert?: FollowUpUpsertWithWhereUniqueWithoutCreated_byInput | FollowUpUpsertWithWhereUniqueWithoutCreated_byInput[]
+    createMany?: FollowUpCreateManyCreated_byInputEnvelope
+    set?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    disconnect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    delete?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
+    update?: FollowUpUpdateWithWhereUniqueWithoutCreated_byInput | FollowUpUpdateWithWhereUniqueWithoutCreated_byInput[]
+    updateMany?: FollowUpUpdateManyWithWhereWithoutCreated_byInput | FollowUpUpdateManyWithWhereWithoutCreated_byInput[]
+    deleteMany?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
   }
 
   export type DocumentHistoryCreateNestedManyWithoutDocumentInput = {
@@ -14739,6 +18101,100 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutRemindersInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutRemindersInput, UserUpdateWithoutRemindersInput>, UserUncheckedUpdateWithoutRemindersInput>
+  }
+
+  export type UserCreateNestedOneWithoutAssigned_follow_upsInput = {
+    create?: XOR<UserCreateWithoutAssigned_follow_upsInput, UserUncheckedCreateWithoutAssigned_follow_upsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAssigned_follow_upsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutCreated_follow_upsInput = {
+    create?: XOR<UserCreateWithoutCreated_follow_upsInput, UserUncheckedCreateWithoutCreated_follow_upsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreated_follow_upsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type TaskCreateNestedManyWithoutFollow_upInput = {
+    create?: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput> | TaskCreateWithoutFollow_upInput[] | TaskUncheckedCreateWithoutFollow_upInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutFollow_upInput | TaskCreateOrConnectWithoutFollow_upInput[]
+    createMany?: TaskCreateManyFollow_upInputEnvelope
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type TaskUncheckedCreateNestedManyWithoutFollow_upInput = {
+    create?: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput> | TaskCreateWithoutFollow_upInput[] | TaskUncheckedCreateWithoutFollow_upInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutFollow_upInput | TaskCreateOrConnectWithoutFollow_upInput[]
+    createMany?: TaskCreateManyFollow_upInputEnvelope
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type EnumFollowUpPriorityNameFieldUpdateOperationsInput = {
+    set?: $Enums.FollowUpPriorityName
+  }
+
+  export type EnumFollowUpStatusNameFieldUpdateOperationsInput = {
+    set?: $Enums.FollowUpStatusName
+  }
+
+  export type UserUpdateOneWithoutAssigned_follow_upsNestedInput = {
+    create?: XOR<UserCreateWithoutAssigned_follow_upsInput, UserUncheckedCreateWithoutAssigned_follow_upsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAssigned_follow_upsInput
+    upsert?: UserUpsertWithoutAssigned_follow_upsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAssigned_follow_upsInput, UserUpdateWithoutAssigned_follow_upsInput>, UserUncheckedUpdateWithoutAssigned_follow_upsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutCreated_follow_upsNestedInput = {
+    create?: XOR<UserCreateWithoutCreated_follow_upsInput, UserUncheckedCreateWithoutCreated_follow_upsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreated_follow_upsInput
+    upsert?: UserUpsertWithoutCreated_follow_upsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreated_follow_upsInput, UserUpdateWithoutCreated_follow_upsInput>, UserUncheckedUpdateWithoutCreated_follow_upsInput>
+  }
+
+  export type TaskUpdateManyWithoutFollow_upNestedInput = {
+    create?: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput> | TaskCreateWithoutFollow_upInput[] | TaskUncheckedCreateWithoutFollow_upInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutFollow_upInput | TaskCreateOrConnectWithoutFollow_upInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutFollow_upInput | TaskUpsertWithWhereUniqueWithoutFollow_upInput[]
+    createMany?: TaskCreateManyFollow_upInputEnvelope
+    set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutFollow_upInput | TaskUpdateWithWhereUniqueWithoutFollow_upInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutFollow_upInput | TaskUpdateManyWithWhereWithoutFollow_upInput[]
+    deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
+  export type TaskUncheckedUpdateManyWithoutFollow_upNestedInput = {
+    create?: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput> | TaskCreateWithoutFollow_upInput[] | TaskUncheckedCreateWithoutFollow_upInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutFollow_upInput | TaskCreateOrConnectWithoutFollow_upInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutFollow_upInput | TaskUpsertWithWhereUniqueWithoutFollow_upInput[]
+    createMany?: TaskCreateManyFollow_upInputEnvelope
+    set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutFollow_upInput | TaskUpdateWithWhereUniqueWithoutFollow_upInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutFollow_upInput | TaskUpdateManyWithWhereWithoutFollow_upInput[]
+    deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
+  export type FollowUpCreateNestedOneWithoutTasksInput = {
+    create?: XOR<FollowUpCreateWithoutTasksInput, FollowUpUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: FollowUpCreateOrConnectWithoutTasksInput
+    connect?: FollowUpWhereUniqueInput
+  }
+
+  export type FollowUpUpdateOneRequiredWithoutTasksNestedInput = {
+    create?: XOR<FollowUpCreateWithoutTasksInput, FollowUpUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: FollowUpCreateOrConnectWithoutTasksInput
+    upsert?: FollowUpUpsertWithoutTasksInput
+    connect?: FollowUpWhereUniqueInput
+    update?: XOR<XOR<FollowUpUpdateToOneWithWhereWithoutTasksInput, FollowUpUpdateWithoutTasksInput>, FollowUpUncheckedUpdateWithoutTasksInput>
   }
 
   export type ChatReminderHistoryDetailCreateNestedManyWithoutParent_chatInput = {
@@ -15035,6 +18491,40 @@ export namespace Prisma {
     _max?: NestedEnumReminderTypeNameFilter<$PrismaModel>
   }
 
+  export type NestedEnumFollowUpPriorityNameFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpPriorityName | EnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel> | $Enums.FollowUpPriorityName
+  }
+
+  export type NestedEnumFollowUpStatusNameFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpStatusName | EnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpStatusNameFilter<$PrismaModel> | $Enums.FollowUpStatusName
+  }
+
+  export type NestedEnumFollowUpPriorityNameWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpPriorityName | EnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpPriorityName[] | ListEnumFollowUpPriorityNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpPriorityNameWithAggregatesFilter<$PrismaModel> | $Enums.FollowUpPriorityName
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel>
+    _max?: NestedEnumFollowUpPriorityNameFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFollowUpStatusNameWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FollowUpStatusName | EnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    in?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FollowUpStatusName[] | ListEnumFollowUpStatusNameFieldRefInput<$PrismaModel>
+    not?: NestedEnumFollowUpStatusNameWithAggregatesFilter<$PrismaModel> | $Enums.FollowUpStatusName
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFollowUpStatusNameFilter<$PrismaModel>
+    _max?: NestedEnumFollowUpStatusNameFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -15097,6 +18587,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserUncheckedCreateWithoutRoleInput = {
@@ -15117,6 +18609,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutRoleInput = {
@@ -15222,6 +18716,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -15233,6 +18728,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -15313,6 +18809,90 @@ export namespace Prisma {
 
   export type ReminderCreateManyUserInputEnvelope = {
     data: ReminderCreateManyUserInput | ReminderCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FollowUpCreateWithoutAssigneeInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_by: UserCreateNestedOneWithoutCreated_follow_upsInput
+    tasks?: TaskCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpUncheckedCreateWithoutAssigneeInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    created_by_id: string
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    tasks?: TaskUncheckedCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpCreateOrConnectWithoutAssigneeInput = {
+    where: FollowUpWhereUniqueInput
+    create: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput>
+  }
+
+  export type FollowUpCreateManyAssigneeInputEnvelope = {
+    data: FollowUpCreateManyAssigneeInput | FollowUpCreateManyAssigneeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FollowUpCreateWithoutCreated_byInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    assignee?: UserCreateNestedOneWithoutAssigned_follow_upsInput
+    tasks?: TaskCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpUncheckedCreateWithoutCreated_byInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    assignee_id?: string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    tasks?: TaskUncheckedCreateNestedManyWithoutFollow_upInput
+  }
+
+  export type FollowUpCreateOrConnectWithoutCreated_byInput = {
+    where: FollowUpWhereUniqueInput
+    create: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput>
+  }
+
+  export type FollowUpCreateManyCreated_byInputEnvelope = {
+    data: FollowUpCreateManyCreated_byInput | FollowUpCreateManyCreated_byInput[]
     skipDuplicates?: boolean
   }
 
@@ -15419,6 +18999,7 @@ export namespace Prisma {
     name_document?: StringFilter<"MeetWise"> | string
     author_id?: StringFilter<"MeetWise"> | string
     text?: StringNullableFilter<"MeetWise"> | string | null
+    pdf_path?: StringNullableFilter<"MeetWise"> | string | null
     is_deleted?: BoolFilter<"MeetWise"> | boolean
     created_at?: DateTimeFilter<"MeetWise"> | Date | string
     updated_at?: DateTimeFilter<"MeetWise"> | Date | string
@@ -15486,6 +19067,57 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"Reminder"> | Date | string
     updated_at?: DateTimeFilter<"Reminder"> | Date | string
     deleted_at?: DateTimeNullableFilter<"Reminder"> | Date | string | null
+  }
+
+  export type FollowUpUpsertWithWhereUniqueWithoutAssigneeInput = {
+    where: FollowUpWhereUniqueInput
+    update: XOR<FollowUpUpdateWithoutAssigneeInput, FollowUpUncheckedUpdateWithoutAssigneeInput>
+    create: XOR<FollowUpCreateWithoutAssigneeInput, FollowUpUncheckedCreateWithoutAssigneeInput>
+  }
+
+  export type FollowUpUpdateWithWhereUniqueWithoutAssigneeInput = {
+    where: FollowUpWhereUniqueInput
+    data: XOR<FollowUpUpdateWithoutAssigneeInput, FollowUpUncheckedUpdateWithoutAssigneeInput>
+  }
+
+  export type FollowUpUpdateManyWithWhereWithoutAssigneeInput = {
+    where: FollowUpScalarWhereInput
+    data: XOR<FollowUpUpdateManyMutationInput, FollowUpUncheckedUpdateManyWithoutAssigneeInput>
+  }
+
+  export type FollowUpScalarWhereInput = {
+    AND?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+    OR?: FollowUpScalarWhereInput[]
+    NOT?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+    id?: StringFilter<"FollowUp"> | string
+    title?: StringFilter<"FollowUp"> | string
+    meeting_title?: StringNullableFilter<"FollowUp"> | string | null
+    description?: StringNullableFilter<"FollowUp"> | string | null
+    priority?: EnumFollowUpPriorityNameFilter<"FollowUp"> | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFilter<"FollowUp"> | $Enums.FollowUpStatusName
+    due_date?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    assignee_id?: StringNullableFilter<"FollowUp"> | string | null
+    created_by_id?: StringFilter<"FollowUp"> | string
+    is_deleted?: BoolFilter<"FollowUp"> | boolean
+    deleted_at?: DateTimeNullableFilter<"FollowUp"> | Date | string | null
+    created_at?: DateTimeFilter<"FollowUp"> | Date | string
+    updated_at?: DateTimeFilter<"FollowUp"> | Date | string
+  }
+
+  export type FollowUpUpsertWithWhereUniqueWithoutCreated_byInput = {
+    where: FollowUpWhereUniqueInput
+    update: XOR<FollowUpUpdateWithoutCreated_byInput, FollowUpUncheckedUpdateWithoutCreated_byInput>
+    create: XOR<FollowUpCreateWithoutCreated_byInput, FollowUpUncheckedCreateWithoutCreated_byInput>
+  }
+
+  export type FollowUpUpdateWithWhereUniqueWithoutCreated_byInput = {
+    where: FollowUpWhereUniqueInput
+    data: XOR<FollowUpUpdateWithoutCreated_byInput, FollowUpUncheckedUpdateWithoutCreated_byInput>
+  }
+
+  export type FollowUpUpdateManyWithWhereWithoutCreated_byInput = {
+    where: FollowUpScalarWhereInput
+    data: XOR<FollowUpUpdateManyMutationInput, FollowUpUncheckedUpdateManyWithoutCreated_byInput>
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -15562,6 +19194,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -15583,6 +19217,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutMeetwise_documentsInput = {
@@ -15647,6 +19283,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -15668,12 +19306,15 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type MeetWiseCreateWithoutDocument_historiesInput = {
     id?: string
     name_document: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -15686,6 +19327,7 @@ export namespace Prisma {
     name_document: string
     author_id: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -15712,6 +19354,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15724,6 +19367,7 @@ export namespace Prisma {
     name_document?: StringFieldUpdateOperationsInput | string
     author_id?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15747,6 +19391,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -15768,6 +19414,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -15803,6 +19451,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -15824,6 +19474,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type UserCreateWithoutRemindersInput = {
@@ -15843,6 +19495,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -15864,6 +19518,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutRemindersInput = {
@@ -15899,6 +19555,8 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -15920,6 +19578,359 @@ export namespace Prisma {
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
+  }
+
+  export type UserCreateWithoutAssigned_follow_upsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    reminders?: ReminderCreateNestedManyWithoutUserInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
+    role: RoleCreateNestedOneWithoutUsersInput
+  }
+
+  export type UserUncheckedCreateWithoutAssigned_follow_upsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    role_id: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
+  }
+
+  export type UserCreateOrConnectWithoutAssigned_follow_upsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAssigned_follow_upsInput, UserUncheckedCreateWithoutAssigned_follow_upsInput>
+  }
+
+  export type UserCreateWithoutCreated_follow_upsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    role: RoleCreateNestedOneWithoutUsersInput
+  }
+
+  export type UserUncheckedCreateWithoutCreated_follow_upsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    role_id: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+  }
+
+  export type UserCreateOrConnectWithoutCreated_follow_upsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreated_follow_upsInput, UserUncheckedCreateWithoutCreated_follow_upsInput>
+  }
+
+  export type TaskCreateWithoutFollow_upInput = {
+    id?: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TaskUncheckedCreateWithoutFollow_upInput = {
+    id?: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TaskCreateOrConnectWithoutFollow_upInput = {
+    where: TaskWhereUniqueInput
+    create: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput>
+  }
+
+  export type TaskCreateManyFollow_upInputEnvelope = {
+    data: TaskCreateManyFollow_upInput | TaskCreateManyFollow_upInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutAssigned_follow_upsInput = {
+    update: XOR<UserUpdateWithoutAssigned_follow_upsInput, UserUncheckedUpdateWithoutAssigned_follow_upsInput>
+    create: XOR<UserCreateWithoutAssigned_follow_upsInput, UserUncheckedCreateWithoutAssigned_follow_upsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAssigned_follow_upsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAssigned_follow_upsInput, UserUncheckedUpdateWithoutAssigned_follow_upsInput>
+  }
+
+  export type UserUpdateWithoutAssigned_follow_upsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUpdateManyWithoutUserNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAssigned_follow_upsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    role_id?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
+  }
+
+  export type UserUpsertWithoutCreated_follow_upsInput = {
+    update: XOR<UserUpdateWithoutCreated_follow_upsInput, UserUncheckedUpdateWithoutCreated_follow_upsInput>
+    create: XOR<UserCreateWithoutCreated_follow_upsInput, UserUncheckedCreateWithoutCreated_follow_upsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreated_follow_upsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreated_follow_upsInput, UserUncheckedUpdateWithoutCreated_follow_upsInput>
+  }
+
+  export type UserUpdateWithoutCreated_follow_upsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreated_follow_upsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    role_id?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type TaskUpsertWithWhereUniqueWithoutFollow_upInput = {
+    where: TaskWhereUniqueInput
+    update: XOR<TaskUpdateWithoutFollow_upInput, TaskUncheckedUpdateWithoutFollow_upInput>
+    create: XOR<TaskCreateWithoutFollow_upInput, TaskUncheckedCreateWithoutFollow_upInput>
+  }
+
+  export type TaskUpdateWithWhereUniqueWithoutFollow_upInput = {
+    where: TaskWhereUniqueInput
+    data: XOR<TaskUpdateWithoutFollow_upInput, TaskUncheckedUpdateWithoutFollow_upInput>
+  }
+
+  export type TaskUpdateManyWithWhereWithoutFollow_upInput = {
+    where: TaskScalarWhereInput
+    data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutFollow_upInput>
+  }
+
+  export type TaskScalarWhereInput = {
+    AND?: TaskScalarWhereInput | TaskScalarWhereInput[]
+    OR?: TaskScalarWhereInput[]
+    NOT?: TaskScalarWhereInput | TaskScalarWhereInput[]
+    id?: StringFilter<"Task"> | string
+    follow_up_id?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    is_completed?: BoolFilter<"Task"> | boolean
+    is_deleted?: BoolFilter<"Task"> | boolean
+    deleted_at?: DateTimeNullableFilter<"Task"> | Date | string | null
+    created_at?: DateTimeFilter<"Task"> | Date | string
+    updated_at?: DateTimeFilter<"Task"> | Date | string
+  }
+
+  export type FollowUpCreateWithoutTasksInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    assignee?: UserCreateNestedOneWithoutAssigned_follow_upsInput
+    created_by: UserCreateNestedOneWithoutCreated_follow_upsInput
+  }
+
+  export type FollowUpUncheckedCreateWithoutTasksInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    assignee_id?: string | null
+    created_by_id: string
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type FollowUpCreateOrConnectWithoutTasksInput = {
+    where: FollowUpWhereUniqueInput
+    create: XOR<FollowUpCreateWithoutTasksInput, FollowUpUncheckedCreateWithoutTasksInput>
+  }
+
+  export type FollowUpUpsertWithoutTasksInput = {
+    update: XOR<FollowUpUpdateWithoutTasksInput, FollowUpUncheckedUpdateWithoutTasksInput>
+    create: XOR<FollowUpCreateWithoutTasksInput, FollowUpUncheckedCreateWithoutTasksInput>
+    where?: FollowUpWhereInput
+  }
+
+  export type FollowUpUpdateToOneWithWhereWithoutTasksInput = {
+    where?: FollowUpWhereInput
+    data: XOR<FollowUpUpdateWithoutTasksInput, FollowUpUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type FollowUpUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignee?: UserUpdateOneWithoutAssigned_follow_upsNestedInput
+    created_by?: UserUpdateOneRequiredWithoutCreated_follow_upsNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by_id?: StringFieldUpdateOperationsInput | string
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ChatReminderHistoryDetailCreateWithoutParent_chatInput = {
@@ -15965,6 +19976,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -15986,6 +19999,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutChat_sub_reminder_historiesInput = {
@@ -16037,6 +20052,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -16058,6 +20075,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type ChatSubReminderHistoryCreateWithoutDetailsInput = {
@@ -16100,6 +20119,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
     role: RoleCreateNestedOneWithoutUsersInput
   }
 
@@ -16121,6 +20142,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
   }
 
   export type UserCreateOrConnectWithoutChat_reminder_detailsInput = {
@@ -16185,6 +20208,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
   }
 
@@ -16206,6 +20231,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type UserCreateManyRoleInput = {
@@ -16241,6 +20268,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoleInput = {
@@ -16261,6 +20290,8 @@ export namespace Prisma {
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -16298,6 +20329,7 @@ export namespace Prisma {
     id?: string
     name_document: string
     text?: string | null
+    pdf_path?: string | null
     is_deleted?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -16325,6 +20357,36 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     deleted_at?: Date | string | null
+  }
+
+  export type FollowUpCreateManyAssigneeInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    created_by_id: string
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type FollowUpCreateManyCreated_byInput = {
+    id?: string
+    title: string
+    meeting_title?: string | null
+    description?: string | null
+    priority?: $Enums.FollowUpPriorityName
+    status?: $Enums.FollowUpStatusName
+    due_date?: Date | string | null
+    assignee_id?: string | null
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
   }
 
   export type ChatReminderHistoryDetailUpdateWithoutUserInput = {
@@ -16381,6 +20443,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16392,6 +20455,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16403,6 +20467,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name_document?: StringFieldUpdateOperationsInput | string
     text?: NullableStringFieldUpdateOperationsInput | string | null
+    pdf_path?: NullableStringFieldUpdateOperationsInput | string | null
     is_deleted?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16478,6 +20543,100 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type FollowUpUpdateWithoutAssigneeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_by?: UserUpdateOneRequiredWithoutCreated_follow_upsNestedInput
+    tasks?: TaskUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateWithoutAssigneeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_by_id?: StringFieldUpdateOperationsInput | string
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: TaskUncheckedUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateManyWithoutAssigneeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_by_id?: StringFieldUpdateOperationsInput | string
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FollowUpUpdateWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignee?: UserUpdateOneWithoutAssigned_follow_upsNestedInput
+    tasks?: TaskUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: TaskUncheckedUpdateManyWithoutFollow_upNestedInput
+  }
+
+  export type FollowUpUncheckedUpdateManyWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    meeting_title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: EnumFollowUpPriorityNameFieldUpdateOperationsInput | $Enums.FollowUpPriorityName
+    status?: EnumFollowUpStatusNameFieldUpdateOperationsInput | $Enums.FollowUpStatusName
+    due_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type DocumentHistoryCreateManyDocumentInput = {
     id?: string
     text?: string | null
@@ -16512,6 +20671,50 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type TaskCreateManyFollow_upInput = {
+    id?: string
+    title: string
+    description?: string | null
+    is_completed?: boolean
+    is_deleted?: boolean
+    deleted_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TaskUpdateWithoutFollow_upInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskUncheckedUpdateWithoutFollow_upInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskUncheckedUpdateManyWithoutFollow_upInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    is_completed?: BoolFieldUpdateOperationsInput | boolean
+    is_deleted?: BoolFieldUpdateOperationsInput | boolean
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ChatReminderHistoryDetailCreateManyParent_chatInput = {

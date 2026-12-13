@@ -5,6 +5,9 @@ const path = require("path");
 const express = require("express");
 const dotenv = require("dotenv");
 
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+
 dotenv.config();
 
 // Socket.IO configuration
@@ -40,6 +43,7 @@ const {
   startRecordingController,
   stopRecordingController,
 } = require("./src/controllers/discord/recorder.controller");
+const { authMiddleware } = require("./src/middleware/auth.middleware");
 
 const app = express();
 const server = http.createServer(app);
@@ -53,23 +57,22 @@ initSocket(server);
 
 const port = process.env.PORT || 4000;
 
-// CORS Middleware
-app.use((req, res, next) => {
-  const allowedOrigin = process.env.CORS_ORIGIN || "*";
-  res.header("Access-Control-Allow-Origin", allowedOrigin);
-  res.header(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  );
-  res.header(
-    "Access-Control-Allow-Headers",
-    "Origin, X-Requested-With, Content-Type, Accept, Authorization",
-  );
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(200);
-  }
-  next();
-});
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: [
+      "Origin",
+      "X-Requested-With",
+      "Content-Type",
+      "Accept",
+      "Authorization",
+    ],
+    credentials: true,
+  }),
+);
+
+app.use(cookieParser(process.env.SECRET_COOKIE));
 
 // Body Parsers & Static Files
 app.use(express.urlencoded({ extended: true }));
@@ -100,14 +103,15 @@ app.get("/", (req, res) => {
 app.use("/api/v1", apiRoutes);
 
 // Discord & Meeting recording endpoints
-app.get("/discord/status", discordStatusController);
-app.get("/discord/channels", getVoiceChannelsController);
-app.get("/discord/voice-members", getVoiceMembersController);
-app.post("/discord/join-voice", joinVoiceController);
-app.post("/discord/start-recording", startRecordingController);
-app.post("/discord/stop-recording", stopRecordingController);
+app.get("/discord/status", authMiddleware, discordStatusController);
+app.get("/discord/channels", authMiddleware, getVoiceChannelsController);
+app.get("/discord/voice-members", authMiddleware, getVoiceMembersController);
+app.post("/discord/join-voice", authMiddleware, joinVoiceController);
+app.post("/discord/start-recording", authMiddleware, startRecordingController);
+app.post("/discord/stop-recording", authMiddleware, stopRecordingController);
 app.post(
   "/summarize-meeting",
+  authMiddleware,
   upload.single("audio"),
   summarizeMeetingController,
 );

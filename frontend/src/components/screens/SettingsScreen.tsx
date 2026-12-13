@@ -4,6 +4,7 @@ import {
   Bell,
   Cpu,
   Radio,
+  Search,
   Save,
   CheckCircle2,
 } from 'lucide-react'
@@ -11,7 +12,15 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export const SettingsScreen: React.FC = () => {
+interface SettingsScreenProps {
+  searchQuery: string
+  onSearchQueryChange: (query: string) => void
+}
+
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({
+  searchQuery,
+  onSearchQueryChange,
+}) => {
   const [defaultPlatform, setDefaultPlatform] = useState('Discord')
   const [modelTemp, setModelTemp] = useState('0.4')
   const [discordWebhook, setDiscordWebhook] = useState('https://discord.com/api/webhooks/12345/abcde-staging')
@@ -22,9 +31,25 @@ export const SettingsScreen: React.FC = () => {
     setSavedSuccess(true)
     setTimeout(() => setSavedSuccess(false), 3000)
   }
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+  const matchesSearch = (...terms: string[]) =>
+    !normalizedSearch ||
+    terms.some((term) => term.toLowerCase().includes(normalizedSearch))
+  const showPlatform = matchesSearch('platform', 'meeting', 'discord', 'zoom', 'google meet')
+  const showAudio = matchesSearch('audio', 'pcm', 'wav', 'stream')
+  const showAI = matchesSearch('ai', 'model', 'gemini', 'temperature', 'engine')
+  const showWebhook = matchesSearch('webhook', 'discord', 'reminder')
+  const hasMatches = showPlatform || showAudio || showAI || showWebhook
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 pb-20">
+      <Input
+        icon={<Search className="h-3.5 w-3.5" />}
+        value={searchQuery}
+        onChange={(event) => onSearchQueryChange(event.target.value)}
+        placeholder="Cari pengaturan..."
+        aria-label="Cari pengaturan"
+      />
       {savedSuccess && (
         <div className="p-3 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 flex items-center justify-between shadow-xs animate-in fade-in">
           <div className="flex items-center gap-2">
@@ -49,8 +74,13 @@ export const SettingsScreen: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
+          {!hasMatches && (
+            <p className="py-6 text-center text-xs text-zinc-500">
+              Tidak ada pengaturan yang cocok dengan pencarian.
+            </p>
+          )}
           {/* Default Platform Setting */}
-          <div className="space-y-2">
+          {showPlatform && <div className="space-y-2">
             <label className="text-xs font-medium text-zinc-300">
               Platform Meeting Default
             </label>
@@ -69,10 +99,10 @@ export const SettingsScreen: React.FC = () => {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* Audio Pipeline Preferences */}
-          <div className="space-y-2 pt-3 border-t border-zinc-850">
+          {showAudio && <div className="space-y-2 pt-3 border-t border-zinc-850">
             <h4 className="text-xs font-medium text-zinc-300 flex items-center gap-2">
               <Radio className="h-3.5 w-3.5 text-zinc-400" />
               Pipeline Audio Processing (.PCM ke .WAV)
@@ -93,10 +123,10 @@ export const SettingsScreen: React.FC = () => {
                 className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-zinc-100 cursor-pointer"
               />
             </div>
-          </div>
+          </div>}
 
           {/* AI Model Parameters */}
-          <div className="space-y-3 pt-3 border-t border-zinc-850">
+          {showAI && <div className="space-y-3 pt-3 border-t border-zinc-850">
             <h4 className="text-xs font-medium text-zinc-300 flex items-center gap-2">
               <Cpu className="h-3.5 w-3.5 text-zinc-400" />
               Model AI Summarizer (Gemini Flash)
@@ -116,10 +146,10 @@ export const SettingsScreen: React.FC = () => {
                 />
               </div>
             </div>
-          </div>
+          </div>}
 
           {/* Webhook Settings */}
-          <div className="space-y-2 pt-3 border-t border-zinc-850">
+          {showWebhook && <div className="space-y-2 pt-3 border-t border-zinc-850">
             <h4 className="text-xs font-medium text-zinc-300 flex items-center gap-2">
               <Bell className="h-3.5 w-3.5 text-zinc-400" />
               Discord Webhook Reminder
@@ -132,16 +162,16 @@ export const SettingsScreen: React.FC = () => {
                 className="font-mono text-[11px]"
               />
             </div>
-          </div>
+          </div>}
 
-          <div className="pt-3 border-t border-zinc-850 flex justify-end">
+          {hasMatches && <div className="pt-3 border-t border-zinc-850 flex justify-end">
             <Button
               onClick={handleSave}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs gap-1.5 shadow-xs"
             >
               <Save className="h-3.5 w-3.5" /> Simpan Pengaturan
             </Button>
-          </div>
+          </div>}
         </CardContent>
       </Card>
     </div>

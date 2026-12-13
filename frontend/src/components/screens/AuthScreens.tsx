@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Lock,
   Mail,
@@ -9,11 +9,15 @@ import {
   ArrowLeft,
   KeyRound,
   Command,
+  AlertTriangle,
+  MapPin,
 } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { authAPI } from '@/services/api/auth.api'
+import { useAuth } from '@/context/AuthContext'
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset' | 'verify'
 
@@ -26,20 +30,80 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
   initialMode = 'login',
   onLoginSuccess,
 }) => {
+  const { setAccessToken } = useAuth()
   const [mode, setMode] = useState<AuthMode>(initialMode)
-  const [email, setEmail] = useState('alexander@junai.enterprise.id')
-  const [password, setPassword] = useState('••••••••••••')
-  const [name, setName] = useState('Alexander Prasetyo')
-  const [phone, setPhone] = useState('+62 812-3456-7890')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    setMode(initialMode)
+  }, [initialMode])
+
+  const switchMode = (nextMode: AuthMode) => {
+    setErrorMsg(null)
+    setNotice(null)
+    setMode(nextMode)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setErrorMsg(null)
+    setNotice(null)
+
     if (mode === 'login') {
-      onLoginSuccess()
+      if (!username.trim() || !password) {
+        setErrorMsg('Username dan password wajib diisi.')
+        return
+      }
+      setIsSubmitting(true)
+      try {
+        const res = await authAPI().login({
+          username: username.trim(),
+          password,
+        })
+        if (res.success && res.data?.accessToken) {
+          setAccessToken(res.data.accessToken)
+          onLoginSuccess()
+        } else {
+          setErrorMsg(res.message || 'Gagal masuk ke akun.')
+        }
+      } catch (err: any) {
+        setErrorMsg(err?.userMessage || err?.message || 'Username atau password salah.')
+      } finally {
+        setIsSubmitting(false)
+      }
     } else if (mode === 'register') {
-      setMode('verify')
-      setNotice('Akun berhasil didaftarkan dengan role awal Guest. Silakan lakukan verifikasi.')
+      if (!username.trim() || !email.trim() || !password) {
+        setErrorMsg('Username, email, dan password wajib diisi.')
+        return
+      }
+      setIsSubmitting(true)
+      try {
+        const res = await authAPI().register({
+          username: username.trim(),
+          email: email.trim(),
+          password,
+          phone_number: phone.trim() || undefined,
+          address: address.trim() || undefined,
+        })
+        if (res.success) {
+          setPassword('')
+          setMode('login')
+          setNotice('Akun berhasil didaftarkan. Silakan masuk dengan username dan password Anda.')
+        } else {
+          setErrorMsg(res.message || 'Registrasi gagal.')
+        }
+      } catch (err: any) {
+        setErrorMsg(err?.userMessage || err?.message || 'Gagal mendaftarkan akun.')
+      } finally {
+        setIsSubmitting(false)
+      }
     } else if (mode === 'forgot') {
       setNotice('Tautan reset password telah dikirimkan ke email Anda.')
       setTimeout(() => setMode('reset'), 1500)
@@ -76,6 +140,14 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
           </div>
         )}
 
+        {/* Error alert */}
+        {errorMsg && (
+          <div className="m-4 mb-0 p-3 rounded-md bg-red-950/50 border border-red-900/70 text-xs font-medium text-red-200 flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
         {/* S-01: LOGIN */}
         {mode === 'login' && (
           <form onSubmit={handleSubmit}>
@@ -85,17 +157,18 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                 <Badge variant="outline" className="text-[10px] font-mono border-zinc-800">Auth</Badge>
               </div>
               <CardDescription>
-                Masukkan email atau username dan password Anda.
+                Masukkan username dan password Anda untuk masuk.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-zinc-300">Email Kerja</label>
+                <label className="text-xs font-medium text-zinc-300">Username</label>
                 <Input
-                  type="email"
-                  icon={<Mail className="h-3.5 w-3.5" />}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  type="text"
+                  placeholder="Masukkan username"
+                  icon={<User className="h-3.5 w-3.5" />}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   required
                 />
               </div>
@@ -105,7 +178,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                   <label className="text-xs font-medium text-zinc-300">Password</label>
                   <button
                     type="button"
-                    onClick={() => setMode('forgot')}
+                    onClick={() => switchMode('forgot')}
                     className="text-[11px] text-zinc-400 hover:text-zinc-200 hover:underline"
                   >
                     Lupa password?
@@ -113,6 +186,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                 </div>
                 <Input
                   type="password"
+                  placeholder="Masukkan password"
                   icon={<Lock className="h-3.5 w-3.5" />}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -122,16 +196,17 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
 
               <Button
                 type="submit"
+                disabled={isSubmitting}
                 className="w-full bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs h-8 gap-1.5 shadow-xs"
               >
-                Masuk ke Workspace <ArrowRight className="h-3.5 w-3.5" />
+                {isSubmitting ? 'Memproses...' : 'Masuk ke Workspace'} <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </CardContent>
             <CardFooter className="flex justify-center border-t border-zinc-850 py-3 text-xs text-zinc-500">
               Belum punya akun?{' '}
               <button
                 type="button"
-                onClick={() => setMode('register')}
+                onClick={() => switchMode('register')}
                 className="text-zinc-300 font-semibold ml-1 hover:underline cursor-pointer"
               >
                 S-02 Daftar
@@ -154,11 +229,12 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-zinc-300">Nama Lengkap</label>
+                <label className="text-xs font-medium text-zinc-300">Username</label>
                 <Input
+                  placeholder="Masukkan username"
                   icon={<User className="h-3.5 w-3.5" />}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   required
                 />
               </div>
@@ -167,6 +243,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                 <label className="text-xs font-medium text-zinc-300">Email Kerja</label>
                 <Input
                   type="email"
+                  placeholder="nama@perusahaan.com"
                   icon={<Mail className="h-3.5 w-3.5" />}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -177,10 +254,20 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
               <div className="space-y-1">
                 <label className="text-xs font-medium text-zinc-300">Nomor Telepon</label>
                 <Input
+                  placeholder="081234567890"
                   icon={<Phone className="h-3.5 w-3.5" />}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-zinc-300">Alamat</label>
+                <Input
+                  placeholder="Alamat (opsional)"
+                  icon={<MapPin className="h-3.5 w-3.5" />}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
                 />
               </div>
 
@@ -188,6 +275,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                 <label className="text-xs font-medium text-zinc-300">Password</label>
                 <Input
                   type="password"
+                  placeholder="Minimal 6 karakter"
                   icon={<Lock className="h-3.5 w-3.5" />}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -197,16 +285,17 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
 
               <Button
                 type="submit"
+                disabled={isSubmitting}
                 className="w-full bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs h-8 shadow-xs"
               >
-                Daftar Akun Baru
+                {isSubmitting ? 'Mendaftarkan...' : 'Daftar Akun Baru'}
               </Button>
             </CardContent>
             <CardFooter className="flex justify-center border-t border-zinc-850 py-3 text-xs text-zinc-500">
               Sudah memiliki akun?{' '}
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => switchMode('login')}
                 className="text-zinc-300 font-semibold ml-1 hover:underline cursor-pointer"
               >
                 Masuk

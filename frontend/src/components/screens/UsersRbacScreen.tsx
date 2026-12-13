@@ -43,16 +43,20 @@ import {
 import { mockUsers } from "@/data/mockData";
 import type { User, UserRole, AccountStatus } from "@/types";
 import { usersApi, rolesApi, ApiError, UserDto, RoleDto } from "@/services/api";
+import { canManageWorkspace, getUserRoleFromName } from "@/lib/permissions";
 
 interface UsersRbacScreenProps {
   currentRole: UserRole;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
 }
 
 export const UsersRbacScreen: React.FC<UsersRbacScreenProps> = ({
   currentRole,
+  searchQuery,
+  onSearchQueryChange,
 }) => {
   const [users, setUsers] = useState<User[]>(mockUsers);
-  const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(
     null,
@@ -78,21 +82,7 @@ export const UsersRbacScreen: React.FC<UsersRbacScreenProps> = ({
 
   // Map Backend UserDto to Frontend User model
   const mapBackendUserToFrontend = (dto: UserDto): User => {
-    let roleName: UserRole = "Guest";
-    if (dto.role?.name) {
-      if (dto.role.name.toLowerCase().includes("super admin"))
-        roleName = "Super Admin";
-      else if (
-        dto.role.name.toLowerCase().includes("project manager") ||
-        dto.role.name.toLowerCase().includes("admin")
-      )
-        roleName = "Admin / Project Manager";
-      else if (dto.role.name.toLowerCase().includes("employee"))
-        roleName = "Employee";
-      else if (dto.role.name.toLowerCase().includes("super guest"))
-        roleName = "Super Guest";
-      else roleName = "Guest";
-    }
+    const roleName = getUserRoleFromName(dto.role?.name);
 
     return {
       id: String(dto.id),
@@ -172,15 +162,14 @@ export const UsersRbacScreen: React.FC<UsersRbacScreenProps> = ({
     return matchesSearch;
   });
 
-  const canAddUser =
-    currentRole === "Super Admin" || currentRole === "Admin / Project Manager";
+  const canAddUser = canManageWorkspace(currentRole);
   const canChangeRoles = currentRole === "Super Admin";
   const canDeleteUser = currentRole === "Super Admin";
 
   const handleOpenAddUser = () => {
     if (!canAddUser) {
       setAccessDeniedReason(
-        "Hanya Super Admin atau Admin / Project Manager yang dapat menambahkan pengguna baru ke sistem.",
+        "Hanya Super Admin, Admin, atau Project Manager yang dapat menambahkan pengguna baru ke sistem.",
       );
       setShowAccessDeniedModal(true);
       return;
@@ -323,10 +312,7 @@ export const UsersRbacScreen: React.FC<UsersRbacScreenProps> = ({
   };
 
   const toggleAccountStatus = (userId: string) => {
-    if (
-      currentRole !== "Super Admin" &&
-      currentRole !== "Admin / Project Manager"
-    ) {
+    if (!canManageWorkspace(currentRole)) {
       setAccessDeniedReason(
         "Hanya Super Admin atau Admin yang berhak mengubah status akun pengguna.",
       );
@@ -433,7 +419,7 @@ export const UsersRbacScreen: React.FC<UsersRbacScreenProps> = ({
               icon={<Search className="h-3.5 w-3.5" />}
               placeholder="Cari pengguna berdasarkan nama, email, atau divisi..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => onSearchQueryChange(e.target.value)}
             />
           </div>
         </CardHeader>

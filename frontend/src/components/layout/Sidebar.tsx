@@ -34,6 +34,8 @@ interface SidebarProps {
   pendingTasksCount: number
   onLogout: () => void
   isRecording?: boolean
+  mobileOpen?: boolean
+  onCloseMobile?: () => void
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -44,6 +46,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   pendingTasksCount,
   onLogout,
   isRecording,
+  mobileOpen = false,
+  onCloseMobile = () => {},
 }) => {
   const navItems = [
     {
@@ -95,7 +99,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Pengguna & RBAC',
       icon: Users,
       badge: null,
-      hidden: currentRole === 'Guest' || currentRole === 'Super Guest',
+      hidden:
+        currentRole === 'Employee' ||
+        currentRole === 'Guest' ||
+        currentRole === 'Super Guest',
     },
     {
       id: 'settings' as NavTab,
@@ -106,7 +113,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ]
 
   return (
-    <aside className="w-[240px] bg-zinc-950 text-zinc-300 flex flex-col shrink-0 min-h-screen select-none border-r border-zinc-800">
+    <>
+    {mobileOpen && (
+      <button
+        type="button"
+        aria-label="Tutup menu navigasi"
+        onClick={onCloseMobile}
+        className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+      />
+    )}
+    <aside className={cn(
+      'fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] shrink-0 flex-col select-none border-r border-zinc-800 bg-zinc-950 text-zinc-300 transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0',
+      mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+    )}>
       {/* Brand Header */}
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-center gap-2.5">
@@ -125,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Nav Menu */}
-      <nav className="flex-1 px-2.5 py-3 space-y-0.5">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
         <div className="px-2.5 py-1 text-[10px] font-medium tracking-wider uppercase text-zinc-500">
           Workspace
         </div>
@@ -137,7 +156,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 key={item.id}
-                onClick={() => onSelectTab(item.id)}
+                onClick={() => {
+                  onSelectTab(item.id)
+                  onCloseMobile()
+                }}
                 className={cn(
                   'w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer',
                   isActive
@@ -206,5 +228,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
     </aside>
+    </>
   )
 }

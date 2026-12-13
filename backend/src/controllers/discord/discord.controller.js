@@ -41,15 +41,7 @@ const formatVoiceMember = (m) => {
  * Helper to extract voice channels and their current members from a guild
  */
 const getGuildVoiceChannels = async (guild) => {
-  let channels = guild.channels.cache;
-  if (channels.size === 0) {
-    try {
-      channels = await guild.channels.fetch();
-    } catch (e) {
-      channels = guild.channels.cache;
-    }
-  }
-
+  const channels = await guild.channels.fetch();
   const voiceChannels = [];
   channels.forEach((ch) => {
     if (ch && (ch.isVoiceBased?.() || ch.type === 2)) {
@@ -75,25 +67,22 @@ const discordStatusController = async (req, res) => {
   try {
     const isReady = discordClient.isReady();
     const REQUIRED_PERMISSIONS = "3146752";
-    const clientId = discordClient.user?.id ?? null;
+    const clientId =
+      discordClient.user?.id ??
+      process.env.DISCORD_CLIENT_ID ??
+      process.env.DISCORD_APPLICATION_ID ??
+      null;
 
     const inviteUrl = clientId
       ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=${REQUIRED_PERMISSIONS}&scope=bot`
       : null;
 
-    // Scan guilds and their voice channels automatically
     const guilds = isReady
-      ? await Promise.all(
-          discordClient.guilds.cache.map(async (g) => {
-            const channels = await getGuildVoiceChannels(g);
-            return {
-              id: g.id,
-              name: g.name,
-              memberCount: g.memberCount,
-              channels,
-            };
-          })
-        )
+      ? discordClient.guilds.cache.map((guild) => ({
+          id: guild.id,
+          name: guild.name,
+          memberCount: guild.memberCount,
+        }))
       : [];
 
     return res.json({
@@ -189,26 +178,39 @@ const getVoiceMembersController = async (req, res) => {
       activeSession?.channelId ||
       process.env.VOICE_CHANNEL_ID;
 
-    if (!channelId) {
+    if (!guildId || !channelId) {
       return res.status(400).json({
-        message: "channelId diperlukan untuk melihat peserta voice channel",
+        message: "guildId dan channelId diperlukan untuk melihat peserta voice channel",
         count: 0,
         members: [],
       });
     }
 
-    let channel = discordClient.channels.cache.get(channelId);
-    if (!channel) {
+    let guild = discordClient.guilds.cache.get(guildId);
+    if (!guild) {
       try {
-        channel = await discordClient.channels.fetch(channelId);
-      } catch (e) {
-        // channel not found in cache or fetch
+        guild = await discordClient.guilds.fetch(guildId);
+      } catch (error) {
+        return res.status(404).json({
+          message: `Server/Guild dengan ID "${guildId}" tidak ditemukan`,
+          count: 0,
+          members: [],
+        });
       }
     }
 
+    let channel = guild.channels.cache.get(channelId);
     if (!channel) {
+      try {
+        channel = await guild.channels.fetch(channelId);
+      } catch (error) {
+        channel = null;
+      }
+    }
+
+    if (!channel || !channel.isVoiceBased()) {
       return res.status(404).json({
-        message: `Voice channel dengan ID "${channelId}" tidak ditemukan`,
+        message: `Voice channel dengan ID "${channelId}" tidak ditemukan di server yang dipilih`,
         count: 0,
         members: [],
       });

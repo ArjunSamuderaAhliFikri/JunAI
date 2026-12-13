@@ -15,38 +15,35 @@ const { sendDiscordNotification } = require("./discordNotification.service");
  * @param {number} params.userId
  * @param {boolean} [params.sendDiscord=true]
  */
-const dispatchNotification = async ({
+const dispatchNotifications = async ({
   title,
   message,
   type = "MEETING_REMINDER",
-  userId,
+  userIds,
   sendDiscord = true,
 }) => {
-  // 1. Save to Database via Prisma
-  const notification = await notificationService.createNotification({
+  const notifications = await notificationService.createNotificationsForUsers({
     title,
     message,
     type,
-    user_id: userId,
+    userIds,
   });
 
-  // 2. Real-time push via Socket.IO
   const io = getIO();
   if (io) {
-    const userRoom = `user_${userId}`;
-    io.to(userRoom).emit("notification:new", notification);
-    // Also emit broadcast event for global listeners (e.g. admin dashboard)
-    io.emit("notification:broadcast", {
-      id: notification.id,
-      title: notification.title,
-      type: notification.type,
-      userId: notification.user_id,
-      created_at: notification.created_at,
+    notifications.forEach((notification) => {
+      const userRoom = `user_${notification.user_id}`;
+      io.to(userRoom).emit("notification:new", notification);
+      io.emit("notification:broadcast", {
+        id: notification.id,
+        title: notification.title,
+        type: notification.type,
+        userId: notification.user_id,
+        created_at: notification.created_at,
+      });
     });
-    console.log(`📡 [Socket.IO] Dispatched notification to ${userRoom}`);
   }
 
-  // 3. Push to Discord Channel
   if (sendDiscord) {
     sendDiscordNotification({
       title,
@@ -57,7 +54,16 @@ const dispatchNotification = async ({
     });
   }
 
-  return notification;
+  return notifications;
 };
 
-module.exports = { dispatchNotification };
+const dispatchNotification = async ({ userId, ...notification }) => {
+  const [createdNotification] = await dispatchNotifications({
+    ...notification,
+    userIds: [userId],
+  });
+
+  return createdNotification;
+};
+
+module.exports = { dispatchNotification, dispatchNotifications };

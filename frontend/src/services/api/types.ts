@@ -111,6 +111,7 @@ export interface MeetWiseDocumentDto {
   name_document: string;
   author_id: string;
   text?: string | null;
+  pdf_path?: string | null;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -133,11 +134,12 @@ export interface ReminderDto {
   id: string;
   title: string;
   timeline_activity: string;
-  type: "Kick Off" | "Deadline" | "Follow Up" | "Custom";
+  type: "KICK_OFF" | "FOLLOW_UP";
   user_id: string;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
   user?: {
     id: string;
     username: string;
@@ -148,7 +150,7 @@ export interface ReminderDto {
 export interface CreateReminderDto {
   title: string;
   timeline_activity: string;
-  type: "Kick Off" | "Deadline" | "Follow Up" | "Custom";
+  type: "KICK_OFF" | "DEADLINE" | "FOLLOW_UP" | "CUSTOM";
   user_id: string;
 }
 
@@ -159,11 +161,85 @@ export interface UpdateReminderDto {
   user_id?: string;
 }
 
+export type FollowUpPriorityDto = "HIGH" | "MEDIUM" | "LOW";
+export type FollowUpStatusDto = "TODO" | "IN_PROGRESS" | "DONE";
+
+export interface TaskDto {
+  id: string;
+  follow_up_id: string;
+  title: string;
+  description?: string | null;
+  is_completed: boolean;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+  follow_up?: {
+    id: string;
+    title: string;
+    is_deleted: boolean;
+  };
+}
+
+export interface FollowUpDto {
+  id: string;
+  title: string;
+  meeting_title: string | null;
+  description: string | null;
+  priority: FollowUpPriorityDto;
+  status: FollowUpStatusDto;
+  due_date: string | null;
+  assignee_id: string | null;
+  created_by_id: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+  assignee?: {
+    id: string;
+    username: string;
+    email: string;
+    profile_picture?: string | null;
+  } | null;
+  created_by?: {
+    id: string;
+    username: string;
+    email: string;
+  };
+  tasks: TaskDto[];
+}
+
+export interface FollowUpFilterParams extends PaginationParams {
+  status?: FollowUpStatusDto;
+}
+
+export interface CreateFollowUpDto {
+  title: string;
+  meeting_title?: string | null;
+  description?: string | null;
+  priority?: FollowUpPriorityDto;
+  status?: FollowUpStatusDto;
+  due_date?: string | null;
+  assignee_id?: string | null;
+}
+
+export type UpdateFollowUpDto = Partial<CreateFollowUpDto>;
+
+export interface CreateTaskDto {
+  follow_up_id: string;
+  title: string;
+  description?: string | null;
+}
+
+export type UpdateTaskDto = Partial<Pick<CreateTaskDto, "title" | "description">> & {
+  is_completed?: boolean;
+};
+
 export interface NotificationDto {
   id: string;
   title: string;
   message: string;
-  type: "Meeting Reminder" | "Meeting Started" | "Meeting Ended";
+  type: "MEETING_REMINDER" | "MEETING_STARTED" | "MEETING_ENDED";
   user_id: string;
   is_read: boolean;
   is_deleted: boolean;
@@ -179,8 +255,9 @@ export interface NotificationDto {
 export interface CreateNotificationDto {
   title: string;
   message: string;
-  type: "Meeting Reminder" | "Meeting Started" | "Meeting Ended";
+  type: "MEETING_REMINDER" | "MEETING_STARTED" | "MEETING_ENDED";
   user_id: string;
+  sendDiscord?: boolean;
 }
 
 export interface ChatMessageDetailDto {

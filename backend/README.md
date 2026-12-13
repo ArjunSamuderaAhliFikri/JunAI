@@ -11,16 +11,20 @@ Skema database diterjemahkan langsung dari spesifikasi DBML di [initializationDa
 ### Entitas / Model:
 1. **`Role`** (`roles`): Manajemen hak akses (`id`, `name`, `code`, `is_active`, `timestamps`)
 2. **`User`** (`users`): Pengguna sistem (`username`, `email`, `password_hash`, `status`, `role_id`, dll)
-3. **`MeetWise`** (`meetwise_documents`): Dokumen meeting/notulensi (`name_document`, `author_id`, `is_deleted`, dll)
+3. **`MeetWise`** (`meetwise_documents`): Dokumen meeting/notulensi (`name_document`, `author_id`, `pdf_path`, `is_deleted`, dll)
 4. **`DocumentHistory`** (`document_histories`): Riwayat versi dokumen meeting
 5. **`Notification`** (`notifications`): Notifikasi user (`title`, `message`, `type`, `user_id`, `is_read`, dll)
 6. **`Reminder`** (`reminders`): Pengingat rapat/aktivitas (`title`, `timeline_activity`, `type`, `user_id`)
-7. **`ChatSubReminderHistory`** (`chat_sub_reminder_histories`): Sesi chat pengingat
-8. **`ChatReminderHistoryDetail`** (`chat_reminder_history_details`): Isi pesan percakapan reminder
+7. **`FollowUp`** (`follow_ups`): Pekerjaan tindak lanjut dengan PIC, tenggat, prioritas, dan status
+8. **`Task`** (`tasks`): Checklist task yang terhubung ke satu follow-up
+9. **`ChatSubReminderHistory`** (`chat_sub_reminder_histories`): Sesi chat pengingat
+10. **`ChatReminderHistoryDetail`** (`chat_reminder_history_details`): Isi pesan percakapan reminder
 
 ### Enums:
 - `ReminderTypeName`: `KICK_OFF` ("Kick Off"), `DEADLINE` ("Deadline"), `FOLLOW_UP` ("Follow Up"), `CUSTOM` ("Custom")
 - `NotificationTypeName`: `MEETING_REMINDER` ("Meeting Reminder"), `MEETING_STARTED` ("Meeting Started"), `MEETING_ENDED` ("Meeting Ended")
+- `FollowUpPriorityName`: `HIGH`, `MEDIUM`, `LOW`
+- `FollowUpStatusName`: `TODO`, `IN_PROGRESS`, `DONE`
 - `StatusUserName`: `ACTIVE` ("Active"), `INACTIVE` ("Inactive"), `SUSPENDED` ("Suspended")
 
 ### Perintah Database:
@@ -30,6 +34,9 @@ npm run prisma:push
 
 # Generate migration baru
 npm run prisma:migrate
+
+# Terapkan migration yang sudah tersimpan ke database
+npx prisma migrate deploy
 
 # Jalankan seeder (membuat default role admin, user, dan sample reminder)
 npm run prisma:seed
@@ -56,6 +63,8 @@ backend/src/
 │   ├── role/
 │   ├── meetwise/
 │   ├── reminder/
+│   ├── followUp/
+│   ├── task/
 │   ├── notification/
 │   ├── chat/
 │   ├── gemini/
@@ -65,6 +74,8 @@ backend/src/
 │   ├── role/
 │   ├── meetwise/
 │   ├── reminder/
+│   ├── followUp/
+│   ├── task/
 │   ├── notification/        # Notification service, dispatcher, scheduler, discord push
 │   ├── chat/
 │   └── discord/
@@ -100,11 +111,28 @@ backend/src/
 #### 📄 MeetWise Documents (`/api/v1/documents`)
 - `GET /api/v1/documents?page=1&limit=10` — List dokumen notulensi
 - `GET /api/v1/documents/:id` — Detail dokumen beserta riwayat
+- `GET /api/v1/documents/:id/pdf` — Unduh ulang PDF meeting yang tersimpan (memerlukan autentikasi)
 - `POST /api/v1/documents` — Simpan dokumen baru
 
 #### ⏰ Reminders (`/api/v1/reminders`)
 - `GET /api/v1/reminders?userId=1` — List reminder user
 - `POST /api/v1/reminders` — Buat reminder aktivitas
+
+#### ✅ Follow-up & Tasks
+Semua endpoint di bawah memerlukan autentikasi. Seluruh role yang sudah login dapat membaca, membuat, mengubah, dan menghapus data.
+
+- `GET /api/v1/follow-ups?page=1&limit=20&search=...&status=TODO` — List follow-up beserta checklist task
+- `GET /api/v1/follow-ups/:id` — Detail follow-up
+- `POST /api/v1/follow-ups` — Buat follow-up
+- `PUT /api/v1/follow-ups/:id` — Ubah judul, deskripsi, PIC, tenggat, prioritas, atau status
+- `DELETE /api/v1/follow-ups/:id` — Soft-delete follow-up
+- `GET /api/v1/tasks?followUpId=:id` — List task, dapat difilter berdasarkan follow-up
+- `GET /api/v1/tasks/:id` — Detail task
+- `POST /api/v1/tasks` — Buat task dengan `follow_up_id` dan `title`
+- `PUT /api/v1/tasks/:id` — Ubah judul/deskripsi atau status selesai (`is_completed`)
+- `DELETE /api/v1/tasks/:id` — Soft-delete task
+
+Perubahan checklist task otomatis menyinkronkan status follow-up: semua task selesai menjadi `DONE`, sebagian selesai menjadi `IN_PROGRESS`, dan belum ada yang selesai menjadi `TODO`.
 
 #### 🔔 Notifications (`/api/v1/notifications`)
 - `GET /api/v1/notifications?userId=1&isRead=false` — List notifikasi

@@ -10,7 +10,7 @@ import type {
 } from './types';
 
 export interface NotificationFilterParams extends PaginationParams {
-  userId?: number;
+  userId?: string | number;
   isRead?: boolean;
 }
 
@@ -45,6 +45,15 @@ export const createNotificationsApi = (client: FetchApiClient = apiClient) => ({
    */
   createNotification: (data: CreateNotificationDto): Promise<ApiResponse<NotificationDto>> => {
     return client.post<ApiResponse<NotificationDto>>('/api/v1/notifications', data);
+  },
+
+  createNotificationForAllActiveUsers: (
+    data: Omit<CreateNotificationDto, 'user_id'>,
+  ): Promise<ApiResponse<{ count: number }>> => {
+    return client.post<ApiResponse<{ count: number }>>(
+      '/api/v1/notifications/all-active',
+      data,
+    );
   },
 
   /**

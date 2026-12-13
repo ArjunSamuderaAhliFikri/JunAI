@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Radio,
   Square,
@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Sliders,
   Users,
+  Search,
 } from "lucide-react";
 import {
   Card,
@@ -46,6 +47,8 @@ import {
 interface MeetingRecorderScreenProps {
   onFinishAndOpenDoc: (docId: string) => void;
   onRecordingStateChange?: (isRecording: boolean) => void;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
 }
 
 type RecorderStep =
@@ -59,6 +62,8 @@ type RecorderStep =
 export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   onFinishAndOpenDoc,
   onRecordingStateChange,
+  searchQuery,
+  onSearchQueryChange,
 }) => {
   const [currentStep, setCurrentStep] =
     useState<RecorderStep>("choose_platform");
@@ -81,8 +86,12 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     [],
   );
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
+  const [channelLoadError, setChannelLoadError] = useState<string | null>(null);
   const [voiceMembers, setVoiceMembers] = useState<DiscordVoiceMemberDto[]>([]);
   const [isFetchingMembers, setIsFetchingMembers] = useState(false);
+  const [memberLoadError, setMemberLoadError] = useState<string | null>(null);
+  const channelRequestSequence = useRef(0);
+  const memberRequestSequence = useRef(0);
 
   // Recording timer
   const [secondsElapsed, setSecondsElapsed] = useState(0);
@@ -164,48 +173,6 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Apply voice channels from Guild DTO or fetch
-  const applyGuildChannels = (
-    guildId: string,
-    currentStatus: DiscordStatusDto | null,
-  ) => {
-    const guild = currentStatus?.guilds?.find((g) => g.id === guildId);
-    if (guild?.channels && guild.channels.length > 0) {
-      setVoiceChannels(guild.channels);
-      const first = guild.channels[0];
-      setSelectedChannelId(first.id);
-      setVoiceChannel(first.name);
-      if (first.members) {
-        setVoiceMembers(first.members);
-      }
-    } else {
-      loadGuildChannels(guildId);
-    }
-  };
-
-  const loadGuildChannels = async (guildId: string) => {
-    if (!guildId) return;
-    setIsLoadingChannels(true);
-    try {
-      const res = await discordApi.getChannels(guildId);
-      if (res.channels) {
-        setVoiceChannels(res.channels);
-        if (res.channels.length > 0) {
-          const first = res.channels[0];
-          setSelectedChannelId(first.id);
-          setVoiceChannel(first.name);
-          if (first.members) {
-            setVoiceMembers(first.members);
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Gagal memindai voice channels:", e);
-    } finally {
-      setIsLoadingChannels(false);
-    }
-  };
-
   // Fetch real attendees in current voice channel
   const fetchCurrentVoiceMembers = async (
     channelId?: string,
@@ -213,26 +180,86 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   ) => {
     const cId = channelId || selectedChannelId;
     const gId = guildId || selectedGuildId;
-    if (!cId) return;
+    if (!cId || !gId) return;
+    const requestSequence = ++memberRequestSequence.current;
     setIsFetchingMembers(true);
+    setMemberLoadError(null);
     try {
       const res = await discordApi.getVoiceMembers({
         channelId: cId,
-        guildId: gId || undefined,
+        guildId: gId,
       });
-      if (res.members) {
-        setVoiceMembers(res.members);
+      if (requestSequence === memberRequestSequence.current) {
+        setVoiceMembers(res.members ?? []);
       }
-    } catch (e) {
-      console.warn("Gagal memuat peserta voice channel:", e);
+    } catch (error) {
+      if (requestSequence !== memberRequestSequence.current) return;
+      console.error("Gagal memuat peserta voice channel:", error);
+      setVoiceMembers([]);
+      setMemberLoadError(
+        error instanceof Error
+          ? error.message
+          : "Daftar peserta voice channel gagal dimuat.",
+      );
     } finally {
-      setIsFetchingMembers(false);
+      if (requestSequence === memberRequestSequence.current) {
+        setIsFetchingMembers(false);
+      }
+    }
+  };
+
+  const loadGuildChannels = async (guildId: string) => {
+    const requestSequence = ++channelRequestSequence.current;
+    memberRequestSequence.current += 1;
+    setIsLoadingChannels(true);
+    setChannelLoadError(null);
+    setVoiceChannels([]);
+    setSelectedChannelId("");
+    setVoiceChannel("");
+    setVoiceMembers([]);
+    setMemberLoadError(null);
+
+    if (!guildId) {
+      setIsLoadingChannels(false);
+      return;
+    }
+
+    try {
+      const response = await discordApi.getChannels(guildId);
+      if (requestSequence !== channelRequestSequence.current) return;
+
+      const channels = response.channels ?? [];
+      setVoiceChannels(channels);
+      if (channels.length === 0) {
+        setChannelLoadError(
+          "Tidak ada voice channel yang dapat diakses bot pada server ini.",
+        );
+        return;
+      }
+
+      const firstChannel = channels[0];
+      setSelectedChannelId(firstChannel.id);
+      setVoiceChannel(firstChannel.name);
+      setVoiceMembers(firstChannel.members ?? []);
+      void fetchCurrentVoiceMembers(firstChannel.id, guildId);
+    } catch (error) {
+      if (requestSequence !== channelRequestSequence.current) return;
+      console.error("Gagal memindai voice channels:", error);
+      setChannelLoadError(
+        error instanceof Error
+          ? error.message
+          : "Voice channel gagal dimuat. Periksa koneksi dan izin bot.",
+      );
+    } finally {
+      if (requestSequence === channelRequestSequence.current) {
+        setIsLoadingChannels(false);
+      }
     }
   };
 
   const handleGuildChange = (guildId: string) => {
     setSelectedGuildId(guildId);
-    applyGuildChannels(guildId, botStatus);
+    void loadGuildChannels(guildId);
   };
 
   const handleChannelSelect = (channelId: string) => {
@@ -240,9 +267,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     const ch = voiceChannels.find((c) => c.id === channelId);
     if (ch) {
       setVoiceChannel(ch.name);
-      if (ch.members) {
-        setVoiceMembers(ch.members);
-      }
+      setVoiceMembers(ch.members ?? []);
     }
     fetchCurrentVoiceMembers(channelId, selectedGuildId);
   };
@@ -257,13 +282,33 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
       const status = await discordApi.getStatus();
       setBotStatus(status);
       if (status.guilds && status.guilds.length > 0) {
-        const defaultGuildId = status.guilds[0].id;
-        setSelectedGuildId(defaultGuildId);
-        applyGuildChannels(defaultGuildId, status);
+        const selectedGuild = status.guilds.find(
+          (guild) => guild.id === selectedGuildId,
+        );
+        const guildId = selectedGuild?.id ?? status.guilds[0].id;
+        setSelectedGuildId(guildId);
+        await loadGuildChannels(guildId);
+      } else {
+        setSelectedGuildId("");
+        setVoiceChannels([]);
+        setSelectedChannelId("");
+        setVoiceMembers([]);
+        setChannelLoadError(
+          status.online
+            ? "Bot belum tergabung di server Discord mana pun."
+            : "Bot Discord sedang offline atau belum dikonfigurasi.",
+        );
       }
-    } catch (err: any) {
+    } catch (err) {
       const parsedErr =
-        err instanceof ApiError ? err : new ApiError({ message: err.message });
+        err instanceof ApiError
+          ? err
+          : new ApiError({
+              message:
+                err instanceof Error
+                  ? err.message
+                  : "Gagal memeriksa koneksi Discord.",
+            });
       setBotError(parsedErr.userMessage);
     } finally {
       setIsCheckingBot(false);
@@ -297,43 +342,40 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     setIsApiPending(true);
     setBotError(null);
 
-    if (selectedPlatform === "Discord") {
-      try {
-        // Step 1: Join target voice channel (auto-detected ID prioritized)
-        const targetChannel =
-          selectedChannelId || voiceChannel.replace(/[^0-9]/g, "");
-        if (targetChannel) {
-          await discordApi
-            .joinVoice({
-              guildId: selectedGuildId || undefined,
-              channelId: targetChannel,
-            })
-            .catch((err) => {
-              console.warn(
-                "[Discord] Join voice fallback warning:",
-                err.message,
-              );
-            });
+    try {
+      if (selectedPlatform === "Discord") {
+        if (!selectedGuildId || !selectedChannelId) {
+          throw new Error("Pilih server dan voice channel Discord terlebih dahulu.");
         }
 
-        // Step 2: Start recording session in backend
+        await discordApi.joinVoice({
+          guildId: selectedGuildId,
+          channelId: selectedChannelId,
+        });
+
         const recordRes = await discordApi.startRecording();
         if (recordRes.sessionId) {
           setSessionId(recordRes.sessionId);
         }
-      } catch (err: any) {
-        const parsedErr =
-          err instanceof ApiError
-            ? err
-            : new ApiError({ message: err.message });
-        console.warn("Real Discord recorder notice, continuing:", parsedErr);
-        setBotError(`${parsedErr.userMessage} (Melanjutkan rekaman)`);
       }
-    }
 
-    setIsApiPending(false);
-    setSecondsElapsed(0);
-    setCurrentStep("recording_active");
+      setSecondsElapsed(0);
+      setCurrentStep("recording_active");
+    } catch (error) {
+      console.error("Gagal memulai recorder:", error);
+      const parsedError =
+        error instanceof ApiError
+          ? error
+          : new ApiError({
+              message:
+                error instanceof Error
+                  ? error.message
+                  : "Tidak dapat menghubungkan bot ke voice channel.",
+            });
+      setBotError(parsedError.userMessage);
+    } finally {
+      setIsApiPending(false);
+    }
   };
 
   const requestSummary = async (activeSession?: string | null) => {
@@ -393,8 +435,26 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     await requestSummary(activeSession);
   };
 
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredVoiceChannels = voiceChannels.filter((channel) =>
+    channel.name.toLowerCase().includes(normalizedSearch),
+  );
+  const filteredVoiceMembers = voiceMembers.filter((member) =>
+    `${member.name} ${member.username} ${member.role}`
+      .toLowerCase()
+      .includes(normalizedSearch),
+  );
+
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-20">
+      <Input
+        icon={<Search className="h-3.5 w-3.5" />}
+        value={searchQuery}
+        onChange={(event) => onSearchQueryChange(event.target.value)}
+        placeholder="Cari channel atau anggota meeting..."
+        aria-label="Cari channel atau anggota meeting"
+      />
+
       {/* Stepper Progress Header */}
       <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-3">
         <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400 px-1 mb-2">
@@ -573,27 +633,47 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                       Pilih Server Discord (Guild)
                     </label>
                     {botStatus?.guilds && botStatus.guilds.length > 0 ? (
-                      <select
-                        value={selectedGuildId}
-                        onChange={(e) => handleGuildChange(e.target.value)}
-                        className="w-full h-9 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-200 focus:outline-none focus:border-zinc-700"
-                      >
-                        {botStatus.guilds.map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.name} ({g.memberCount} member)
-                          </option>
-                        ))}
-                      </select>
+                      <>
+                        <select
+                          value={selectedGuildId}
+                          onChange={(e) => handleGuildChange(e.target.value)}
+                          className="w-full h-9 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-200 focus:outline-none focus:border-zinc-700"
+                        >
+                          {botStatus.guilds.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.name} ({g.memberCount} member)
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => void checkBotStatus()}
+                          disabled={isCheckingBot}
+                          className="mt-1 text-[10px] text-zinc-400 hover:text-zinc-200 disabled:opacity-50"
+                        >
+                          {isCheckingBot ? "Memeriksa..." : "Periksa ulang daftar server"}
+                        </button>
+                      </>
                     ) : (
-                      <Input
-                        disabled
-                        value={
-                          isCheckingBot
-                            ? "Memeriksa server..."
-                            : "Tidak ada server terdeteksi"
-                        }
-                        className="text-xs text-zinc-500 bg-zinc-950"
-                      />
+                      <div className="space-y-1">
+                        <Input
+                          disabled
+                          value={
+                            isCheckingBot
+                              ? "Memeriksa server..."
+                              : "Tidak ada server terdeteksi"
+                          }
+                          className="text-xs text-zinc-500 bg-zinc-950"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void checkBotStatus()}
+                          disabled={isCheckingBot}
+                          className="text-[10px] text-zinc-400 hover:text-zinc-200 disabled:opacity-50"
+                        >
+                          Cek ulang setelah bot diundang
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -618,13 +698,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                       </button>
                     </div>
 
-                    {voiceChannels.length > 0 ? (
+                    {isLoadingChannels ? (
+                      <p role="status" className="py-2 text-xs text-zinc-400">
+                        Memuat voice channel dari server terpilih...
+                      </p>
+                    ) : channelLoadError ? (
+                      <p role="alert" className="py-2 text-xs text-amber-300">
+                        {channelLoadError}
+                      </p>
+                    ) : filteredVoiceChannels.length > 0 ? (
                       <select
                         value={selectedChannelId}
                         onChange={(e) => handleChannelSelect(e.target.value)}
                         className="w-full h-9 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 font-medium focus:outline-none focus:border-zinc-600"
                       >
-                        {voiceChannels.map((ch) => (
+                        {filteredVoiceChannels.map((ch) => (
                           <option key={ch.id} value={ch.id}>
                             🔊 #{ch.name}{" "}
                             {ch.memberCount > 0
@@ -633,24 +721,14 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                           </option>
                         ))}
                       </select>
+                    ) : voiceChannels.length > 0 ? (
+                      <p className="text-xs text-zinc-500">
+                        Tidak ada voice channel yang cocok dengan pencarian.
+                      </p>
                     ) : (
-                      <div className="flex gap-2">
-                        <Input
-                          value={voiceChannel}
-                          onChange={(e) => {
-                            setVoiceChannel(e.target.value);
-                            setSelectedChannelId(
-                              e.target.value.replace(/[^0-9]/g, ""),
-                            );
-                          }}
-                          placeholder={
-                            isLoadingChannels
-                              ? "Memindai kanal suara..."
-                              : "ID Voice Channel atau nama"
-                          }
-                          className="text-xs bg-zinc-950"
-                        />
-                      </div>
+                      <p className="py-2 text-xs text-zinc-500">
+                        Belum ada voice channel yang dapat dipilih. Pastikan bot sudah diundang dan memiliki izin melihat channel.
+                      </p>
                     )}
                   </div>
                 </div>
@@ -674,7 +752,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     <span className="font-medium text-zinc-300 flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-zinc-400" />
                       Peserta di Voice Channel #{voiceChannel || "Terpilih"} (
-                      {voiceMembers.length}):
+                      {filteredVoiceMembers.length}):
                     </span>
                     <button
                       type="button"
@@ -689,9 +767,17 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     </button>
                   </div>
 
-                  {voiceMembers.length > 0 ? (
+                  {memberLoadError ? (
+                    <p role="alert" className="text-[11px] text-amber-300">
+                      {memberLoadError}
+                    </p>
+                  ) : isFetchingMembers && filteredVoiceMembers.length === 0 ? (
+                    <p role="status" className="text-[11px] text-zinc-400">
+                      Memuat anggota voice channel...
+                    </p>
+                  ) : filteredVoiceMembers.length > 0 ? (
                     <div className="flex flex-wrap gap-2 pt-1">
-                      {voiceMembers.map((m) => (
+                      {filteredVoiceMembers.map((m) => (
                         <div
                           key={m.id}
                           className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-800/80 border border-zinc-700/60 text-xs text-zinc-200"
@@ -767,22 +853,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 )}
               </div>
 
-              {selectedPlatform === "Discord" &&
-                botStatus &&
-                !botStatus.online &&
-                botStatus.inviteUrl && (
+              {selectedPlatform === "Discord" && botStatus?.inviteUrl && (
                   <div className="text-[11px] text-amber-300/90 pt-1">
-                    Bot belum bergabung?{" "}
+                    Ingin menggunakan bot di server lain?{" "}
                     <a
                       href={botStatus.inviteUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="underline text-amber-200 hover:text-white"
                     >
-                      Undang Bot ke Server Discord Anda
+                      Undang bot ke server Discord
                     </a>
+                    . Pilih server tujuan pada halaman Discord, lalu klik
+                    {" "}“Periksa ulang daftar server”.
                   </div>
-                )}
+              )}
 
               {botError && (
                 <div className="p-2 rounded bg-amber-950/40 border border-amber-800/50 text-[11px] text-amber-200 flex items-center gap-2">
@@ -795,6 +880,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 Bot JunAI akan mendengarkan setiap kanal audio peserta secara
                 paralel. Sesuai PRD, file audio PCM mentah akan disimpan
                 sementara sebelum digabung menjadi format WAV stereo.
+                {" "}Hanya satu sesi voice dapat aktif; memulai rekaman di server
+                lain akan memindahkan bot dari channel sebelumnya.
               </p>
             </div>
 
@@ -877,8 +964,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 <div className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 text-zinc-400" />
                   <span>
-                    {voiceMembers.length > 0
-                      ? `${voiceMembers.length} Anggota Hadir di Voice`
+                    {filteredVoiceMembers.length > 0
+                      ? `${filteredVoiceMembers.length} Anggota Hadir di Voice`
                       : "Menunggu Peserta Bergabung"}
                   </span>
                 </div>
@@ -895,7 +982,7 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-xs font-semibold text-zinc-200">
-                    Anggota yang Hadir di Recorder ({voiceMembers.length})
+                    Anggota yang Hadir di Recorder ({filteredVoiceMembers.length})
                   </span>
                 </div>
                 <button
@@ -911,9 +998,17 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 </button>
               </div>
 
-              {voiceMembers.length > 0 ? (
+              {memberLoadError ? (
+                <p role="alert" className="text-xs text-amber-300">
+                  {memberLoadError}
+                </p>
+              ) : isFetchingMembers && filteredVoiceMembers.length === 0 ? (
+                <p role="status" className="text-xs text-zinc-400">
+                  Memuat anggota voice channel...
+                </p>
+              ) : filteredVoiceMembers.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                  {voiceMembers.map((p) => {
+                  {filteredVoiceMembers.map((p) => {
                     const isSpeaking = Boolean(p.isSpeaking);
                     return (
                       <div

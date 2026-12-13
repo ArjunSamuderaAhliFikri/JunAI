@@ -1,6 +1,7 @@
 /** @format */
 
 const meetwiseService = require("../../services/meetwise/meetwise.service");
+const path = require("path");
 const { sendSuccess, sendPaginated } = require("../../utils/response.util");
 const { asyncHandler } = require("../../middleware/asyncHandler.middleware");
 
@@ -36,6 +37,22 @@ const getDocumentById = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     data: document,
     message: "Detail dokumen berhasil diambil",
+  });
+});
+
+/**
+ * @desc    Download the generated meeting PDF
+ * @route   GET /api/v1/documents/:id/pdf
+ */
+const downloadDocumentPdf = asyncHandler(async (req, res, next) => {
+  const filePath = await meetwiseService.findDocumentPdfPath(req.params.id);
+  return res.download(filePath, path.basename(filePath), (error) => {
+    if (!error) return;
+    if (res.headersSent) {
+      console.error("Failed while streaming meeting PDF:", error);
+      return;
+    }
+    next(error);
   });
 });
 
@@ -83,6 +100,7 @@ const deleteDocument = asyncHandler(async (req, res) => {
 module.exports = {
   getDocuments,
   getDocumentById,
+  downloadDocumentPdf,
   createDocument,
   updateDocument,
   deleteDocument,

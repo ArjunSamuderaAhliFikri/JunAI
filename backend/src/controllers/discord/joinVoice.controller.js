@@ -1,4 +1,5 @@
 const { discordClient } = require("../../config/discord");
+const { PermissionFlagsBits } = require("discord.js");
 const {
   connectionVoiceService,
 } = require("../../services/discord/connectionVoice.service");
@@ -13,7 +14,7 @@ const joinVoiceController = async (req, res) => {
       });
     }
 
-    // Prioritaskan nilai dari request body, lalu fallback ke .env
+    // Prioritize the selected server and channel; environment defaults are for legacy clients.
     const guildId = req.body?.guildId || process.env.GUILD_ID;
     const channelId = req.body?.channelId || process.env.VOICE_CHANNEL_ID;
 
@@ -23,19 +24,45 @@ const joinVoiceController = async (req, res) => {
       });
     }
 
-    // Guilds intent sudah otomatis cache semua guild saat bot ready.
-    // Gunakan cache dulu (lebih cepat, tidak butuh REST call).
     let guild = discordClient.guilds.cache.get(guildId);
 
-    // Fallback: fetch jika belum ada di cache
     if (!guild) {
-      await discordClient.guilds.fetch(guildId);
-      guild = discordClient.guilds.cache.get(guildId);
+      try {
+        guild = await discordClient.guilds.fetch(guildId);
+      } catch (error) {
+        return res.status(404).json({
+          message: `Guild dengan ID "${guildId}" tidak ditemukan. Pastikan bot sudah diundang ke server tersebut.`,
+        });
+      }
     }
 
     if (!guild) {
       return res.status(404).json({
         message: `Guild dengan ID "${guildId}" tidak ditemukan. Pastikan bot sudah diundang ke server tersebut.`,
+      });
+    }
+
+    let channel;
+    try {
+      channel = await guild.channels.fetch(channelId);
+    } catch (error) {
+      channel = null;
+    }
+
+    if (!channel || !channel.isVoiceBased()) {
+      return res.status(404).json({
+        message: `Voice channel dengan ID "${channelId}" tidak ditemukan di server "${guild.name}".`,
+      });
+    }
+
+    const botMember = guild.members.me;
+    const permissions = botMember ? channel.permissionsFor(botMember) : null;
+    if (
+      !permissions?.has(PermissionFlagsBits.ViewChannel) ||
+      !permissions.has(PermissionFlagsBits.Connect)
+    ) {
+      return res.status(403).json({
+        message: "Bot memerlukan izin View Channel dan Connect pada voice channel ini.",
       });
     }
 
@@ -52,7 +79,7 @@ const joinVoiceController = async (req, res) => {
   } catch (error) {
     console.error("Error joining voice channel:", error);
     return res.status(500).json({
-      message: ["Error joining voice channel", error.message],
+      message: `Bot gagal bergabung ke voice channel: ${error.message}`,
     });
   }
 };

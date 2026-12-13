@@ -156,6 +156,7 @@ export class FetchApiClient {
 
       const response = await fetch(targetUrl, {
         ...config,
+        credentials: config.credentials ?? "include",
         signal: controller.signal,
       });
 

@@ -77,7 +77,7 @@ const summarizeMeetingController = async (req, res) => {
       req.body.meetingTitle ||
       `Notulensi Rapat ${new Date().toLocaleDateString("id-ID")}`;
 
-    const createdDocument = await meetwiseService.createDocument({
+    let createdDocument = await meetwiseService.createDocument({
       name_document: docTitle,
       author_id: req.body.userId || req.body.author_id,
       text: rawText,
@@ -376,6 +376,13 @@ const summarizeMeetingController = async (req, res) => {
       console.warn("⚠️ [Puppeteer] PDF generation notice:", pdfErr.message);
     }
 
+    if (fullFilePath) {
+      createdDocument = await meetwiseService.updateDocumentPdfPath(
+        createdDocument.id,
+        path.posix.join(sessionFolder, filename),
+      );
+    }
+
     // Dispatch real-time notification & Discord alert
     const targetUserId = req.body.userId ? String(req.body.userId) : null;
     if (targetUserId) {
@@ -417,7 +424,7 @@ const summarizeMeetingController = async (req, res) => {
         ? `uploads/meetings/sessions/${sessionFolder}/${filename}`
         : null,
       downloadUrl: fullFilePath
-        ? `/uploads/meetings/sessions/${sessionFolder}/${filename}`
+        ? `/api/v1/documents/${createdDocument.id}/pdf`
         : null,
     });
   } catch (error) {

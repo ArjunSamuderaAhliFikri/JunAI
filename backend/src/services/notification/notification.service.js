@@ -63,6 +63,38 @@ const createNotification = async (data) => {
   });
 };
 
+const findActiveUserIds = async () => {
+  const users = await prisma.user.findMany({
+    where: {
+      status: "ACTIVE",
+      deleted_at: null,
+    },
+    select: { id: true },
+  });
+
+  return users.map(({ id }) => id);
+};
+
+const createNotificationsForUsers = async ({ title, message, type, userIds }) => {
+  return prisma.$transaction(
+    userIds.map((userId) =>
+      prisma.notification.create({
+        data: {
+          title,
+          message,
+          type,
+          user_id: userId,
+        },
+        include: {
+          user: {
+            select: { id: true, username: true, email: true },
+          },
+        },
+      }),
+    ),
+  );
+};
+
 const markAsRead = async (id) => {
   await findNotificationById(id);
 
@@ -109,6 +141,8 @@ module.exports = {
   findAllNotifications,
   findNotificationById,
   createNotification,
+  findActiveUserIds,
+  createNotificationsForUsers,
   markAsRead,
   markAllAsRead,
   softDeleteNotification,

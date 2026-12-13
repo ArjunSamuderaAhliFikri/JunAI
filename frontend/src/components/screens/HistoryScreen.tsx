@@ -36,18 +36,22 @@ import {
 } from "@/components/ui/dialog";
 import { mockMeetings } from "@/data/mockData";
 import type { MeetingItem, UserRole } from "@/types";
+import { canManageWorkspace } from "@/lib/permissions";
 
 interface HistoryScreenProps {
   currentRole: UserRole;
   onViewSummaryDoc: (docId: string) => void;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
 }
 
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   currentRole,
   onViewSummaryDoc,
+  searchQuery,
+  onSearchQueryChange,
 }) => {
   const [meetings] = useState<MeetingItem[]>(mockMeetings);
-  const [searchQuery, setSearchQuery] = useState("");
   const [platformFilter, setPlatformFilter] = useState<string>("ALL");
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingItem | null>(
     null,
@@ -57,8 +61,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   const [showExportExcel, setShowExportExcel] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
-  const canExportExcel =
-    currentRole === "Super Admin" || currentRole === "Admin / Project Manager";
+  const canExportExcel = canManageWorkspace(currentRole);
 
   const filteredMeetings = meetings.filter((m) => {
     const matchesSearch =
@@ -72,7 +75,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   const handleExportExcel = () => {
     if (!canExportExcel) {
       setExportNotice(
-        "Hak akses ditolak: Hanya Admin / Project Manager yang dapat mengekspor riwayat ke Excel.",
+        "Hak akses ditolak: Hanya Super Admin, Admin, atau Project Manager yang dapat mengekspor riwayat ke Excel.",
       );
       return;
     }
@@ -157,7 +160,7 @@ ${meetings
                   icon={<Search className="h-3.5 w-3.5" />}
                   placeholder="Cari berdasarkan judul meeting atau nama organizer..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => onSearchQueryChange(e.target.value)}
                 />
               </div>
 

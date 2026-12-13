@@ -14,12 +14,14 @@ const getReminders = asyncHandler(async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const userId = req.query.userId || null;
   const type = req.query.type || null;
+  const upcomingOnly = req.query.upcomingOnly === "true";
 
   const { reminders, total } = await reminderService.findAllReminders({
     page,
     limit,
     userId,
     type,
+    upcomingOnly,
   });
 
   return sendPaginated(res, {

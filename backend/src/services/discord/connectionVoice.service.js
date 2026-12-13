@@ -1,4 +1,9 @@
-const { joinVoiceChannel, getVoiceConnection } = require("@discordjs/voice");
+const {
+  joinVoiceChannel,
+  getVoiceConnection,
+  entersState,
+  VoiceConnectionStatus,
+} = require("@discordjs/voice");
 const { handleUserSpeaking } = require("./recorder.service");
 
 // Track status sesi voice dan pembicara aktif
@@ -7,9 +12,19 @@ const activeSpeakers = new Set();
 const sessionSpeakers = new Set();
 
 const connectionVoiceService = async (VOICE_CHANNEL_ID, GUILD_ID, guild) => {
+  const previousGuildId = currentVoiceSession?.guildId;
+  const previousConnection = previousGuildId
+    ? getVoiceConnection(previousGuildId)
+    : null;
+  if (previousConnection) {
+    previousConnection.destroy();
+  }
+  currentVoiceSession = null;
+  activeSpeakers.clear();
+  sessionSpeakers.clear();
+
   const existingConnection = getVoiceConnection(GUILD_ID);
-  if (existingConnection) {
-    console.log("Destroying existing voice connection...");
+  if (existingConnection && existingConnection !== previousConnection) {
     existingConnection.destroy();
   }
 
@@ -21,21 +36,7 @@ const connectionVoiceService = async (VOICE_CHANNEL_ID, GUILD_ID, guild) => {
     selfMute: false,
   });
 
-  const targetChannel = guild.channels.cache.get(VOICE_CHANNEL_ID);
-
-  currentVoiceSession = {
-    guildId: GUILD_ID,
-    guildName: guild.name,
-    channelId: VOICE_CHANNEL_ID,
-    channelName: targetChannel ? targetChannel.name : VOICE_CHANNEL_ID,
-    joinedAt: new Date().toISOString(),
-  };
-
-  activeSpeakers.clear();
-  sessionSpeakers.clear();
-
   const receiver = connection.receiver;
-
   receiver.speaking.on("start", (userId) => {
     activeSpeakers.add(userId);
     sessionSpeakers.add(userId);
@@ -46,6 +47,27 @@ const connectionVoiceService = async (VOICE_CHANNEL_ID, GUILD_ID, guild) => {
     activeSpeakers.delete(userId);
     console.log(`User ${userId} is not speaking`);
   });
+
+  try {
+    await entersState(connection, VoiceConnectionStatus.Ready, 15_000);
+  } catch (error) {
+    connection.destroy();
+    const joinError = new Error(
+      "Bot gagal terhubung ke voice channel. Periksa izin View Channel dan Connect.",
+    );
+    joinError.cause = error;
+    throw joinError;
+  }
+
+  const targetChannel = guild.channels.cache.get(VOICE_CHANNEL_ID);
+
+  currentVoiceSession = {
+    guildId: GUILD_ID,
+    guildName: guild.name,
+    channelId: VOICE_CHANNEL_ID,
+    channelName: targetChannel ? targetChannel.name : VOICE_CHANNEL_ID,
+    joinedAt: new Date().toISOString(),
+  };
 
   return connection;
 };

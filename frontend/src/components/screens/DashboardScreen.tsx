@@ -8,9 +8,7 @@ import {
   Clock,
   Radio,
   FileCheck,
-  TrendingUp,
   Activity,
-  CheckCircle2,
 } from "lucide-react";
 import {
   Card,
@@ -29,11 +27,37 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { mockMeetings, mockSchedules } from "@/data/mockData";
 import type { UserRole } from "@/types";
+import {
+  documentsApi,
+  remindersApi,
+  usersApi,
+  type MeetWiseDocumentDto,
+  type ReminderDto,
+} from "@/services/api";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+interface DashboardData {
+  documentCount: number;
+  reminderCount: number;
+  contributorCount: number;
+  recentDocuments: MeetWiseDocumentDto[];
+  upcomingReminders: ReminderDto[];
+}
+
+const formatDateTime = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Tanggal tidak valid";
+  return date.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const reminderTypeLabel = (type: ReminderDto["type"]) =>
+  type === "KICK_OFF" ? "Kick Off" : "Follow Up";
 
 interface DashboardScreenProps {
   onStartRecorder: () => void;
@@ -53,21 +77,112 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   const [activeTab, setActiveTab] = React.useState<"overview" | "activity">(
     "overview",
   );
+  const [dashboardData, setDashboardData] =
+    React.useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
+
+  React.useEffect(() => {
+    let active = true;
+    Promise.all([
+      documentsApi.getDocuments({ page: 1, limit: 3 }),
+      remindersApi.getReminders({ page: 1, limit: 1 }),
+      remindersApi.getReminders({
+        page: 1,
+        limit: 3,
+        upcomingOnly: true,
+      }),
+      usersApi.getUsers({ page: 1, limit: 1 }),
+    ])
+      .then(
+        ([
+          documentsResponse,
+          reminderCountResponse,
+          upcomingReminderResponse,
+          usersResponse,
+        ]) => {
+          const responses = [
+            documentsResponse,
+            reminderCountResponse,
+            upcomingReminderResponse,
+            usersResponse,
+          ];
+          const failedResponse = responses.find(
+            (response) => !response.success,
+          );
+          if (failedResponse) {
+            throw new Error(failedResponse.message || "Gagal memuat dashboard.");
+          }
+          if (!active) return;
+
+          setDashboardData({
+            documentCount: documentsResponse.meta.total,
+            reminderCount: reminderCountResponse.meta.total,
+            contributorCount: usersResponse.meta.total,
+            recentDocuments: documentsResponse.data,
+            upcomingReminders: upcomingReminderResponse.data,
+          });
+          setLoadError(null);
+        },
+      )
+      .catch((error) => {
+        if (!active) return;
+        console.error("Gagal memuat data dashboard:", error);
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "Data dashboard gagal dimuat.",
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  const formattedCount = (value: number | undefined) =>
+    isLoading ? "…" : value === undefined ? "—" : value.toLocaleString("id-ID");
+  const activityItems = dashboardData
+    ? [
+        ...dashboardData.recentDocuments.map((document) => ({
+          id: `document-${document.id}`,
+          kind: "document" as const,
+          title: "Dokumen AI terbaru",
+          description: `${document.name_document} • ${document.author?.username ?? "Kontributor"}`,
+          timestamp: document.created_at,
+        })),
+        ...dashboardData.upcomingReminders.map((reminder) => ({
+          id: `reminder-${reminder.id}`,
+          kind: "reminder" as const,
+          title: "Reminder terjadwal",
+          description: reminder.title,
+          timestamp: reminder.timeline_activity,
+        })),
+      ].sort(
+        (left, right) =>
+          new Date(right.timestamp).getTime() -
+          new Date(left.timestamp).getTime(),
+      )
+    : [];
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-16">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 pb-16">
       {/* Clean Executive Welcome Bar (No AI Slop gradients) */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-100">
-        <div className="space-y-1">
+      <div className="flex flex-col gap-4 rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-zinc-100 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
               PRD V1.0.0
             </span>
-            <span className="text-xs text-zinc-500">
+            <span className="truncate text-xs text-zinc-500">
               • Hak Akses: {currentRole}
             </span>
           </div>
-          <h2 className="text-base font-semibold tracking-tight text-zinc-100">
+          <h2 className="break-words text-base font-semibold tracking-tight text-zinc-100">
             JunAI Workspace
           </h2>
           <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
@@ -77,10 +192,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
           <Button
             onClick={onStartRecorder}
-            className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs h-8 px-3.5 shadow-xs"
+            className="h-9 w-full bg-zinc-50 px-3.5 text-xs font-medium text-zinc-950 shadow-xs hover:bg-zinc-200 sm:w-auto"
           >
             <Radio className="h-3.5 w-3.5 text-red-600" />
             Mulai Recorder
@@ -88,7 +203,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           <Button
             onClick={onViewHistory}
             variant="outline"
-            className="border-zinc-800 text-zinc-300 hover:bg-zinc-900 text-xs h-8"
+            className="h-9 w-full border-zinc-800 text-xs text-zinc-300 hover:bg-zinc-900 sm:w-auto"
           >
             Lihat Riwayat
           </Button>
@@ -96,10 +211,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       </div>
 
       {/* Tabs: S-06 (Overview) & S-07 (Aktivitas) */}
-      <div className="flex items-center gap-1 border-b border-zinc-800 pb-2">
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto border-b border-zinc-800 pb-2">
         <button
           onClick={() => setActiveTab("overview")}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+          className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
             activeTab === "overview"
               ? "bg-zinc-900 text-zinc-100 font-semibold border border-zinc-800"
               : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50"
@@ -109,21 +224,42 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </button>
         <button
           onClick={() => setActiveTab("activity")}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
             activeTab === "activity"
               ? "bg-zinc-900 text-zinc-100 font-semibold border border-zinc-800"
               : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50"
           }`}
         >
           <Activity className="h-3.5 w-3.5" />
-          S-07 Dashboard Aktivitas Real-time
+          S-07 Aktivitas Dashboard
         </button>
       </div>
+
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-red-900 bg-red-950/30 px-3 py-2 text-xs text-red-300"
+        >
+          <span className="min-w-0 flex-1 break-words">{loadError}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setLoadError(null);
+              setIsLoading(true);
+              setReloadKey((key) => key + 1);
+            }}
+          >
+            Coba lagi
+          </Button>
+        </div>
+      )}
 
       {activeTab === "overview" ? (
         <>
           {/* 4 Metric Cards matching wireframe S-06 in Shadcn style */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
@@ -135,14 +271,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-semibold tracking-tight text-zinc-100">
-                  24
+                  {formattedCount(dashboardData?.documentCount)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-1">
-                  <span className="text-zinc-300 font-medium flex items-center text-[11px]">
-                    <TrendingUp className="h-3 w-3 mr-0.5 text-emerald-400" />{" "}
-                    +12%
-                  </span>
-                  <span>periode ini</span>
+                  <span>Total dokumen meeting</span>
                 </div>
               </CardContent>
             </Card>
@@ -158,7 +290,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-semibold tracking-tight text-zinc-100">
-                  18
+                  {formattedCount(dashboardData?.documentCount)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-1">
                   <Badge
@@ -167,7 +299,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   >
                     PDF &amp; TXT
                   </Badge>
-                  <span>Gemini Flash</span>
+                  <span>Total dokumen tersimpan</span>
                 </div>
               </CardContent>
             </Card>
@@ -183,11 +315,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-semibold tracking-tight text-zinc-100">
-                  4
+                  {formattedCount(dashboardData?.reminderCount)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-1">
                   <Clock className="h-3 w-3 text-zinc-400" />
-                  <span>Pengingat aktif</span>
+                  <span>Semua reminder</span>
                 </div>
               </CardContent>
             </Card>
@@ -203,98 +335,102 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-semibold tracking-tight text-zinc-100">
-                  12
+                  {formattedCount(dashboardData?.contributorCount)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-1">
-                  <span>Partisipan terdaftar</span>
+                  <span>Semua user terdaftar</span>
                 </div>
               </CardContent>
             </Card>
           </div>
 
           {/* 2 Main Panels matching Wireframe S-06 */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
             {/* Left: Jadwal Mendatang */}
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
                   <CardTitle>Jadwal Mendatang</CardTitle>
                   <CardDescription>
-                    Daftar rencana meeting dan sinkronisasi bot
+                    Reminder yang belum jatuh tempo
                   </CardDescription>
                 </div>
                 <Button
                   onClick={onViewSchedule}
                   variant="ghost"
                   size="sm"
-                  className="text-xs text-zinc-400 hover:text-zinc-100 gap-1"
+                  className="h-8 max-w-full gap-1 whitespace-nowrap text-xs text-zinc-400 hover:text-zinc-100"
                 >
                   Lihat Kalender <ArrowUpRight className="h-3.5 w-3.5" />
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table className="min-w-[590px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Judul Kegiatan</TableHead>
-                      <TableHead>Platform</TableHead>
+                      <TableHead>Tipe</TableHead>
                       <TableHead>Waktu</TableHead>
                       <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mockSchedules.slice(0, 3).map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          <div className="font-medium text-xs text-zinc-200">
-                            {item.title}
-                          </div>
-                          <span className="text-[11px] text-zinc-500">
-                            {item.activityType}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              item.platform === "Discord"
-                                ? "discord"
-                                : item.platform === "Zoom"
-                                  ? "zoom"
-                                  : "gmeet"
-                            }
-                            className="text-[10px]"
-                          >
-                            {item.platform}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-zinc-400 font-mono">
-                          {new Date(item.dateTime).toLocaleTimeString("id-ID", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}{" "}
-                          WIB
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            onClick={onStartRecorder}
-                            size="sm"
-                            variant="secondary"
-                            className="text-[11px] h-7 px-2.5"
-                          >
-                            Siapkan
-                          </Button>
+                    {isLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-zinc-500">
+                          Memuat reminder...
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : dashboardData?.upcomingReminders.length ? (
+                      dashboardData.upcomingReminders.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>
+                            <div className="font-medium text-xs text-zinc-200">
+                              {item.title}
+                            </div>
+                            <span className="text-[11px] text-zinc-500">
+                              {item.user?.username ?? "Pengguna"}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] border-zinc-800 text-zinc-400"
+                            >
+                              {reminderTypeLabel(item.type)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-400">
+                            {formatDateTime(item.timeline_activity)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              onClick={onStartRecorder}
+                              size="sm"
+                              variant="secondary"
+                              className="text-[11px] h-7 px-2.5"
+                            >
+                              Siapkan
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-zinc-500">
+                          Tidak ada reminder mendatang.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>
             </Card>
 
             {/* Right: Meeting Terbaru & Dokumen AI */}
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
                   <CardTitle>Meeting Terbaru</CardTitle>
                   <CardDescription>
                     Hasil meeting terakhir &amp; rangkuman Gemini
@@ -304,60 +440,63 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   onClick={onViewHistory}
                   variant="ghost"
                   size="sm"
-                  className="text-xs text-zinc-400 hover:text-zinc-100 gap-1"
+                  className="h-8 max-w-full gap-1 whitespace-nowrap text-xs text-zinc-400 hover:text-zinc-100"
                 >
                   Semua Riwayat <ArrowUpRight className="h-3.5 w-3.5" />
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table className="min-w-[590px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Meeting</TableHead>
-                      <TableHead>Format</TableHead>
-                      <TableHead>Durasi</TableHead>
+                      <TableHead>Kontributor</TableHead>
+                      <TableHead>Tanggal</TableHead>
                       <TableHead className="text-right">Dokumen</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mockMeetings.slice(0, 3).map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          <div className="font-medium text-xs text-zinc-200 truncate max-w-[200px]">
-                            {item.title}
-                          </div>
-                          <span className="text-[11px] text-zinc-500">
-                            {item.date} • {item.organizer}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] font-mono border-zinc-800 text-zinc-400"
-                          >
-                            {item.summaryDocId === "doc-02"
-                              ? "TXT"
-                              : "PDF & TXT"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-zinc-400 font-mono">
-                          {item.durationMinutes} mnt
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            onClick={() => {
-                              if (item.summaryDocId)
-                                onViewDocument(item.summaryDocId);
-                            }}
-                            size="sm"
-                            variant="secondary"
-                            className="text-[11px] h-7 px-2.5 text-zinc-200 font-medium"
-                          >
-                            Buka
-                          </Button>
+                    {isLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-zinc-500">
+                          Memuat dokumen meeting...
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : dashboardData?.recentDocuments.length ? (
+                      dashboardData.recentDocuments.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>
+                            <div className="max-w-[140px] truncate text-xs font-medium text-zinc-200 sm:max-w-[200px]">
+                              {item.name_document}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-xs text-zinc-400">
+                              {item.author?.username ?? "—"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-400">
+                            {formatDateTime(item.created_at)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              onClick={() => onViewDocument(item.id)}
+                              size="sm"
+                              variant="secondary"
+                              className="text-[11px] h-7 px-2.5 text-zinc-200 font-medium"
+                            >
+                              Buka
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-zinc-500">
+                          Belum ada dokumen meeting.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -365,83 +504,57 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </div>
         </>
       ) : (
-        /* S-07 Dashboard Aktivitas View */
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>Timeline Aktivitas Sistem Real-Time</CardTitle>
+            <CardTitle>Aktivitas Dokumen &amp; Reminder</CardTitle>
             <CardDescription>
-              Catatan pemrosesan rekaman audio, penggabungan PCM ke WAV, dan
-              transkrip AI
+              Dokumen meeting terbaru dan jadwal reminder mendatang dari sistem.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-[1px] before:bg-zinc-800">
-              <div className="relative flex items-start gap-3">
-                <div className="absolute -left-6 mt-1 w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-emerald-400">
-                  <CheckCircle2 className="w-3 h-3" />
-                </div>
-                <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-zinc-200">
-                      Gemini Rangkuman Berhasil Dibuat
-                    </span>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      10m ago
-                    </span>
+          <CardContent className="space-y-3">
+            {isLoading ? (
+              <p role="status" className="py-6 text-center text-xs text-zinc-500">
+                Memuat aktivitas...
+              </p>
+            ) : activityItems.length > 0 ? (
+              activityItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3"
+                >
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-zinc-400">
+                    {item.kind === "document" ? (
+                      <FileCheck className="h-3.5 w-3.5" />
+                    ) : (
+                      <Calendar className="h-3.5 w-3.5" />
+                    )}
                   </div>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Dokumen &quot;Project Alpha Summary &amp; Architecture
-                    Decisions&quot; siap diunduh dalam format PDF dan TXT.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative flex items-start gap-3">
-                <div className="absolute -left-6 mt-1 w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-sky-400">
-                  <FileCheck className="w-3 h-3" />
-                </div>
-                <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-zinc-200">
-                      Audio Processing Berhasil
-                    </span>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      25m ago
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-zinc-200">
+                        {item.title}
+                      </span>
+                      <span className="text-[10px] font-mono text-zinc-500">
+                        {formatDateTime(item.timestamp)}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-zinc-400">
+                      {item.description}
+                    </p>
                   </div>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    8 stream audio .pcm selesai digabungkan menjadi file stereo
-                    .wav 16-bit 48kHz tanpa latency drift.
-                  </p>
                 </div>
-              </div>
-
-              <div className="relative flex items-start gap-3">
-                <div className="absolute -left-6 mt-1 w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-zinc-400">
-                  <Radio className="w-3 h-3" />
-                </div>
-                <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-zinc-200">
-                      Sesi Rekaman Discord Selesai
-                    </span>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      40m ago
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Meeting #core-architecture dengan 8 partisipan selesai
-                    direkam secara otomatis oleh JunAI Bot.
-                  </p>
-                </div>
-              </div>
-            </div>
+              ))
+            ) : (
+              <p className="py-6 text-center text-xs text-zinc-500">
+                Belum ada dokumen atau reminder untuk ditampilkan.
+              </p>
+            )}
           </CardContent>
         </Card>
       )}
 
       {/* Wireframe Reference Tag */}
-      <div className="pt-2 text-[10px] text-zinc-500 flex items-center justify-between border-t border-zinc-850">
+      <div className="flex flex-col justify-between gap-1 border-t border-zinc-850 pt-2 text-[10px] text-zinc-500 sm:flex-row sm:items-center">
         <span>JunAI • PRD V1.0.0 • Wireframe S-06 &amp; S-07</span>
         <span className="font-mono">Shadcn Dark Theme (bg-zinc-950)</span>
       </div>

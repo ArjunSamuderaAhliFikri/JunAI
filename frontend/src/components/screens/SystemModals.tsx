@@ -1,32 +1,34 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import {
-  Search,
   AlertOctagon,
   Inbox,
-  FileText,
-  Radio,
   RotateCcw,
 } from 'lucide-react'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { mockMeetings, mockDocuments, wireframeScreensList } from '@/data/mockData'
+import { Input } from '@/components/ui/input'
+import { wireframeScreensList } from '@/data/mockData'
 
-// S-50: Command Palette / Global Search
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onNavigate: (tab: any, id?: string) => void
+  enabled: boolean
+  pageTitle: string
+  query: string
+  onQueryChange: (query: string) => void
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
   onOpenChange,
-  onNavigate,
+  enabled,
+  pageTitle,
+  query,
+  onQueryChange,
 }) => {
-  const [query, setQuery] = useState('')
-
   useEffect(() => {
+    if (!enabled) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault()
@@ -35,113 +37,43 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, onOpenChange])
+  }, [enabled, open, onOpenChange])
 
-  if (!open) return null
-
-  const filteredDocs = mockDocuments.filter((d) =>
-    d.title.toLowerCase().includes(query.toLowerCase())
-  )
-  const filteredMeetings = mockMeetings.filter((m) =>
-    m.title.toLowerCase().includes(query.toLowerCase())
-  )
-  const filteredScreens = wireframeScreensList.filter(
-    (s) =>
-      s.id.toLowerCase().includes(query.toLowerCase()) ||
-      s.name.toLowerCase().includes(query.toLowerCase()) ||
-      s.group.toLowerCase().includes(query.toLowerCase())
-  )
+  if (!open || !enabled) return null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-0 overflow-hidden rounded-xl shadow-2xl border-zinc-800 bg-zinc-950">
-        <div className="p-3 border-b border-zinc-850 flex items-center gap-2 bg-zinc-900/50">
-          <Search className="h-4 w-4 text-zinc-500 shrink-0 ml-1" />
-          <input
+      <DialogContent className="max-w-xl overflow-hidden rounded-xl border-zinc-800 bg-zinc-950">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            onOpenChange(false)
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Pencarian Halaman</DialogTitle>
+            <DialogDescription>
+              Hasil pencarian akan difilter pada halaman {pageTitle}.
+            </DialogDescription>
+          </DialogHeader>
+          <Input
             autoFocus
-            className="w-full bg-transparent text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none"
-            placeholder="Cari dokumen, rapat, user, atau nomor wireframe (S-01 s/d S-50)..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder={`Cari data pada ${pageTitle.toLowerCase()}...`}
+            aria-label={`Cari pada halaman ${pageTitle}`}
           />
-          <kbd className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-850 border border-zinc-750 text-zinc-400 font-mono">
-            ESC
-          </kbd>
-        </div>
-
-        <div className="max-h-80 overflow-y-auto p-2 space-y-2.5">
-          {filteredScreens.length > 0 && (
-            <div className="space-y-0.5">
-              <span className="px-2 text-[10px] font-medium text-zinc-500 uppercase tracking-wider font-mono">
-                Wireframes
-              </span>
-              {filteredScreens.slice(0, 4).map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => {
-                    onOpenChange(false)
-                    onNavigate('wireframe', s.id)
-                  }}
-                  className="w-full flex items-center justify-between p-2 rounded-md text-xs text-left hover:bg-zinc-900 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-zinc-100">{s.id}</span>
-                    <span className="text-zinc-300">{s.name}</span>
-                  </div>
-                  <Badge variant="outline" className="text-[10px] font-mono border-zinc-800">{s.group}</Badge>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {filteredDocs.length > 0 && (
-            <div className="space-y-0.5">
-              <span className="px-2 text-[10px] font-medium text-zinc-500 uppercase tracking-wider font-mono">
-                Dokumen AI
-              </span>
-              {filteredDocs.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => {
-                    onOpenChange(false)
-                    onNavigate('documents', d.id)
-                  }}
-                  className="w-full flex items-center justify-between p-2 rounded-md text-xs text-left hover:bg-zinc-900 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <FileText className="h-3.5 w-3.5 text-zinc-400" />
-                    <span className="text-zinc-300 truncate">{d.title}</span>
-                  </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">{d.format}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {filteredMeetings.length > 0 && (
-            <div className="space-y-0.5">
-              <span className="px-2 text-[10px] font-medium text-zinc-500 uppercase tracking-wider font-mono">
-                Riwayat Meeting
-              </span>
-              {filteredMeetings.map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => {
-                    onOpenChange(false)
-                    onNavigate('history')
-                  }}
-                  className="w-full flex items-center justify-between p-2 rounded-md text-xs text-left hover:bg-zinc-900 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <Radio className="h-3.5 w-3.5 text-zinc-400" />
-                    <span className="text-zinc-300 truncate">{m.title}</span>
-                  </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">{m.platform}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onQueryChange('')}
+            >
+              Bersihkan
+            </Button>
+            <Button type="submit">Terapkan</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

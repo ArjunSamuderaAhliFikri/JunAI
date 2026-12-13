@@ -21,6 +21,8 @@ export { usersApi, createUsersApi } from "./users.api";
 export { rolesApi, createRolesApi } from "./roles.api";
 export { documentsApi, createDocumentsApi } from "./documents.api";
 export { remindersApi, createRemindersApi } from "./reminders.api";
+export { followUpsApi, createFollowUpsApi } from "./followUps.api";
+export { tasksApi, createTasksApi } from "./tasks.api";
 export { notificationsApi, createNotificationsApi } from "./notifications.api";
 export { chatsApi, createChatsApi } from "./chats.api";
 export { discordApi, createDiscordApi } from "./discord.api";
@@ -40,6 +42,8 @@ import { usersApi } from "./users.api";
 import { rolesApi } from "./roles.api";
 import { documentsApi } from "./documents.api";
 import { remindersApi } from "./reminders.api";
+import { followUpsApi } from "./followUps.api";
+import { tasksApi } from "./tasks.api";
 import { notificationsApi } from "./notifications.api";
 import { chatsApi } from "./chats.api";
 import { discordApi } from "./discord.api";
@@ -50,6 +54,8 @@ export const api = {
   roles: rolesApi,
   documents: documentsApi,
   reminders: remindersApi,
+  followUps: followUpsApi,
+  tasks: tasksApi,
   notifications: notificationsApi,
   chats: chatsApi,
   discord: discordApi,

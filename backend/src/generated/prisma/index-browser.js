@@ -150,6 +150,7 @@ exports.Prisma.MeetWiseScalarFieldEnum = {
   name_document: 'name_document',
   author_id: 'author_id',
   text: 'text',
+  pdf_path: 'pdf_path',
   is_deleted: 'is_deleted',
   created_at: 'created_at',
   updated_at: 'updated_at',
@@ -189,6 +190,34 @@ exports.Prisma.ReminderScalarFieldEnum = {
   created_at: 'created_at',
   updated_at: 'updated_at',
   deleted_at: 'deleted_at'
+};
+
+exports.Prisma.FollowUpScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  meeting_title: 'meeting_title',
+  description: 'description',
+  priority: 'priority',
+  status: 'status',
+  due_date: 'due_date',
+  assignee_id: 'assignee_id',
+  created_by_id: 'created_by_id',
+  is_deleted: 'is_deleted',
+  deleted_at: 'deleted_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.TaskScalarFieldEnum = {
+  id: 'id',
+  follow_up_id: 'follow_up_id',
+  title: 'title',
+  description: 'description',
+  is_completed: 'is_completed',
+  is_deleted: 'is_deleted',
+  deleted_at: 'deleted_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.ChatSubReminderHistoryScalarFieldEnum = {
@@ -255,6 +284,18 @@ exports.ReminderTypeName = exports.$Enums.ReminderTypeName = {
   CUSTOM: 'CUSTOM'
 };
 
+exports.FollowUpPriorityName = exports.$Enums.FollowUpPriorityName = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+};
+
+exports.FollowUpStatusName = exports.$Enums.FollowUpStatusName = {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE'
+};
+
 exports.Prisma.ModelName = {
   Role: 'Role',
   User: 'User',
@@ -262,6 +303,8 @@ exports.Prisma.ModelName = {
   DocumentHistory: 'DocumentHistory',
   Notification: 'Notification',
   Reminder: 'Reminder',
+  FollowUp: 'FollowUp',
+  Task: 'Task',
   ChatSubReminderHistory: 'ChatSubReminderHistory',
   ChatReminderHistoryDetail: 'ChatReminderHistoryDetail',
   notification_fd: 'notification_fd'

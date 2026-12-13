@@ -8,13 +8,20 @@ const { NotFoundError } = require("../../utils/errors.util");
  * Handles all business logic related to Reminder entity.
  */
 
-const findAllReminders = async ({ page = 1, limit = 10, userId = null, type = null }) => {
+const findAllReminders = async ({
+  page = 1,
+  limit = 10,
+  userId = null,
+  type = null,
+  upcomingOnly = false,
+}) => {
   const skip = (page - 1) * limit;
 
   const where = {
     is_deleted: false,
     ...(userId && { user_id: userId }),
     ...(type && { type }),
+    ...(upcomingOnly && { timeline_activity: { gte: new Date() } }),
   };
 
   const [reminders, total] = await Promise.all([

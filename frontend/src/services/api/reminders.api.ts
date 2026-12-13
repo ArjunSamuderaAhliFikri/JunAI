@@ -13,6 +13,7 @@ import type {
 export interface ReminderFilterParams extends PaginationParams {
   userId?: number;
   type?: 'Kick Off' | 'Deadline' | 'Follow Up' | 'Custom';
+  upcomingOnly?: boolean;
 }
 
 export const createRemindersApi = (client: FetchApiClient = apiClient) => ({

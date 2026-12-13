@@ -14,7 +14,11 @@ const getUsers = asyncHandler(async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const search = req.query.search || "";
 
-  const { users, total } = await userService.findAllUsers({ page, limit, search });
+  const { users, total } = await userService.findAllUsers({
+    page,
+    limit,
+    search,
+  });
 
   return sendPaginated(res, {
     data: users,

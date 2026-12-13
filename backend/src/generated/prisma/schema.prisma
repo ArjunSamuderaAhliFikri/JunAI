@@ -38,6 +38,8 @@ model User {
   meetwise_documents          MeetWise[]
   notifications               Notification[]
   reminders                   Reminder[]
+  assigned_follow_ups         FollowUp[]                  @relation("FollowUpAssignee")
+  created_follow_ups          FollowUp[]                  @relation("FollowUpCreator")
   role                        Role                        @relation(fields: [role_id], references: [id])
 
   @@map("users")
@@ -48,6 +50,7 @@ model MeetWise {
   name_document      String            @db.VarChar(255)
   author_id          String
   text               String?           @db.Text
+  pdf_path           String?           @db.VarChar(1024)
   is_deleted         Boolean           @default(false)
   created_at         DateTime          @default(now())
   updated_at         DateTime          @updatedAt
@@ -100,6 +103,45 @@ model Reminder {
   user              User             @relation(fields: [user_id], references: [id])
 
   @@map("reminders")
+}
+
+model FollowUp {
+  id            String               @id @default(uuid())
+  title         String               @db.VarChar(255)
+  meeting_title String?              @db.VarChar(255)
+  description   String?              @db.Text
+  priority      FollowUpPriorityName @default(MEDIUM)
+  status        FollowUpStatusName   @default(TODO)
+  due_date      DateTime?
+  assignee_id   String?
+  created_by_id String
+  is_deleted    Boolean              @default(false)
+  deleted_at    DateTime?
+  created_at    DateTime             @default(now())
+  updated_at    DateTime             @updatedAt
+  assignee      User?                @relation("FollowUpAssignee", fields: [assignee_id], references: [id])
+  created_by    User                 @relation("FollowUpCreator", fields: [created_by_id], references: [id])
+  tasks         Task[]
+
+  @@index([status, is_deleted])
+  @@index([assignee_id])
+  @@map("follow_ups")
+}
+
+model Task {
+  id           String    @id @default(uuid())
+  follow_up_id String
+  title        String    @db.VarChar(255)
+  description  String?   @db.Text
+  is_completed Boolean   @default(false)
+  is_deleted   Boolean   @default(false)
+  deleted_at   DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  follow_up    FollowUp  @relation(fields: [follow_up_id], references: [id], onDelete: Cascade)
+
+  @@index([follow_up_id, is_deleted])
+  @@map("tasks")
 }
 
 model ChatSubReminderHistory {
@@ -155,6 +197,18 @@ enum NotificationTypeName {
   MEETING_REMINDER @map("Meeting Reminder")
   MEETING_STARTED  @map("Meeting Started")
   MEETING_ENDED    @map("Meeting Ended")
+}
+
+enum FollowUpPriorityName {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum FollowUpStatusName {
+  TODO
+  IN_PROGRESS
+  DONE
 }
 
 enum StatusUserName {

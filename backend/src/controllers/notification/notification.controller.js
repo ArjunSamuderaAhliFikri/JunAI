@@ -46,7 +46,10 @@ const getNotificationById = asyncHandler(async (req, res) => {
   });
 });
 
-const { dispatchNotification } = require("../../services/notification/notificationDispatcher.service");
+const {
+  dispatchNotification,
+  dispatchNotifications,
+} = require("../../services/notification/notificationDispatcher.service");
 
 /**
  * @desc    Create new notification and dispatch real-time & Discord
@@ -71,6 +74,35 @@ const createNotification = asyncHandler(async (req, res) => {
     data: notification,
     message: "Notifikasi berhasil dibuat dan dikirimkan secara real-time",
     statusCode: 201,
+  });
+});
+
+const createNotificationForAllActiveUsers = asyncHandler(async (req, res) => {
+  const { title, message, type, sendDiscord } = req.body;
+
+  if (!title || !message) {
+    throw new ValidationError("title dan message wajib diisi");
+  }
+
+  const userIds = await notificationService.findActiveUserIds();
+  if (userIds.length === 0) {
+    return sendSuccess(res, {
+      data: { count: 0 },
+      message: "Tidak ada pengguna aktif untuk menerima notifikasi",
+    });
+  }
+
+  const notifications = await dispatchNotifications({
+    title,
+    message,
+    type: type || "MEETING_REMINDER",
+    userIds,
+    sendDiscord: sendDiscord !== undefined ? sendDiscord : true,
+  });
+
+  return sendSuccess(res, {
+    data: { count: notifications.length },
+    message: "Notifikasi berhasil dikirim ke semua pengguna aktif",
   });
 });
 
@@ -139,6 +171,7 @@ module.exports = {
   getNotifications,
   getNotificationById,
   createNotification,
+  createNotificationForAllActiveUsers,
   markAsRead,
   markAllAsRead,
   getUnreadCount,
