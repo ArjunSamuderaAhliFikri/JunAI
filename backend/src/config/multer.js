@@ -2,18 +2,30 @@
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const multer = require("multer");
+
+const meetingAudioDirectory = path.resolve(
+  process.cwd(),
+  "uploads",
+  "meeting-audio",
+);
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "uploads/");
+    fs.mkdirSync(meetingAudioDirectory, { recursive: true });
+    cb(null, meetingAudioDirectory);
   },
   filename: function (req, file, cb) {
-    cb(null, file.originalname);
+    const extension = path.extname(file.originalname).toLowerCase();
+    cb(null, `meeting-${crypto.randomBytes(16).toString("hex")}${extension}`);
   },
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 100 * 1024 * 1024 },
+});
 
 // Dedicated storage for audio transcription tests so uploads do not overwrite
 // each other and generated Whisper outputs stay in one folder.

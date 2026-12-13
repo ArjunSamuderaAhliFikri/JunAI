@@ -24,6 +24,16 @@ export type Role = $Result.DefaultSelection<Prisma.$RolePayload>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model GoogleMeetCredential
+ * 
+ */
+export type GoogleMeetCredential = $Result.DefaultSelection<Prisma.$GoogleMeetCredentialPayload>
+/**
+ * Model GoogleMeetSession
+ * 
+ */
+export type GoogleMeetSession = $Result.DefaultSelection<Prisma.$GoogleMeetSessionPayload>
+/**
  * Model MeetWise
  * 
  */
@@ -280,6 +290,26 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.googleMeetCredential`: Exposes CRUD operations for the **GoogleMeetCredential** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GoogleMeetCredentials
+    * const googleMeetCredentials = await prisma.googleMeetCredential.findMany()
+    * ```
+    */
+  get googleMeetCredential(): Prisma.GoogleMeetCredentialDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.googleMeetSession`: Exposes CRUD operations for the **GoogleMeetSession** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GoogleMeetSessions
+    * const googleMeetSessions = await prisma.googleMeetSession.findMany()
+    * ```
+    */
+  get googleMeetSession(): Prisma.GoogleMeetSessionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.meetWise`: Exposes CRUD operations for the **MeetWise** model.
@@ -819,6 +849,8 @@ export namespace Prisma {
   export const ModelName: {
     Role: 'Role',
     User: 'User',
+    GoogleMeetCredential: 'GoogleMeetCredential',
+    GoogleMeetSession: 'GoogleMeetSession',
     MeetWise: 'MeetWise',
     DocumentHistory: 'DocumentHistory',
     Notification: 'Notification',
@@ -843,7 +875,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "role" | "user" | "meetWise" | "documentHistory" | "notification" | "reminder" | "followUp" | "task" | "chatSubReminderHistory" | "chatReminderHistoryDetail" | "notification_fd"
+      modelProps: "role" | "user" | "googleMeetCredential" | "googleMeetSession" | "meetWise" | "documentHistory" | "notification" | "reminder" | "followUp" | "task" | "chatSubReminderHistory" | "chatReminderHistoryDetail" | "notification_fd"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -992,6 +1024,154 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      GoogleMeetCredential: {
+        payload: Prisma.$GoogleMeetCredentialPayload<ExtArgs>
+        fields: Prisma.GoogleMeetCredentialFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GoogleMeetCredentialFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GoogleMeetCredentialFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          findFirst: {
+            args: Prisma.GoogleMeetCredentialFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GoogleMeetCredentialFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          findMany: {
+            args: Prisma.GoogleMeetCredentialFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>[]
+          }
+          create: {
+            args: Prisma.GoogleMeetCredentialCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          createMany: {
+            args: Prisma.GoogleMeetCredentialCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GoogleMeetCredentialCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>[]
+          }
+          delete: {
+            args: Prisma.GoogleMeetCredentialDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          update: {
+            args: Prisma.GoogleMeetCredentialUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          deleteMany: {
+            args: Prisma.GoogleMeetCredentialDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GoogleMeetCredentialUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GoogleMeetCredentialUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>[]
+          }
+          upsert: {
+            args: Prisma.GoogleMeetCredentialUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetCredentialPayload>
+          }
+          aggregate: {
+            args: Prisma.GoogleMeetCredentialAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGoogleMeetCredential>
+          }
+          groupBy: {
+            args: Prisma.GoogleMeetCredentialGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GoogleMeetCredentialGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GoogleMeetCredentialCountArgs<ExtArgs>
+            result: $Utils.Optional<GoogleMeetCredentialCountAggregateOutputType> | number
+          }
+        }
+      }
+      GoogleMeetSession: {
+        payload: Prisma.$GoogleMeetSessionPayload<ExtArgs>
+        fields: Prisma.GoogleMeetSessionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GoogleMeetSessionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GoogleMeetSessionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          findFirst: {
+            args: Prisma.GoogleMeetSessionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GoogleMeetSessionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          findMany: {
+            args: Prisma.GoogleMeetSessionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>[]
+          }
+          create: {
+            args: Prisma.GoogleMeetSessionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          createMany: {
+            args: Prisma.GoogleMeetSessionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GoogleMeetSessionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>[]
+          }
+          delete: {
+            args: Prisma.GoogleMeetSessionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          update: {
+            args: Prisma.GoogleMeetSessionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          deleteMany: {
+            args: Prisma.GoogleMeetSessionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GoogleMeetSessionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GoogleMeetSessionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>[]
+          }
+          upsert: {
+            args: Prisma.GoogleMeetSessionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleMeetSessionPayload>
+          }
+          aggregate: {
+            args: Prisma.GoogleMeetSessionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGoogleMeetSession>
+          }
+          groupBy: {
+            args: Prisma.GoogleMeetSessionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GoogleMeetSessionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GoogleMeetSessionCountArgs<ExtArgs>
+            result: $Utils.Optional<GoogleMeetSessionCountAggregateOutputType> | number
           }
         }
       }
@@ -1786,6 +1966,8 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     role?: RoleOmit
     user?: UserOmit
+    googleMeetCredential?: GoogleMeetCredentialOmit
+    googleMeetSession?: GoogleMeetSessionOmit
     meetWise?: MeetWiseOmit
     documentHistory?: DocumentHistoryOmit
     notification?: NotificationOmit
@@ -1908,6 +2090,7 @@ export namespace Prisma {
   export type UserCountOutputType = {
     chat_reminder_details: number
     chat_sub_reminder_histories: number
+    google_meet_sessions: number
     meetwise_documents: number
     notifications: number
     reminders: number
@@ -1918,6 +2101,7 @@ export namespace Prisma {
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     chat_reminder_details?: boolean | UserCountOutputTypeCountChat_reminder_detailsArgs
     chat_sub_reminder_histories?: boolean | UserCountOutputTypeCountChat_sub_reminder_historiesArgs
+    google_meet_sessions?: boolean | UserCountOutputTypeCountGoogle_meet_sessionsArgs
     meetwise_documents?: boolean | UserCountOutputTypeCountMeetwise_documentsArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     reminders?: boolean | UserCountOutputTypeCountRemindersArgs
@@ -1948,6 +2132,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountChat_sub_reminder_historiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ChatSubReminderHistoryWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountGoogle_meet_sessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GoogleMeetSessionWhereInput
   }
 
   /**
@@ -3401,6 +3592,8 @@ export namespace Prisma {
     deleted_at?: boolean
     chat_reminder_details?: boolean | User$chat_reminder_detailsArgs<ExtArgs>
     chat_sub_reminder_histories?: boolean | User$chat_sub_reminder_historiesArgs<ExtArgs>
+    google_meet_credential?: boolean | User$google_meet_credentialArgs<ExtArgs>
+    google_meet_sessions?: boolean | User$google_meet_sessionsArgs<ExtArgs>
     meetwise_documents?: boolean | User$meetwise_documentsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     reminders?: boolean | User$remindersArgs<ExtArgs>
@@ -3464,6 +3657,8 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     chat_reminder_details?: boolean | User$chat_reminder_detailsArgs<ExtArgs>
     chat_sub_reminder_histories?: boolean | User$chat_sub_reminder_historiesArgs<ExtArgs>
+    google_meet_credential?: boolean | User$google_meet_credentialArgs<ExtArgs>
+    google_meet_sessions?: boolean | User$google_meet_sessionsArgs<ExtArgs>
     meetwise_documents?: boolean | User$meetwise_documentsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     reminders?: boolean | User$remindersArgs<ExtArgs>
@@ -3484,6 +3679,8 @@ export namespace Prisma {
     objects: {
       chat_reminder_details: Prisma.$ChatReminderHistoryDetailPayload<ExtArgs>[]
       chat_sub_reminder_histories: Prisma.$ChatSubReminderHistoryPayload<ExtArgs>[]
+      google_meet_credential: Prisma.$GoogleMeetCredentialPayload<ExtArgs> | null
+      google_meet_sessions: Prisma.$GoogleMeetSessionPayload<ExtArgs>[]
       meetwise_documents: Prisma.$MeetWisePayload<ExtArgs>[]
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       reminders: Prisma.$ReminderPayload<ExtArgs>[]
@@ -3901,6 +4098,8 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     chat_reminder_details<T extends User$chat_reminder_detailsArgs<ExtArgs> = {}>(args?: Subset<T, User$chat_reminder_detailsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatReminderHistoryDetailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     chat_sub_reminder_histories<T extends User$chat_sub_reminder_historiesArgs<ExtArgs> = {}>(args?: Subset<T, User$chat_sub_reminder_historiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatSubReminderHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    google_meet_credential<T extends User$google_meet_credentialArgs<ExtArgs> = {}>(args?: Subset<T, User$google_meet_credentialArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    google_meet_sessions<T extends User$google_meet_sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$google_meet_sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     meetwise_documents<T extends User$meetwise_documentsArgs<ExtArgs> = {}>(args?: Subset<T, User$meetwise_documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MeetWisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reminders<T extends User$remindersArgs<ExtArgs> = {}>(args?: Subset<T, User$remindersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4398,6 +4597,49 @@ export namespace Prisma {
   }
 
   /**
+   * User.google_meet_credential
+   */
+  export type User$google_meet_credentialArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    where?: GoogleMeetCredentialWhereInput
+  }
+
+  /**
+   * User.google_meet_sessions
+   */
+  export type User$google_meet_sessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    where?: GoogleMeetSessionWhereInput
+    orderBy?: GoogleMeetSessionOrderByWithRelationInput | GoogleMeetSessionOrderByWithRelationInput[]
+    cursor?: GoogleMeetSessionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GoogleMeetSessionScalarFieldEnum | GoogleMeetSessionScalarFieldEnum[]
+  }
+
+  /**
    * User.meetwise_documents
    */
   export type User$meetwise_documentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4533,6 +4775,2197 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GoogleMeetCredential
+   */
+
+  export type AggregateGoogleMeetCredential = {
+    _count: GoogleMeetCredentialCountAggregateOutputType | null
+    _min: GoogleMeetCredentialMinAggregateOutputType | null
+    _max: GoogleMeetCredentialMaxAggregateOutputType | null
+  }
+
+  export type GoogleMeetCredentialMinAggregateOutputType = {
+    id: string | null
+    user_id: string | null
+    encrypted_tokens: string | null
+    oauth_state_hash: string | null
+    oauth_state_expires_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GoogleMeetCredentialMaxAggregateOutputType = {
+    id: string | null
+    user_id: string | null
+    encrypted_tokens: string | null
+    oauth_state_hash: string | null
+    oauth_state_expires_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GoogleMeetCredentialCountAggregateOutputType = {
+    id: number
+    user_id: number
+    encrypted_tokens: number
+    oauth_state_hash: number
+    oauth_state_expires_at: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type GoogleMeetCredentialMinAggregateInputType = {
+    id?: true
+    user_id?: true
+    encrypted_tokens?: true
+    oauth_state_hash?: true
+    oauth_state_expires_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type GoogleMeetCredentialMaxAggregateInputType = {
+    id?: true
+    user_id?: true
+    encrypted_tokens?: true
+    oauth_state_hash?: true
+    oauth_state_expires_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type GoogleMeetCredentialCountAggregateInputType = {
+    id?: true
+    user_id?: true
+    encrypted_tokens?: true
+    oauth_state_hash?: true
+    oauth_state_expires_at?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type GoogleMeetCredentialAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleMeetCredential to aggregate.
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetCredentials to fetch.
+     */
+    orderBy?: GoogleMeetCredentialOrderByWithRelationInput | GoogleMeetCredentialOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GoogleMeetCredentialWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetCredentials from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetCredentials.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GoogleMeetCredentials
+    **/
+    _count?: true | GoogleMeetCredentialCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GoogleMeetCredentialMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GoogleMeetCredentialMaxAggregateInputType
+  }
+
+  export type GetGoogleMeetCredentialAggregateType<T extends GoogleMeetCredentialAggregateArgs> = {
+        [P in keyof T & keyof AggregateGoogleMeetCredential]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGoogleMeetCredential[P]>
+      : GetScalarType<T[P], AggregateGoogleMeetCredential[P]>
+  }
+
+
+
+
+  export type GoogleMeetCredentialGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GoogleMeetCredentialWhereInput
+    orderBy?: GoogleMeetCredentialOrderByWithAggregationInput | GoogleMeetCredentialOrderByWithAggregationInput[]
+    by: GoogleMeetCredentialScalarFieldEnum[] | GoogleMeetCredentialScalarFieldEnum
+    having?: GoogleMeetCredentialScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GoogleMeetCredentialCountAggregateInputType | true
+    _min?: GoogleMeetCredentialMinAggregateInputType
+    _max?: GoogleMeetCredentialMaxAggregateInputType
+  }
+
+  export type GoogleMeetCredentialGroupByOutputType = {
+    id: string
+    user_id: string
+    encrypted_tokens: string | null
+    oauth_state_hash: string | null
+    oauth_state_expires_at: Date | null
+    created_at: Date
+    updated_at: Date
+    _count: GoogleMeetCredentialCountAggregateOutputType | null
+    _min: GoogleMeetCredentialMinAggregateOutputType | null
+    _max: GoogleMeetCredentialMaxAggregateOutputType | null
+  }
+
+  type GetGoogleMeetCredentialGroupByPayload<T extends GoogleMeetCredentialGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GoogleMeetCredentialGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GoogleMeetCredentialGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GoogleMeetCredentialGroupByOutputType[P]>
+            : GetScalarType<T[P], GoogleMeetCredentialGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GoogleMeetCredentialSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    encrypted_tokens?: boolean
+    oauth_state_hash?: boolean
+    oauth_state_expires_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetCredential"]>
+
+  export type GoogleMeetCredentialSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    encrypted_tokens?: boolean
+    oauth_state_hash?: boolean
+    oauth_state_expires_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetCredential"]>
+
+  export type GoogleMeetCredentialSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    encrypted_tokens?: boolean
+    oauth_state_hash?: boolean
+    oauth_state_expires_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetCredential"]>
+
+  export type GoogleMeetCredentialSelectScalar = {
+    id?: boolean
+    user_id?: boolean
+    encrypted_tokens?: boolean
+    oauth_state_hash?: boolean
+    oauth_state_expires_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type GoogleMeetCredentialOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "encrypted_tokens" | "oauth_state_hash" | "oauth_state_expires_at" | "created_at" | "updated_at", ExtArgs["result"]["googleMeetCredential"]>
+  export type GoogleMeetCredentialInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GoogleMeetCredentialIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GoogleMeetCredentialIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $GoogleMeetCredentialPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GoogleMeetCredential"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      user_id: string
+      encrypted_tokens: string | null
+      oauth_state_hash: string | null
+      oauth_state_expires_at: Date | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["googleMeetCredential"]>
+    composites: {}
+  }
+
+  type GoogleMeetCredentialGetPayload<S extends boolean | null | undefined | GoogleMeetCredentialDefaultArgs> = $Result.GetResult<Prisma.$GoogleMeetCredentialPayload, S>
+
+  type GoogleMeetCredentialCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GoogleMeetCredentialFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GoogleMeetCredentialCountAggregateInputType | true
+    }
+
+  export interface GoogleMeetCredentialDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GoogleMeetCredential'], meta: { name: 'GoogleMeetCredential' } }
+    /**
+     * Find zero or one GoogleMeetCredential that matches the filter.
+     * @param {GoogleMeetCredentialFindUniqueArgs} args - Arguments to find a GoogleMeetCredential
+     * @example
+     * // Get one GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GoogleMeetCredentialFindUniqueArgs>(args: SelectSubset<T, GoogleMeetCredentialFindUniqueArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GoogleMeetCredential that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GoogleMeetCredentialFindUniqueOrThrowArgs} args - Arguments to find a GoogleMeetCredential
+     * @example
+     * // Get one GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GoogleMeetCredentialFindUniqueOrThrowArgs>(args: SelectSubset<T, GoogleMeetCredentialFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleMeetCredential that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialFindFirstArgs} args - Arguments to find a GoogleMeetCredential
+     * @example
+     * // Get one GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GoogleMeetCredentialFindFirstArgs>(args?: SelectSubset<T, GoogleMeetCredentialFindFirstArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleMeetCredential that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialFindFirstOrThrowArgs} args - Arguments to find a GoogleMeetCredential
+     * @example
+     * // Get one GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GoogleMeetCredentialFindFirstOrThrowArgs>(args?: SelectSubset<T, GoogleMeetCredentialFindFirstOrThrowArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GoogleMeetCredentials that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GoogleMeetCredentials
+     * const googleMeetCredentials = await prisma.googleMeetCredential.findMany()
+     * 
+     * // Get first 10 GoogleMeetCredentials
+     * const googleMeetCredentials = await prisma.googleMeetCredential.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const googleMeetCredentialWithIdOnly = await prisma.googleMeetCredential.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GoogleMeetCredentialFindManyArgs>(args?: SelectSubset<T, GoogleMeetCredentialFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GoogleMeetCredential.
+     * @param {GoogleMeetCredentialCreateArgs} args - Arguments to create a GoogleMeetCredential.
+     * @example
+     * // Create one GoogleMeetCredential
+     * const GoogleMeetCredential = await prisma.googleMeetCredential.create({
+     *   data: {
+     *     // ... data to create a GoogleMeetCredential
+     *   }
+     * })
+     * 
+     */
+    create<T extends GoogleMeetCredentialCreateArgs>(args: SelectSubset<T, GoogleMeetCredentialCreateArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GoogleMeetCredentials.
+     * @param {GoogleMeetCredentialCreateManyArgs} args - Arguments to create many GoogleMeetCredentials.
+     * @example
+     * // Create many GoogleMeetCredentials
+     * const googleMeetCredential = await prisma.googleMeetCredential.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GoogleMeetCredentialCreateManyArgs>(args?: SelectSubset<T, GoogleMeetCredentialCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GoogleMeetCredentials and returns the data saved in the database.
+     * @param {GoogleMeetCredentialCreateManyAndReturnArgs} args - Arguments to create many GoogleMeetCredentials.
+     * @example
+     * // Create many GoogleMeetCredentials
+     * const googleMeetCredential = await prisma.googleMeetCredential.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GoogleMeetCredentials and only return the `id`
+     * const googleMeetCredentialWithIdOnly = await prisma.googleMeetCredential.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GoogleMeetCredentialCreateManyAndReturnArgs>(args?: SelectSubset<T, GoogleMeetCredentialCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GoogleMeetCredential.
+     * @param {GoogleMeetCredentialDeleteArgs} args - Arguments to delete one GoogleMeetCredential.
+     * @example
+     * // Delete one GoogleMeetCredential
+     * const GoogleMeetCredential = await prisma.googleMeetCredential.delete({
+     *   where: {
+     *     // ... filter to delete one GoogleMeetCredential
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GoogleMeetCredentialDeleteArgs>(args: SelectSubset<T, GoogleMeetCredentialDeleteArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GoogleMeetCredential.
+     * @param {GoogleMeetCredentialUpdateArgs} args - Arguments to update one GoogleMeetCredential.
+     * @example
+     * // Update one GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GoogleMeetCredentialUpdateArgs>(args: SelectSubset<T, GoogleMeetCredentialUpdateArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GoogleMeetCredentials.
+     * @param {GoogleMeetCredentialDeleteManyArgs} args - Arguments to filter GoogleMeetCredentials to delete.
+     * @example
+     * // Delete a few GoogleMeetCredentials
+     * const { count } = await prisma.googleMeetCredential.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GoogleMeetCredentialDeleteManyArgs>(args?: SelectSubset<T, GoogleMeetCredentialDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleMeetCredentials.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GoogleMeetCredentials
+     * const googleMeetCredential = await prisma.googleMeetCredential.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GoogleMeetCredentialUpdateManyArgs>(args: SelectSubset<T, GoogleMeetCredentialUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleMeetCredentials and returns the data updated in the database.
+     * @param {GoogleMeetCredentialUpdateManyAndReturnArgs} args - Arguments to update many GoogleMeetCredentials.
+     * @example
+     * // Update many GoogleMeetCredentials
+     * const googleMeetCredential = await prisma.googleMeetCredential.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GoogleMeetCredentials and only return the `id`
+     * const googleMeetCredentialWithIdOnly = await prisma.googleMeetCredential.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GoogleMeetCredentialUpdateManyAndReturnArgs>(args: SelectSubset<T, GoogleMeetCredentialUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GoogleMeetCredential.
+     * @param {GoogleMeetCredentialUpsertArgs} args - Arguments to update or create a GoogleMeetCredential.
+     * @example
+     * // Update or create a GoogleMeetCredential
+     * const googleMeetCredential = await prisma.googleMeetCredential.upsert({
+     *   create: {
+     *     // ... data to create a GoogleMeetCredential
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GoogleMeetCredential we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GoogleMeetCredentialUpsertArgs>(args: SelectSubset<T, GoogleMeetCredentialUpsertArgs<ExtArgs>>): Prisma__GoogleMeetCredentialClient<$Result.GetResult<Prisma.$GoogleMeetCredentialPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GoogleMeetCredentials.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialCountArgs} args - Arguments to filter GoogleMeetCredentials to count.
+     * @example
+     * // Count the number of GoogleMeetCredentials
+     * const count = await prisma.googleMeetCredential.count({
+     *   where: {
+     *     // ... the filter for the GoogleMeetCredentials we want to count
+     *   }
+     * })
+    **/
+    count<T extends GoogleMeetCredentialCountArgs>(
+      args?: Subset<T, GoogleMeetCredentialCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GoogleMeetCredentialCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GoogleMeetCredential.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GoogleMeetCredentialAggregateArgs>(args: Subset<T, GoogleMeetCredentialAggregateArgs>): Prisma.PrismaPromise<GetGoogleMeetCredentialAggregateType<T>>
+
+    /**
+     * Group by GoogleMeetCredential.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetCredentialGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GoogleMeetCredentialGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GoogleMeetCredentialGroupByArgs['orderBy'] }
+        : { orderBy?: GoogleMeetCredentialGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GoogleMeetCredentialGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGoogleMeetCredentialGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GoogleMeetCredential model
+   */
+  readonly fields: GoogleMeetCredentialFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GoogleMeetCredential.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GoogleMeetCredentialClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GoogleMeetCredential model
+   */
+  interface GoogleMeetCredentialFieldRefs {
+    readonly id: FieldRef<"GoogleMeetCredential", 'String'>
+    readonly user_id: FieldRef<"GoogleMeetCredential", 'String'>
+    readonly encrypted_tokens: FieldRef<"GoogleMeetCredential", 'String'>
+    readonly oauth_state_hash: FieldRef<"GoogleMeetCredential", 'String'>
+    readonly oauth_state_expires_at: FieldRef<"GoogleMeetCredential", 'DateTime'>
+    readonly created_at: FieldRef<"GoogleMeetCredential", 'DateTime'>
+    readonly updated_at: FieldRef<"GoogleMeetCredential", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GoogleMeetCredential findUnique
+   */
+  export type GoogleMeetCredentialFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetCredential to fetch.
+     */
+    where: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetCredential findUniqueOrThrow
+   */
+  export type GoogleMeetCredentialFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetCredential to fetch.
+     */
+    where: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetCredential findFirst
+   */
+  export type GoogleMeetCredentialFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetCredential to fetch.
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetCredentials to fetch.
+     */
+    orderBy?: GoogleMeetCredentialOrderByWithRelationInput | GoogleMeetCredentialOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleMeetCredentials.
+     */
+    cursor?: GoogleMeetCredentialWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetCredentials from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetCredentials.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetCredentials.
+     */
+    distinct?: GoogleMeetCredentialScalarFieldEnum | GoogleMeetCredentialScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetCredential findFirstOrThrow
+   */
+  export type GoogleMeetCredentialFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetCredential to fetch.
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetCredentials to fetch.
+     */
+    orderBy?: GoogleMeetCredentialOrderByWithRelationInput | GoogleMeetCredentialOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleMeetCredentials.
+     */
+    cursor?: GoogleMeetCredentialWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetCredentials from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetCredentials.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetCredentials.
+     */
+    distinct?: GoogleMeetCredentialScalarFieldEnum | GoogleMeetCredentialScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetCredential findMany
+   */
+  export type GoogleMeetCredentialFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetCredentials to fetch.
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetCredentials to fetch.
+     */
+    orderBy?: GoogleMeetCredentialOrderByWithRelationInput | GoogleMeetCredentialOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GoogleMeetCredentials.
+     */
+    cursor?: GoogleMeetCredentialWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetCredentials from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetCredentials.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetCredentials.
+     */
+    distinct?: GoogleMeetCredentialScalarFieldEnum | GoogleMeetCredentialScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetCredential create
+   */
+  export type GoogleMeetCredentialCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GoogleMeetCredential.
+     */
+    data: XOR<GoogleMeetCredentialCreateInput, GoogleMeetCredentialUncheckedCreateInput>
+  }
+
+  /**
+   * GoogleMeetCredential createMany
+   */
+  export type GoogleMeetCredentialCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GoogleMeetCredentials.
+     */
+    data: GoogleMeetCredentialCreateManyInput | GoogleMeetCredentialCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GoogleMeetCredential createManyAndReturn
+   */
+  export type GoogleMeetCredentialCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * The data used to create many GoogleMeetCredentials.
+     */
+    data: GoogleMeetCredentialCreateManyInput | GoogleMeetCredentialCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GoogleMeetCredential update
+   */
+  export type GoogleMeetCredentialUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GoogleMeetCredential.
+     */
+    data: XOR<GoogleMeetCredentialUpdateInput, GoogleMeetCredentialUncheckedUpdateInput>
+    /**
+     * Choose, which GoogleMeetCredential to update.
+     */
+    where: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetCredential updateMany
+   */
+  export type GoogleMeetCredentialUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GoogleMeetCredentials.
+     */
+    data: XOR<GoogleMeetCredentialUpdateManyMutationInput, GoogleMeetCredentialUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleMeetCredentials to update
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * Limit how many GoogleMeetCredentials to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleMeetCredential updateManyAndReturn
+   */
+  export type GoogleMeetCredentialUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * The data used to update GoogleMeetCredentials.
+     */
+    data: XOR<GoogleMeetCredentialUpdateManyMutationInput, GoogleMeetCredentialUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleMeetCredentials to update
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * Limit how many GoogleMeetCredentials to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GoogleMeetCredential upsert
+   */
+  export type GoogleMeetCredentialUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GoogleMeetCredential to update in case it exists.
+     */
+    where: GoogleMeetCredentialWhereUniqueInput
+    /**
+     * In case the GoogleMeetCredential found by the `where` argument doesn't exist, create a new GoogleMeetCredential with this data.
+     */
+    create: XOR<GoogleMeetCredentialCreateInput, GoogleMeetCredentialUncheckedCreateInput>
+    /**
+     * In case the GoogleMeetCredential was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GoogleMeetCredentialUpdateInput, GoogleMeetCredentialUncheckedUpdateInput>
+  }
+
+  /**
+   * GoogleMeetCredential delete
+   */
+  export type GoogleMeetCredentialDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+    /**
+     * Filter which GoogleMeetCredential to delete.
+     */
+    where: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetCredential deleteMany
+   */
+  export type GoogleMeetCredentialDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleMeetCredentials to delete
+     */
+    where?: GoogleMeetCredentialWhereInput
+    /**
+     * Limit how many GoogleMeetCredentials to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleMeetCredential without action
+   */
+  export type GoogleMeetCredentialDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetCredential
+     */
+    select?: GoogleMeetCredentialSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetCredential
+     */
+    omit?: GoogleMeetCredentialOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetCredentialInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GoogleMeetSession
+   */
+
+  export type AggregateGoogleMeetSession = {
+    _count: GoogleMeetSessionCountAggregateOutputType | null
+    _min: GoogleMeetSessionMinAggregateOutputType | null
+    _max: GoogleMeetSessionMaxAggregateOutputType | null
+  }
+
+  export type GoogleMeetSessionMinAggregateOutputType = {
+    id: string | null
+    user_id: string | null
+    space_name: string | null
+    meeting_uri: string | null
+    meeting_code: string | null
+    title: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GoogleMeetSessionMaxAggregateOutputType = {
+    id: string | null
+    user_id: string | null
+    space_name: string | null
+    meeting_uri: string | null
+    meeting_code: string | null
+    title: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GoogleMeetSessionCountAggregateOutputType = {
+    id: number
+    user_id: number
+    space_name: number
+    meeting_uri: number
+    meeting_code: number
+    title: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type GoogleMeetSessionMinAggregateInputType = {
+    id?: true
+    user_id?: true
+    space_name?: true
+    meeting_uri?: true
+    meeting_code?: true
+    title?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type GoogleMeetSessionMaxAggregateInputType = {
+    id?: true
+    user_id?: true
+    space_name?: true
+    meeting_uri?: true
+    meeting_code?: true
+    title?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type GoogleMeetSessionCountAggregateInputType = {
+    id?: true
+    user_id?: true
+    space_name?: true
+    meeting_uri?: true
+    meeting_code?: true
+    title?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type GoogleMeetSessionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleMeetSession to aggregate.
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetSessions to fetch.
+     */
+    orderBy?: GoogleMeetSessionOrderByWithRelationInput | GoogleMeetSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GoogleMeetSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GoogleMeetSessions
+    **/
+    _count?: true | GoogleMeetSessionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GoogleMeetSessionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GoogleMeetSessionMaxAggregateInputType
+  }
+
+  export type GetGoogleMeetSessionAggregateType<T extends GoogleMeetSessionAggregateArgs> = {
+        [P in keyof T & keyof AggregateGoogleMeetSession]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGoogleMeetSession[P]>
+      : GetScalarType<T[P], AggregateGoogleMeetSession[P]>
+  }
+
+
+
+
+  export type GoogleMeetSessionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GoogleMeetSessionWhereInput
+    orderBy?: GoogleMeetSessionOrderByWithAggregationInput | GoogleMeetSessionOrderByWithAggregationInput[]
+    by: GoogleMeetSessionScalarFieldEnum[] | GoogleMeetSessionScalarFieldEnum
+    having?: GoogleMeetSessionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GoogleMeetSessionCountAggregateInputType | true
+    _min?: GoogleMeetSessionMinAggregateInputType
+    _max?: GoogleMeetSessionMaxAggregateInputType
+  }
+
+  export type GoogleMeetSessionGroupByOutputType = {
+    id: string
+    user_id: string
+    space_name: string
+    meeting_uri: string
+    meeting_code: string | null
+    title: string
+    created_at: Date
+    updated_at: Date
+    _count: GoogleMeetSessionCountAggregateOutputType | null
+    _min: GoogleMeetSessionMinAggregateOutputType | null
+    _max: GoogleMeetSessionMaxAggregateOutputType | null
+  }
+
+  type GetGoogleMeetSessionGroupByPayload<T extends GoogleMeetSessionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GoogleMeetSessionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GoogleMeetSessionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GoogleMeetSessionGroupByOutputType[P]>
+            : GetScalarType<T[P], GoogleMeetSessionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GoogleMeetSessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    space_name?: boolean
+    meeting_uri?: boolean
+    meeting_code?: boolean
+    title?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetSession"]>
+
+  export type GoogleMeetSessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    space_name?: boolean
+    meeting_uri?: boolean
+    meeting_code?: boolean
+    title?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetSession"]>
+
+  export type GoogleMeetSessionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_id?: boolean
+    space_name?: boolean
+    meeting_uri?: boolean
+    meeting_code?: boolean
+    title?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["googleMeetSession"]>
+
+  export type GoogleMeetSessionSelectScalar = {
+    id?: boolean
+    user_id?: boolean
+    space_name?: boolean
+    meeting_uri?: boolean
+    meeting_code?: boolean
+    title?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type GoogleMeetSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_id" | "space_name" | "meeting_uri" | "meeting_code" | "title" | "created_at" | "updated_at", ExtArgs["result"]["googleMeetSession"]>
+  export type GoogleMeetSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GoogleMeetSessionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GoogleMeetSessionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $GoogleMeetSessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GoogleMeetSession"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      user_id: string
+      space_name: string
+      meeting_uri: string
+      meeting_code: string | null
+      title: string
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["googleMeetSession"]>
+    composites: {}
+  }
+
+  type GoogleMeetSessionGetPayload<S extends boolean | null | undefined | GoogleMeetSessionDefaultArgs> = $Result.GetResult<Prisma.$GoogleMeetSessionPayload, S>
+
+  type GoogleMeetSessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GoogleMeetSessionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GoogleMeetSessionCountAggregateInputType | true
+    }
+
+  export interface GoogleMeetSessionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GoogleMeetSession'], meta: { name: 'GoogleMeetSession' } }
+    /**
+     * Find zero or one GoogleMeetSession that matches the filter.
+     * @param {GoogleMeetSessionFindUniqueArgs} args - Arguments to find a GoogleMeetSession
+     * @example
+     * // Get one GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GoogleMeetSessionFindUniqueArgs>(args: SelectSubset<T, GoogleMeetSessionFindUniqueArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GoogleMeetSession that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GoogleMeetSessionFindUniqueOrThrowArgs} args - Arguments to find a GoogleMeetSession
+     * @example
+     * // Get one GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GoogleMeetSessionFindUniqueOrThrowArgs>(args: SelectSubset<T, GoogleMeetSessionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleMeetSession that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionFindFirstArgs} args - Arguments to find a GoogleMeetSession
+     * @example
+     * // Get one GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GoogleMeetSessionFindFirstArgs>(args?: SelectSubset<T, GoogleMeetSessionFindFirstArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleMeetSession that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionFindFirstOrThrowArgs} args - Arguments to find a GoogleMeetSession
+     * @example
+     * // Get one GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GoogleMeetSessionFindFirstOrThrowArgs>(args?: SelectSubset<T, GoogleMeetSessionFindFirstOrThrowArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GoogleMeetSessions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GoogleMeetSessions
+     * const googleMeetSessions = await prisma.googleMeetSession.findMany()
+     * 
+     * // Get first 10 GoogleMeetSessions
+     * const googleMeetSessions = await prisma.googleMeetSession.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const googleMeetSessionWithIdOnly = await prisma.googleMeetSession.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GoogleMeetSessionFindManyArgs>(args?: SelectSubset<T, GoogleMeetSessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GoogleMeetSession.
+     * @param {GoogleMeetSessionCreateArgs} args - Arguments to create a GoogleMeetSession.
+     * @example
+     * // Create one GoogleMeetSession
+     * const GoogleMeetSession = await prisma.googleMeetSession.create({
+     *   data: {
+     *     // ... data to create a GoogleMeetSession
+     *   }
+     * })
+     * 
+     */
+    create<T extends GoogleMeetSessionCreateArgs>(args: SelectSubset<T, GoogleMeetSessionCreateArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GoogleMeetSessions.
+     * @param {GoogleMeetSessionCreateManyArgs} args - Arguments to create many GoogleMeetSessions.
+     * @example
+     * // Create many GoogleMeetSessions
+     * const googleMeetSession = await prisma.googleMeetSession.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GoogleMeetSessionCreateManyArgs>(args?: SelectSubset<T, GoogleMeetSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GoogleMeetSessions and returns the data saved in the database.
+     * @param {GoogleMeetSessionCreateManyAndReturnArgs} args - Arguments to create many GoogleMeetSessions.
+     * @example
+     * // Create many GoogleMeetSessions
+     * const googleMeetSession = await prisma.googleMeetSession.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GoogleMeetSessions and only return the `id`
+     * const googleMeetSessionWithIdOnly = await prisma.googleMeetSession.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GoogleMeetSessionCreateManyAndReturnArgs>(args?: SelectSubset<T, GoogleMeetSessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GoogleMeetSession.
+     * @param {GoogleMeetSessionDeleteArgs} args - Arguments to delete one GoogleMeetSession.
+     * @example
+     * // Delete one GoogleMeetSession
+     * const GoogleMeetSession = await prisma.googleMeetSession.delete({
+     *   where: {
+     *     // ... filter to delete one GoogleMeetSession
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GoogleMeetSessionDeleteArgs>(args: SelectSubset<T, GoogleMeetSessionDeleteArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GoogleMeetSession.
+     * @param {GoogleMeetSessionUpdateArgs} args - Arguments to update one GoogleMeetSession.
+     * @example
+     * // Update one GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GoogleMeetSessionUpdateArgs>(args: SelectSubset<T, GoogleMeetSessionUpdateArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GoogleMeetSessions.
+     * @param {GoogleMeetSessionDeleteManyArgs} args - Arguments to filter GoogleMeetSessions to delete.
+     * @example
+     * // Delete a few GoogleMeetSessions
+     * const { count } = await prisma.googleMeetSession.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GoogleMeetSessionDeleteManyArgs>(args?: SelectSubset<T, GoogleMeetSessionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleMeetSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GoogleMeetSessions
+     * const googleMeetSession = await prisma.googleMeetSession.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GoogleMeetSessionUpdateManyArgs>(args: SelectSubset<T, GoogleMeetSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleMeetSessions and returns the data updated in the database.
+     * @param {GoogleMeetSessionUpdateManyAndReturnArgs} args - Arguments to update many GoogleMeetSessions.
+     * @example
+     * // Update many GoogleMeetSessions
+     * const googleMeetSession = await prisma.googleMeetSession.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GoogleMeetSessions and only return the `id`
+     * const googleMeetSessionWithIdOnly = await prisma.googleMeetSession.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GoogleMeetSessionUpdateManyAndReturnArgs>(args: SelectSubset<T, GoogleMeetSessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GoogleMeetSession.
+     * @param {GoogleMeetSessionUpsertArgs} args - Arguments to update or create a GoogleMeetSession.
+     * @example
+     * // Update or create a GoogleMeetSession
+     * const googleMeetSession = await prisma.googleMeetSession.upsert({
+     *   create: {
+     *     // ... data to create a GoogleMeetSession
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GoogleMeetSession we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GoogleMeetSessionUpsertArgs>(args: SelectSubset<T, GoogleMeetSessionUpsertArgs<ExtArgs>>): Prisma__GoogleMeetSessionClient<$Result.GetResult<Prisma.$GoogleMeetSessionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GoogleMeetSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionCountArgs} args - Arguments to filter GoogleMeetSessions to count.
+     * @example
+     * // Count the number of GoogleMeetSessions
+     * const count = await prisma.googleMeetSession.count({
+     *   where: {
+     *     // ... the filter for the GoogleMeetSessions we want to count
+     *   }
+     * })
+    **/
+    count<T extends GoogleMeetSessionCountArgs>(
+      args?: Subset<T, GoogleMeetSessionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GoogleMeetSessionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GoogleMeetSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GoogleMeetSessionAggregateArgs>(args: Subset<T, GoogleMeetSessionAggregateArgs>): Prisma.PrismaPromise<GetGoogleMeetSessionAggregateType<T>>
+
+    /**
+     * Group by GoogleMeetSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleMeetSessionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GoogleMeetSessionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GoogleMeetSessionGroupByArgs['orderBy'] }
+        : { orderBy?: GoogleMeetSessionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GoogleMeetSessionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGoogleMeetSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GoogleMeetSession model
+   */
+  readonly fields: GoogleMeetSessionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GoogleMeetSession.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GoogleMeetSessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GoogleMeetSession model
+   */
+  interface GoogleMeetSessionFieldRefs {
+    readonly id: FieldRef<"GoogleMeetSession", 'String'>
+    readonly user_id: FieldRef<"GoogleMeetSession", 'String'>
+    readonly space_name: FieldRef<"GoogleMeetSession", 'String'>
+    readonly meeting_uri: FieldRef<"GoogleMeetSession", 'String'>
+    readonly meeting_code: FieldRef<"GoogleMeetSession", 'String'>
+    readonly title: FieldRef<"GoogleMeetSession", 'String'>
+    readonly created_at: FieldRef<"GoogleMeetSession", 'DateTime'>
+    readonly updated_at: FieldRef<"GoogleMeetSession", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GoogleMeetSession findUnique
+   */
+  export type GoogleMeetSessionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetSession to fetch.
+     */
+    where: GoogleMeetSessionWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetSession findUniqueOrThrow
+   */
+  export type GoogleMeetSessionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetSession to fetch.
+     */
+    where: GoogleMeetSessionWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetSession findFirst
+   */
+  export type GoogleMeetSessionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetSession to fetch.
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetSessions to fetch.
+     */
+    orderBy?: GoogleMeetSessionOrderByWithRelationInput | GoogleMeetSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleMeetSessions.
+     */
+    cursor?: GoogleMeetSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetSessions.
+     */
+    distinct?: GoogleMeetSessionScalarFieldEnum | GoogleMeetSessionScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetSession findFirstOrThrow
+   */
+  export type GoogleMeetSessionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetSession to fetch.
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetSessions to fetch.
+     */
+    orderBy?: GoogleMeetSessionOrderByWithRelationInput | GoogleMeetSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleMeetSessions.
+     */
+    cursor?: GoogleMeetSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetSessions.
+     */
+    distinct?: GoogleMeetSessionScalarFieldEnum | GoogleMeetSessionScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetSession findMany
+   */
+  export type GoogleMeetSessionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which GoogleMeetSessions to fetch.
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleMeetSessions to fetch.
+     */
+    orderBy?: GoogleMeetSessionOrderByWithRelationInput | GoogleMeetSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GoogleMeetSessions.
+     */
+    cursor?: GoogleMeetSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleMeetSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleMeetSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleMeetSessions.
+     */
+    distinct?: GoogleMeetSessionScalarFieldEnum | GoogleMeetSessionScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleMeetSession create
+   */
+  export type GoogleMeetSessionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GoogleMeetSession.
+     */
+    data: XOR<GoogleMeetSessionCreateInput, GoogleMeetSessionUncheckedCreateInput>
+  }
+
+  /**
+   * GoogleMeetSession createMany
+   */
+  export type GoogleMeetSessionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GoogleMeetSessions.
+     */
+    data: GoogleMeetSessionCreateManyInput | GoogleMeetSessionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GoogleMeetSession createManyAndReturn
+   */
+  export type GoogleMeetSessionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * The data used to create many GoogleMeetSessions.
+     */
+    data: GoogleMeetSessionCreateManyInput | GoogleMeetSessionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GoogleMeetSession update
+   */
+  export type GoogleMeetSessionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GoogleMeetSession.
+     */
+    data: XOR<GoogleMeetSessionUpdateInput, GoogleMeetSessionUncheckedUpdateInput>
+    /**
+     * Choose, which GoogleMeetSession to update.
+     */
+    where: GoogleMeetSessionWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetSession updateMany
+   */
+  export type GoogleMeetSessionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GoogleMeetSessions.
+     */
+    data: XOR<GoogleMeetSessionUpdateManyMutationInput, GoogleMeetSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleMeetSessions to update
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * Limit how many GoogleMeetSessions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleMeetSession updateManyAndReturn
+   */
+  export type GoogleMeetSessionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * The data used to update GoogleMeetSessions.
+     */
+    data: XOR<GoogleMeetSessionUpdateManyMutationInput, GoogleMeetSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleMeetSessions to update
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * Limit how many GoogleMeetSessions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GoogleMeetSession upsert
+   */
+  export type GoogleMeetSessionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GoogleMeetSession to update in case it exists.
+     */
+    where: GoogleMeetSessionWhereUniqueInput
+    /**
+     * In case the GoogleMeetSession found by the `where` argument doesn't exist, create a new GoogleMeetSession with this data.
+     */
+    create: XOR<GoogleMeetSessionCreateInput, GoogleMeetSessionUncheckedCreateInput>
+    /**
+     * In case the GoogleMeetSession was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GoogleMeetSessionUpdateInput, GoogleMeetSessionUncheckedUpdateInput>
+  }
+
+  /**
+   * GoogleMeetSession delete
+   */
+  export type GoogleMeetSessionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
+    /**
+     * Filter which GoogleMeetSession to delete.
+     */
+    where: GoogleMeetSessionWhereUniqueInput
+  }
+
+  /**
+   * GoogleMeetSession deleteMany
+   */
+  export type GoogleMeetSessionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleMeetSessions to delete
+     */
+    where?: GoogleMeetSessionWhereInput
+    /**
+     * Limit how many GoogleMeetSessions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleMeetSession without action
+   */
+  export type GoogleMeetSessionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleMeetSession
+     */
+    select?: GoogleMeetSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleMeetSession
+     */
+    omit?: GoogleMeetSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GoogleMeetSessionInclude<ExtArgs> | null
   }
 
 
@@ -14720,6 +17153,33 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const GoogleMeetCredentialScalarFieldEnum: {
+    id: 'id',
+    user_id: 'user_id',
+    encrypted_tokens: 'encrypted_tokens',
+    oauth_state_hash: 'oauth_state_hash',
+    oauth_state_expires_at: 'oauth_state_expires_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type GoogleMeetCredentialScalarFieldEnum = (typeof GoogleMeetCredentialScalarFieldEnum)[keyof typeof GoogleMeetCredentialScalarFieldEnum]
+
+
+  export const GoogleMeetSessionScalarFieldEnum: {
+    id: 'id',
+    user_id: 'user_id',
+    space_name: 'space_name',
+    meeting_uri: 'meeting_uri',
+    meeting_code: 'meeting_code',
+    title: 'title',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type GoogleMeetSessionScalarFieldEnum = (typeof GoogleMeetSessionScalarFieldEnum)[keyof typeof GoogleMeetSessionScalarFieldEnum]
+
+
   export const MeetWiseScalarFieldEnum: {
     id: 'id',
     name_document: 'name_document',
@@ -15097,6 +17557,8 @@ export namespace Prisma {
     deleted_at?: DateTimeNullableFilter<"User"> | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailListRelationFilter
     chat_sub_reminder_histories?: ChatSubReminderHistoryListRelationFilter
+    google_meet_credential?: XOR<GoogleMeetCredentialNullableScalarRelationFilter, GoogleMeetCredentialWhereInput> | null
+    google_meet_sessions?: GoogleMeetSessionListRelationFilter
     meetwise_documents?: MeetWiseListRelationFilter
     notifications?: NotificationListRelationFilter
     reminders?: ReminderListRelationFilter
@@ -15121,6 +17583,8 @@ export namespace Prisma {
     deleted_at?: SortOrderInput | SortOrder
     chat_reminder_details?: ChatReminderHistoryDetailOrderByRelationAggregateInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryOrderByRelationAggregateInput
+    google_meet_credential?: GoogleMeetCredentialOrderByWithRelationInput
+    google_meet_sessions?: GoogleMeetSessionOrderByRelationAggregateInput
     meetwise_documents?: MeetWiseOrderByRelationAggregateInput
     notifications?: NotificationOrderByRelationAggregateInput
     reminders?: ReminderOrderByRelationAggregateInput
@@ -15148,6 +17612,8 @@ export namespace Prisma {
     deleted_at?: DateTimeNullableFilter<"User"> | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailListRelationFilter
     chat_sub_reminder_histories?: ChatSubReminderHistoryListRelationFilter
+    google_meet_credential?: XOR<GoogleMeetCredentialNullableScalarRelationFilter, GoogleMeetCredentialWhereInput> | null
+    google_meet_sessions?: GoogleMeetSessionListRelationFilter
     meetwise_documents?: MeetWiseListRelationFilter
     notifications?: NotificationListRelationFilter
     reminders?: ReminderListRelationFilter
@@ -15192,6 +17658,141 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
     deleted_at?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  }
+
+  export type GoogleMeetCredentialWhereInput = {
+    AND?: GoogleMeetCredentialWhereInput | GoogleMeetCredentialWhereInput[]
+    OR?: GoogleMeetCredentialWhereInput[]
+    NOT?: GoogleMeetCredentialWhereInput | GoogleMeetCredentialWhereInput[]
+    id?: StringFilter<"GoogleMeetCredential"> | string
+    user_id?: StringFilter<"GoogleMeetCredential"> | string
+    encrypted_tokens?: StringNullableFilter<"GoogleMeetCredential"> | string | null
+    oauth_state_hash?: StringNullableFilter<"GoogleMeetCredential"> | string | null
+    oauth_state_expires_at?: DateTimeNullableFilter<"GoogleMeetCredential"> | Date | string | null
+    created_at?: DateTimeFilter<"GoogleMeetCredential"> | Date | string
+    updated_at?: DateTimeFilter<"GoogleMeetCredential"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type GoogleMeetCredentialOrderByWithRelationInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    encrypted_tokens?: SortOrderInput | SortOrder
+    oauth_state_hash?: SortOrderInput | SortOrder
+    oauth_state_expires_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type GoogleMeetCredentialWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    user_id?: string
+    oauth_state_hash?: string
+    AND?: GoogleMeetCredentialWhereInput | GoogleMeetCredentialWhereInput[]
+    OR?: GoogleMeetCredentialWhereInput[]
+    NOT?: GoogleMeetCredentialWhereInput | GoogleMeetCredentialWhereInput[]
+    encrypted_tokens?: StringNullableFilter<"GoogleMeetCredential"> | string | null
+    oauth_state_expires_at?: DateTimeNullableFilter<"GoogleMeetCredential"> | Date | string | null
+    created_at?: DateTimeFilter<"GoogleMeetCredential"> | Date | string
+    updated_at?: DateTimeFilter<"GoogleMeetCredential"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "user_id" | "oauth_state_hash">
+
+  export type GoogleMeetCredentialOrderByWithAggregationInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    encrypted_tokens?: SortOrderInput | SortOrder
+    oauth_state_hash?: SortOrderInput | SortOrder
+    oauth_state_expires_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: GoogleMeetCredentialCountOrderByAggregateInput
+    _max?: GoogleMeetCredentialMaxOrderByAggregateInput
+    _min?: GoogleMeetCredentialMinOrderByAggregateInput
+  }
+
+  export type GoogleMeetCredentialScalarWhereWithAggregatesInput = {
+    AND?: GoogleMeetCredentialScalarWhereWithAggregatesInput | GoogleMeetCredentialScalarWhereWithAggregatesInput[]
+    OR?: GoogleMeetCredentialScalarWhereWithAggregatesInput[]
+    NOT?: GoogleMeetCredentialScalarWhereWithAggregatesInput | GoogleMeetCredentialScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GoogleMeetCredential"> | string
+    user_id?: StringWithAggregatesFilter<"GoogleMeetCredential"> | string
+    encrypted_tokens?: StringNullableWithAggregatesFilter<"GoogleMeetCredential"> | string | null
+    oauth_state_hash?: StringNullableWithAggregatesFilter<"GoogleMeetCredential"> | string | null
+    oauth_state_expires_at?: DateTimeNullableWithAggregatesFilter<"GoogleMeetCredential"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"GoogleMeetCredential"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"GoogleMeetCredential"> | Date | string
+  }
+
+  export type GoogleMeetSessionWhereInput = {
+    AND?: GoogleMeetSessionWhereInput | GoogleMeetSessionWhereInput[]
+    OR?: GoogleMeetSessionWhereInput[]
+    NOT?: GoogleMeetSessionWhereInput | GoogleMeetSessionWhereInput[]
+    id?: StringFilter<"GoogleMeetSession"> | string
+    user_id?: StringFilter<"GoogleMeetSession"> | string
+    space_name?: StringFilter<"GoogleMeetSession"> | string
+    meeting_uri?: StringFilter<"GoogleMeetSession"> | string
+    meeting_code?: StringNullableFilter<"GoogleMeetSession"> | string | null
+    title?: StringFilter<"GoogleMeetSession"> | string
+    created_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+    updated_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type GoogleMeetSessionOrderByWithRelationInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    space_name?: SortOrder
+    meeting_uri?: SortOrder
+    meeting_code?: SortOrderInput | SortOrder
+    title?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type GoogleMeetSessionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    space_name?: string
+    AND?: GoogleMeetSessionWhereInput | GoogleMeetSessionWhereInput[]
+    OR?: GoogleMeetSessionWhereInput[]
+    NOT?: GoogleMeetSessionWhereInput | GoogleMeetSessionWhereInput[]
+    user_id?: StringFilter<"GoogleMeetSession"> | string
+    meeting_uri?: StringFilter<"GoogleMeetSession"> | string
+    meeting_code?: StringNullableFilter<"GoogleMeetSession"> | string | null
+    title?: StringFilter<"GoogleMeetSession"> | string
+    created_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+    updated_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "space_name">
+
+  export type GoogleMeetSessionOrderByWithAggregationInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    space_name?: SortOrder
+    meeting_uri?: SortOrder
+    meeting_code?: SortOrderInput | SortOrder
+    title?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: GoogleMeetSessionCountOrderByAggregateInput
+    _max?: GoogleMeetSessionMaxOrderByAggregateInput
+    _min?: GoogleMeetSessionMinOrderByAggregateInput
+  }
+
+  export type GoogleMeetSessionScalarWhereWithAggregatesInput = {
+    AND?: GoogleMeetSessionScalarWhereWithAggregatesInput | GoogleMeetSessionScalarWhereWithAggregatesInput[]
+    OR?: GoogleMeetSessionScalarWhereWithAggregatesInput[]
+    NOT?: GoogleMeetSessionScalarWhereWithAggregatesInput | GoogleMeetSessionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GoogleMeetSession"> | string
+    user_id?: StringWithAggregatesFilter<"GoogleMeetSession"> | string
+    space_name?: StringWithAggregatesFilter<"GoogleMeetSession"> | string
+    meeting_uri?: StringWithAggregatesFilter<"GoogleMeetSession"> | string
+    meeting_code?: StringNullableWithAggregatesFilter<"GoogleMeetSession"> | string | null
+    title?: StringWithAggregatesFilter<"GoogleMeetSession"> | string
+    created_at?: DateTimeWithAggregatesFilter<"GoogleMeetSession"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"GoogleMeetSession"> | Date | string
   }
 
   export type MeetWiseWhereInput = {
@@ -15958,6 +18559,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -15982,6 +18585,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -16004,6 +18609,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -16028,6 +18635,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -16080,6 +18689,151 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GoogleMeetCredentialCreateInput = {
+    id?: string
+    encrypted_tokens?: string | null
+    oauth_state_hash?: string | null
+    oauth_state_expires_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    user: UserCreateNestedOneWithoutGoogle_meet_credentialInput
+  }
+
+  export type GoogleMeetCredentialUncheckedCreateInput = {
+    id?: string
+    user_id: string
+    encrypted_tokens?: string | null
+    oauth_state_hash?: string | null
+    oauth_state_expires_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetCredentialUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGoogle_meet_credentialNestedInput
+  }
+
+  export type GoogleMeetCredentialUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetCredentialCreateManyInput = {
+    id?: string
+    user_id: string
+    encrypted_tokens?: string | null
+    oauth_state_hash?: string | null
+    oauth_state_expires_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetCredentialUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetCredentialUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionCreateInput = {
+    id?: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    user: UserCreateNestedOneWithoutGoogle_meet_sessionsInput
+  }
+
+  export type GoogleMeetSessionUncheckedCreateInput = {
+    id?: string
+    user_id: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetSessionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGoogle_meet_sessionsNestedInput
+  }
+
+  export type GoogleMeetSessionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionCreateManyInput = {
+    id?: string
+    user_id: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetSessionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MeetWiseCreateInput = {
@@ -16979,6 +19733,17 @@ export namespace Prisma {
     none?: ChatSubReminderHistoryWhereInput
   }
 
+  export type GoogleMeetCredentialNullableScalarRelationFilter = {
+    is?: GoogleMeetCredentialWhereInput | null
+    isNot?: GoogleMeetCredentialWhereInput | null
+  }
+
+  export type GoogleMeetSessionListRelationFilter = {
+    every?: GoogleMeetSessionWhereInput
+    some?: GoogleMeetSessionWhereInput
+    none?: GoogleMeetSessionWhereInput
+  }
+
   export type MeetWiseListRelationFilter = {
     every?: MeetWiseWhereInput
     some?: MeetWiseWhereInput
@@ -17018,6 +19783,10 @@ export namespace Prisma {
   }
 
   export type ChatSubReminderHistoryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GoogleMeetSessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -17127,15 +19896,78 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
+  export type GoogleMeetCredentialCountOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    encrypted_tokens?: SortOrder
+    oauth_state_hash?: SortOrder
+    oauth_state_expires_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GoogleMeetCredentialMaxOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    encrypted_tokens?: SortOrder
+    oauth_state_hash?: SortOrder
+    oauth_state_expires_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GoogleMeetCredentialMinOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    encrypted_tokens?: SortOrder
+    oauth_state_hash?: SortOrder
+    oauth_state_expires_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GoogleMeetSessionCountOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    space_name?: SortOrder
+    meeting_uri?: SortOrder
+    meeting_code?: SortOrder
+    title?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GoogleMeetSessionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    space_name?: SortOrder
+    meeting_uri?: SortOrder
+    meeting_code?: SortOrder
+    title?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GoogleMeetSessionMinOrderByAggregateInput = {
+    id?: SortOrder
+    user_id?: SortOrder
+    space_name?: SortOrder
+    meeting_uri?: SortOrder
+    meeting_code?: SortOrder
+    title?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
   export type DocumentHistoryListRelationFilter = {
     every?: DocumentHistoryWhereInput
     some?: DocumentHistoryWhereInput
     none?: DocumentHistoryWhereInput
-  }
-
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
   }
 
   export type DocumentHistoryOrderByRelationAggregateInput = {
@@ -17691,6 +20523,19 @@ export namespace Prisma {
     connect?: ChatSubReminderHistoryWhereUniqueInput | ChatSubReminderHistoryWhereUniqueInput[]
   }
 
+  export type GoogleMeetCredentialCreateNestedOneWithoutUserInput = {
+    create?: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GoogleMeetCredentialCreateOrConnectWithoutUserInput
+    connect?: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  export type GoogleMeetSessionCreateNestedManyWithoutUserInput = {
+    create?: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput> | GoogleMeetSessionCreateWithoutUserInput[] | GoogleMeetSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GoogleMeetSessionCreateOrConnectWithoutUserInput | GoogleMeetSessionCreateOrConnectWithoutUserInput[]
+    createMany?: GoogleMeetSessionCreateManyUserInputEnvelope
+    connect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+  }
+
   export type MeetWiseCreateNestedManyWithoutAuthorInput = {
     create?: XOR<MeetWiseCreateWithoutAuthorInput, MeetWiseUncheckedCreateWithoutAuthorInput> | MeetWiseCreateWithoutAuthorInput[] | MeetWiseUncheckedCreateWithoutAuthorInput[]
     connectOrCreate?: MeetWiseCreateOrConnectWithoutAuthorInput | MeetWiseCreateOrConnectWithoutAuthorInput[]
@@ -17744,6 +20589,19 @@ export namespace Prisma {
     connectOrCreate?: ChatSubReminderHistoryCreateOrConnectWithoutUserInput | ChatSubReminderHistoryCreateOrConnectWithoutUserInput[]
     createMany?: ChatSubReminderHistoryCreateManyUserInputEnvelope
     connect?: ChatSubReminderHistoryWhereUniqueInput | ChatSubReminderHistoryWhereUniqueInput[]
+  }
+
+  export type GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GoogleMeetCredentialCreateOrConnectWithoutUserInput
+    connect?: GoogleMeetCredentialWhereUniqueInput
+  }
+
+  export type GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput> | GoogleMeetSessionCreateWithoutUserInput[] | GoogleMeetSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GoogleMeetSessionCreateOrConnectWithoutUserInput | GoogleMeetSessionCreateOrConnectWithoutUserInput[]
+    createMany?: GoogleMeetSessionCreateManyUserInputEnvelope
+    connect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
   }
 
   export type MeetWiseUncheckedCreateNestedManyWithoutAuthorInput = {
@@ -17819,6 +20677,30 @@ export namespace Prisma {
     update?: ChatSubReminderHistoryUpdateWithWhereUniqueWithoutUserInput | ChatSubReminderHistoryUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: ChatSubReminderHistoryUpdateManyWithWhereWithoutUserInput | ChatSubReminderHistoryUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: ChatSubReminderHistoryScalarWhereInput | ChatSubReminderHistoryScalarWhereInput[]
+  }
+
+  export type GoogleMeetCredentialUpdateOneWithoutUserNestedInput = {
+    create?: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GoogleMeetCredentialCreateOrConnectWithoutUserInput
+    upsert?: GoogleMeetCredentialUpsertWithoutUserInput
+    disconnect?: GoogleMeetCredentialWhereInput | boolean
+    delete?: GoogleMeetCredentialWhereInput | boolean
+    connect?: GoogleMeetCredentialWhereUniqueInput
+    update?: XOR<XOR<GoogleMeetCredentialUpdateToOneWithWhereWithoutUserInput, GoogleMeetCredentialUpdateWithoutUserInput>, GoogleMeetCredentialUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput> | GoogleMeetSessionCreateWithoutUserInput[] | GoogleMeetSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GoogleMeetSessionCreateOrConnectWithoutUserInput | GoogleMeetSessionCreateOrConnectWithoutUserInput[]
+    upsert?: GoogleMeetSessionUpsertWithWhereUniqueWithoutUserInput | GoogleMeetSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GoogleMeetSessionCreateManyUserInputEnvelope
+    set?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    disconnect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    delete?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    connect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    update?: GoogleMeetSessionUpdateWithWhereUniqueWithoutUserInput | GoogleMeetSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GoogleMeetSessionUpdateManyWithWhereWithoutUserInput | GoogleMeetSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GoogleMeetSessionScalarWhereInput | GoogleMeetSessionScalarWhereInput[]
   }
 
   export type MeetWiseUpdateManyWithoutAuthorNestedInput = {
@@ -17927,6 +20809,30 @@ export namespace Prisma {
     deleteMany?: ChatSubReminderHistoryScalarWhereInput | ChatSubReminderHistoryScalarWhereInput[]
   }
 
+  export type GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GoogleMeetCredentialCreateOrConnectWithoutUserInput
+    upsert?: GoogleMeetCredentialUpsertWithoutUserInput
+    disconnect?: GoogleMeetCredentialWhereInput | boolean
+    delete?: GoogleMeetCredentialWhereInput | boolean
+    connect?: GoogleMeetCredentialWhereUniqueInput
+    update?: XOR<XOR<GoogleMeetCredentialUpdateToOneWithWhereWithoutUserInput, GoogleMeetCredentialUpdateWithoutUserInput>, GoogleMeetCredentialUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput> | GoogleMeetSessionCreateWithoutUserInput[] | GoogleMeetSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GoogleMeetSessionCreateOrConnectWithoutUserInput | GoogleMeetSessionCreateOrConnectWithoutUserInput[]
+    upsert?: GoogleMeetSessionUpsertWithWhereUniqueWithoutUserInput | GoogleMeetSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GoogleMeetSessionCreateManyUserInputEnvelope
+    set?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    disconnect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    delete?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    connect?: GoogleMeetSessionWhereUniqueInput | GoogleMeetSessionWhereUniqueInput[]
+    update?: GoogleMeetSessionUpdateWithWhereUniqueWithoutUserInput | GoogleMeetSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GoogleMeetSessionUpdateManyWithWhereWithoutUserInput | GoogleMeetSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GoogleMeetSessionScalarWhereInput | GoogleMeetSessionScalarWhereInput[]
+  }
+
   export type MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput = {
     create?: XOR<MeetWiseCreateWithoutAuthorInput, MeetWiseUncheckedCreateWithoutAuthorInput> | MeetWiseCreateWithoutAuthorInput[] | MeetWiseUncheckedCreateWithoutAuthorInput[]
     connectOrCreate?: MeetWiseCreateOrConnectWithoutAuthorInput | MeetWiseCreateOrConnectWithoutAuthorInput[]
@@ -17995,6 +20901,34 @@ export namespace Prisma {
     update?: FollowUpUpdateWithWhereUniqueWithoutCreated_byInput | FollowUpUpdateWithWhereUniqueWithoutCreated_byInput[]
     updateMany?: FollowUpUpdateManyWithWhereWithoutCreated_byInput | FollowUpUpdateManyWithWhereWithoutCreated_byInput[]
     deleteMany?: FollowUpScalarWhereInput | FollowUpScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutGoogle_meet_credentialInput = {
+    create?: XOR<UserCreateWithoutGoogle_meet_credentialInput, UserUncheckedCreateWithoutGoogle_meet_credentialInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGoogle_meet_credentialInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutGoogle_meet_credentialNestedInput = {
+    create?: XOR<UserCreateWithoutGoogle_meet_credentialInput, UserUncheckedCreateWithoutGoogle_meet_credentialInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGoogle_meet_credentialInput
+    upsert?: UserUpsertWithoutGoogle_meet_credentialInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGoogle_meet_credentialInput, UserUpdateWithoutGoogle_meet_credentialInput>, UserUncheckedUpdateWithoutGoogle_meet_credentialInput>
+  }
+
+  export type UserCreateNestedOneWithoutGoogle_meet_sessionsInput = {
+    create?: XOR<UserCreateWithoutGoogle_meet_sessionsInput, UserUncheckedCreateWithoutGoogle_meet_sessionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGoogle_meet_sessionsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutGoogle_meet_sessionsNestedInput = {
+    create?: XOR<UserCreateWithoutGoogle_meet_sessionsInput, UserUncheckedCreateWithoutGoogle_meet_sessionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGoogle_meet_sessionsInput
+    upsert?: UserUpsertWithoutGoogle_meet_sessionsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGoogle_meet_sessionsInput, UserUpdateWithoutGoogle_meet_sessionsInput>, UserUncheckedUpdateWithoutGoogle_meet_sessionsInput>
   }
 
   export type DocumentHistoryCreateNestedManyWithoutDocumentInput = {
@@ -18584,6 +21518,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -18606,6 +21542,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -18709,6 +21647,59 @@ export namespace Prisma {
 
   export type ChatSubReminderHistoryCreateManyUserInputEnvelope = {
     data: ChatSubReminderHistoryCreateManyUserInput | ChatSubReminderHistoryCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GoogleMeetCredentialCreateWithoutUserInput = {
+    id?: string
+    encrypted_tokens?: string | null
+    oauth_state_hash?: string | null
+    oauth_state_expires_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetCredentialUncheckedCreateWithoutUserInput = {
+    id?: string
+    encrypted_tokens?: string | null
+    oauth_state_hash?: string | null
+    oauth_state_expires_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetCredentialCreateOrConnectWithoutUserInput = {
+    where: GoogleMeetCredentialWhereUniqueInput
+    create: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionCreateWithoutUserInput = {
+    id?: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetSessionUncheckedCreateWithoutUserInput = {
+    id?: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GoogleMeetSessionCreateOrConnectWithoutUserInput = {
+    where: GoogleMeetSessionWhereUniqueInput
+    create: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionCreateManyUserInputEnvelope = {
+    data: GoogleMeetSessionCreateManyUserInput | GoogleMeetSessionCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -18975,6 +21966,65 @@ export namespace Prisma {
     deleted_at?: DateTimeNullableFilter<"ChatSubReminderHistory"> | Date | string | null
   }
 
+  export type GoogleMeetCredentialUpsertWithoutUserInput = {
+    update: XOR<GoogleMeetCredentialUpdateWithoutUserInput, GoogleMeetCredentialUncheckedUpdateWithoutUserInput>
+    create: XOR<GoogleMeetCredentialCreateWithoutUserInput, GoogleMeetCredentialUncheckedCreateWithoutUserInput>
+    where?: GoogleMeetCredentialWhereInput
+  }
+
+  export type GoogleMeetCredentialUpdateToOneWithWhereWithoutUserInput = {
+    where?: GoogleMeetCredentialWhereInput
+    data: XOR<GoogleMeetCredentialUpdateWithoutUserInput, GoogleMeetCredentialUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GoogleMeetCredentialUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetCredentialUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    encrypted_tokens?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    oauth_state_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionUpsertWithWhereUniqueWithoutUserInput = {
+    where: GoogleMeetSessionWhereUniqueInput
+    update: XOR<GoogleMeetSessionUpdateWithoutUserInput, GoogleMeetSessionUncheckedUpdateWithoutUserInput>
+    create: XOR<GoogleMeetSessionCreateWithoutUserInput, GoogleMeetSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionUpdateWithWhereUniqueWithoutUserInput = {
+    where: GoogleMeetSessionWhereUniqueInput
+    data: XOR<GoogleMeetSessionUpdateWithoutUserInput, GoogleMeetSessionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionUpdateManyWithWhereWithoutUserInput = {
+    where: GoogleMeetSessionScalarWhereInput
+    data: XOR<GoogleMeetSessionUpdateManyMutationInput, GoogleMeetSessionUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type GoogleMeetSessionScalarWhereInput = {
+    AND?: GoogleMeetSessionScalarWhereInput | GoogleMeetSessionScalarWhereInput[]
+    OR?: GoogleMeetSessionScalarWhereInput[]
+    NOT?: GoogleMeetSessionScalarWhereInput | GoogleMeetSessionScalarWhereInput[]
+    id?: StringFilter<"GoogleMeetSession"> | string
+    user_id?: StringFilter<"GoogleMeetSession"> | string
+    space_name?: StringFilter<"GoogleMeetSession"> | string
+    meeting_uri?: StringFilter<"GoogleMeetSession"> | string
+    meeting_code?: StringNullableFilter<"GoogleMeetSession"> | string | null
+    title?: StringFilter<"GoogleMeetSession"> | string
+    created_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+    updated_at?: DateTimeFilter<"GoogleMeetSession"> | Date | string
+  }
+
   export type MeetWiseUpsertWithWhereUniqueWithoutAuthorInput = {
     where: MeetWiseWhereUniqueInput
     update: XOR<MeetWiseUpdateWithoutAuthorInput, MeetWiseUncheckedUpdateWithoutAuthorInput>
@@ -19149,6 +22199,230 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserCreateWithoutGoogle_meet_credentialInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
+    role: RoleCreateNestedOneWithoutUsersInput
+  }
+
+  export type UserUncheckedCreateWithoutGoogle_meet_credentialInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    role_id: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
+    meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
+  }
+
+  export type UserCreateOrConnectWithoutGoogle_meet_credentialInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutGoogle_meet_credentialInput, UserUncheckedCreateWithoutGoogle_meet_credentialInput>
+  }
+
+  export type UserUpsertWithoutGoogle_meet_credentialInput = {
+    update: XOR<UserUpdateWithoutGoogle_meet_credentialInput, UserUncheckedUpdateWithoutGoogle_meet_credentialInput>
+    create: XOR<UserCreateWithoutGoogle_meet_credentialInput, UserUncheckedCreateWithoutGoogle_meet_credentialInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutGoogle_meet_credentialInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutGoogle_meet_credentialInput, UserUncheckedUpdateWithoutGoogle_meet_credentialInput>
+  }
+
+  export type UserUpdateWithoutGoogle_meet_credentialInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutGoogle_meet_credentialInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    role_id?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
+  }
+
+  export type UserCreateWithoutGoogle_meet_sessionsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    reminders?: ReminderCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpCreateNestedManyWithoutCreated_byInput
+    role: RoleCreateNestedOneWithoutUsersInput
+  }
+
+  export type UserUncheckedCreateWithoutGoogle_meet_sessionsInput = {
+    id?: string
+    username: string
+    address?: string | null
+    email: string
+    password_hash: string
+    phone_number?: string | null
+    profile_picture?: string | null
+    status?: $Enums.StatusUserName
+    is_verified?: boolean
+    role_id: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    deleted_at?: Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
+    assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
+    created_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutCreated_byInput
+  }
+
+  export type UserCreateOrConnectWithoutGoogle_meet_sessionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutGoogle_meet_sessionsInput, UserUncheckedCreateWithoutGoogle_meet_sessionsInput>
+  }
+
+  export type UserUpsertWithoutGoogle_meet_sessionsInput = {
+    update: XOR<UserUpdateWithoutGoogle_meet_sessionsInput, UserUncheckedUpdateWithoutGoogle_meet_sessionsInput>
+    create: XOR<UserCreateWithoutGoogle_meet_sessionsInput, UserUncheckedCreateWithoutGoogle_meet_sessionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutGoogle_meet_sessionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutGoogle_meet_sessionsInput, UserUncheckedUpdateWithoutGoogle_meet_sessionsInput>
+  }
+
+  export type UserUpdateWithoutGoogle_meet_sessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUpdateManyWithoutCreated_byNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutGoogle_meet_sessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    phone_number?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_picture?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumStatusUserNameFieldUpdateOperationsInput | $Enums.StatusUserName
+    is_verified?: BoolFieldUpdateOperationsInput | boolean
+    role_id?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
+    chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
+    assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
+    created_follow_ups?: FollowUpUncheckedUpdateManyWithoutCreated_byNestedInput
+  }
+
   export type DocumentHistoryCreateWithoutDocumentInput = {
     id?: string
     text?: string | null
@@ -19192,6 +22466,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
@@ -19215,6 +22491,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
@@ -19281,6 +22559,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
@@ -19304,6 +22584,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -19389,6 +22671,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
@@ -19412,6 +22696,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
@@ -19449,6 +22735,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
@@ -19472,6 +22760,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -19493,6 +22783,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpCreateNestedManyWithoutAssigneeInput
@@ -19516,6 +22808,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     assigned_follow_ups?: FollowUpUncheckedCreateNestedManyWithoutAssigneeInput
@@ -19553,6 +22847,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUpdateManyWithoutAssigneeNestedInput
@@ -19576,6 +22872,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     assigned_follow_ups?: FollowUpUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -19597,6 +22895,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -19620,6 +22920,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -19646,6 +22948,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -19669,6 +22973,8 @@ export namespace Prisma {
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -19738,6 +23044,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -19761,6 +23069,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -19793,6 +23103,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -19816,6 +23128,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -19973,6 +23287,8 @@ export namespace Prisma {
     updated_at?: Date | string
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -19996,6 +23312,8 @@ export namespace Prisma {
     updated_at?: Date | string
     deleted_at?: Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -20049,6 +23367,8 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -20072,6 +23392,8 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -20116,6 +23438,8 @@ export namespace Prisma {
     updated_at?: Date | string
     deleted_at?: Date | string | null
     chat_sub_reminder_histories?: ChatSubReminderHistoryCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     reminders?: ReminderCreateNestedManyWithoutUserInput
@@ -20139,6 +23463,8 @@ export namespace Prisma {
     updated_at?: Date | string
     deleted_at?: Date | string | null
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedCreateNestedManyWithoutUserInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedCreateNestedOneWithoutUserInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedCreateNestedManyWithoutUserInput
     meetwise_documents?: MeetWiseUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     reminders?: ReminderUncheckedCreateNestedManyWithoutUserInput
@@ -20205,6 +23531,8 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -20228,6 +23556,8 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -20265,6 +23595,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     reminders?: ReminderUpdateManyWithoutUserNestedInput
@@ -20287,6 +23619,8 @@ export namespace Prisma {
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     chat_reminder_details?: ChatReminderHistoryDetailUncheckedUpdateManyWithoutUserNestedInput
     chat_sub_reminder_histories?: ChatSubReminderHistoryUncheckedUpdateManyWithoutUserNestedInput
+    google_meet_credential?: GoogleMeetCredentialUncheckedUpdateOneWithoutUserNestedInput
+    google_meet_sessions?: GoogleMeetSessionUncheckedUpdateManyWithoutUserNestedInput
     meetwise_documents?: MeetWiseUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     reminders?: ReminderUncheckedUpdateManyWithoutUserNestedInput
@@ -20323,6 +23657,16 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     deleted_at?: Date | string | null
+  }
+
+  export type GoogleMeetSessionCreateManyUserInput = {
+    id?: string
+    space_name: string
+    meeting_uri: string
+    meeting_code?: string | null
+    title: string
+    created_at?: Date | string
+    updated_at?: Date | string
   }
 
   export type MeetWiseCreateManyAuthorInput = {
@@ -20437,6 +23781,36 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     deleted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GoogleMeetSessionUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleMeetSessionUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    space_name?: StringFieldUpdateOperationsInput | string
+    meeting_uri?: StringFieldUpdateOperationsInput | string
+    meeting_code?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MeetWiseUpdateWithoutAuthorInput = {

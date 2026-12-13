@@ -147,7 +147,45 @@ Perubahan checklist task otomatis menyinkronkan status follow-up: semua task sel
 
 ---
 
-## 🔔 3. Cara Kerja Sistem Notifikasi
+## 🎥 3. Rangkuman meeting Google Meet & Zoom
+
+Google Meet dan Zoom memakai perekaman audio yang dimulai langsung oleh pengguna di browser. JunAI tidak bergantung pada Google Workspace Transcripts atau Zoom Cloud Recording: browser menangkap audio tab meeting, dan secara opsional mencampur mikrofon lokal. Audio dikirim ke backend untuk ditranskripsikan dengan Whisper; hanya teks transkrip yang dikirim ke Gemini. Hasil rangkuman dan transkrip disimpan ke MeetWise dan PDF.
+
+Perekaman memerlukan HTTPS (atau localhost), browser yang mendukung `getDisplayMedia`/`MediaRecorder`, izin audio tab, serta izin mikrofon jika opsi mikrofon dipilih. Untuk Zoom, gunakan Zoom Web untuk hasil paling konsisten; audio aplikasi desktop bergantung pada browser dan sistem operasi. JunAI tidak menyimpan video layar. Beri tahu peserta dan dapatkan persetujuan sebelum merekam.
+
+Link meeting dapat ditempel tanpa menghubungkan Google OAuth. OAuth Google hanya opsional untuk membuat ruang Meet baru lewat JunAI; pembuatan ruang tidak mengaktifkan transkripsi native.
+
+### Konfigurasi
+
+1. Aktifkan **Google Meet REST API** pada Google Cloud project dan buat OAuth Client ID jenis Web application.
+2. Tambahkan URI callback berikut pada Authorized redirect URIs di Google Cloud, dan samakan nilainya dengan `GOOGLE_REDIRECT_URI`:
+   `https://<backend-host>/api/v1/google-meet/auth/callback`
+3. Isi environment backend:
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+   - `GOOGLE_REDIRECT_URI`
+   - `FRONTEND_URL` (URL frontend untuk kembali setelah otorisasi)
+   - `GOOGLE_TOKEN_ENCRYPTION_KEY` (kunci base64 32 byte; buat dengan `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`)
+   - `GEMINI_API_KEY` (dipakai untuk membuat rangkuman dari transkrip teks)
+4. Jalankan `npx prisma migrate deploy` lalu `npm run prisma:generate` dari folder `backend`.
+5. OAuth meminta scope `meetings.space.created` hanya untuk fitur opsional pembuatan ruang Meet melalui JunAI. Untuk memakai link yang sudah ada, pengguna tidak perlu menghubungkan Google.
+
+### Endpoint
+
+Semua endpoint memerlukan autentikasi JunAI kecuali callback OAuth.
+
+- `POST /summarize-meeting` — menerima audio multipart pada field `audio` (maksimal 100 MB), menjalankan Whisper lalu Gemini, dan menyimpan transkrip, rangkuman, serta PDF ke MeetWise. File upload dan hasil konversi sementara Whisper dihapus setelah diproses.
+- `GET /api/v1/google-meet/status` — status OAuth opsional untuk membuat ruang.
+- `GET /api/v1/google-meet/sessions` — daftar 20 ruang terbaru milik pengguna.
+- `POST /api/v1/google-meet/auth/url` — membuat URL otorisasi Google opsional.
+- `GET /api/v1/google-meet/auth/callback` — callback OAuth.
+- `POST /api/v1/google-meet/create` — membuat ruang Google Meet tanpa mengaktifkan auto-transcription. Body: `{"title":"Judul meeting"}`.
+
+Di frontend, tempel atau buat link meeting, buka Meet/Zoom, lalu mulai **Capture Audio** dan pilih tab meeting dengan opsi berbagi audio aktif. Setelah meeting selesai, hentikan capture; transkripsi Whisper dan rangkuman Gemini berjalan otomatis. Dokumen berisi transkrip dan rangkuman dapat dibuka di MeetWise atau diunduh sebagai PDF.
+
+Referensi resmi: [Meet API meeting spaces](https://developers.google.com/workspace/meet/api/guides/meeting-spaces), [OAuth scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize), dan [Screen Capture API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Capture_API).
+
+## 🔔 4. Cara Kerja Sistem Notifikasi
 
 Alur kerja notifikasi diimplementasikan secara terpadu melalui **`dispatchNotification`**:
 

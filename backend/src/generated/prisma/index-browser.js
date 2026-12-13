@@ -145,6 +145,27 @@ exports.Prisma.UserScalarFieldEnum = {
   deleted_at: 'deleted_at'
 };
 
+exports.Prisma.GoogleMeetCredentialScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  encrypted_tokens: 'encrypted_tokens',
+  oauth_state_hash: 'oauth_state_hash',
+  oauth_state_expires_at: 'oauth_state_expires_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.GoogleMeetSessionScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  space_name: 'space_name',
+  meeting_uri: 'meeting_uri',
+  meeting_code: 'meeting_code',
+  title: 'title',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.MeetWiseScalarFieldEnum = {
   id: 'id',
   name_document: 'name_document',
@@ -299,6 +320,8 @@ exports.FollowUpStatusName = exports.$Enums.FollowUpStatusName = {
 exports.Prisma.ModelName = {
   Role: 'Role',
   User: 'User',
+  GoogleMeetCredential: 'GoogleMeetCredential',
+  GoogleMeetSession: 'GoogleMeetSession',
   MeetWise: 'MeetWise',
   DocumentHistory: 'DocumentHistory',
   Notification: 'Notification',

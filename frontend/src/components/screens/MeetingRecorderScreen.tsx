@@ -37,10 +37,12 @@ import {
 import type { MeetingPlatform } from "@/types";
 import {
   discordApi,
+  googleMeetApi,
   ApiError,
   DiscordStatusDto,
   DiscordVoiceChannelDto,
   DiscordVoiceMemberDto,
+  GoogleMeetSpaceDto,
   MeetWiseDocumentDto,
 } from "@/services/api";
 
@@ -52,12 +54,10 @@ interface MeetingRecorderScreenProps {
 }
 
 type RecorderStep =
-  | "choose_platform" // S-11
-  | "setup_recorder" // S-12
-  | "recording_active" // S-13
-  | "audio_processing" // S-15
-  | "transcription" // S-16
-  | "generate_ai"; // S-17
+  | "choose_platform"
+  | "setup_recorder"
+  | "recording_active"
+  | "generate_ai";
 
 export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   onFinishAndOpenDoc,
@@ -90,23 +90,63 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   const [voiceMembers, setVoiceMembers] = useState<DiscordVoiceMemberDto[]>([]);
   const [isFetchingMembers, setIsFetchingMembers] = useState(false);
   const [memberLoadError, setMemberLoadError] = useState<string | null>(null);
+  const [googleMeetConnected, setGoogleMeetConnected] = useState<
+    boolean | null
+  >(null);
+  const [googleMeetScopeGranted, setGoogleMeetScopeGranted] = useState(false);
+  const [isGoogleMeetPending, setIsGoogleMeetPending] = useState(false);
+  const [googleMeetError, setGoogleMeetError] = useState<string | null>(null);
+  const [googleMeetSessions, setGoogleMeetSessions] = useState<
+    GoogleMeetSpaceDto[]
+  >([]);
+  const [googleMeetSessionsError, setGoogleMeetSessionsError] = useState<
+    string | null
+  >(null);
+  const [googleMeetSpace, setGoogleMeetSpace] =
+    useState<GoogleMeetSpaceDto | null>(null);
   const channelRequestSequence = useRef(0);
   const memberRequestSequence = useRef(0);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const displayStreamRef = useRef<MediaStream | null>(null);
+  const microphoneStreamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const pendingBrowserAudioRef = useRef<Blob | null>(null);
+  const [includeMicrophone, setIncludeMicrophone] = useState(true);
+  const [captureSourceEnded, setCaptureSourceEnded] = useState(false);
+
+  useEffect(
+    () => () => {
+      const recorder = mediaRecorderRef.current;
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      displayStreamRef.current?.getTracks().forEach((track) => track.stop());
+      microphoneStreamRef.current?.getTracks().forEach((track) => track.stop());
+      const audioContext = audioContextRef.current;
+      if (audioContext && audioContext.state !== "closed") {
+        void audioContext.close().catch((error) => {
+          console.warn("Gagal menutup audio capture context:", error);
+        });
+      }
+    },
+    [],
+  );
 
   // Recording timer
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [showStopConfirm, setShowStopConfirm] = useState(false); // S-14
 
-  // Audio Processing states
-  const [processingProgress, setProcessingProgress] = useState(0);
   const [aiGenProgress, setAiGenProgress] = useState(0);
 
   // Summarize meeting and Document creation state
   const [generatedDoc, setGeneratedDoc] = useState<MeetWiseDocumentDto | null>(
     null,
   );
-  const [summaryData, setSummaryData] = useState<any>(null);
+  const [generatedPdfUrl, setGeneratedPdfUrl] = useState<string | null>(null);
+  const [summaryData, setSummaryData] = useState<{
+    title?: string;
+    summary?: string;
+  } | null>(null);
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [summarizeError, setSummarizeError] = useState<string | null>(null);
 
@@ -116,56 +156,44 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
   ]);
 
   useEffect(() => {
-    let timer: any;
-    if (currentStep === "recording_active" && !isPaused) {
+    let timer: ReturnType<typeof setInterval> | null = null;
+    if (
+      currentStep === "recording_active" &&
+      !isPaused &&
+      !captureSourceEnded
+    ) {
       onRecordingStateChange?.(true);
       timer = setInterval(() => {
         setSecondsElapsed((prev) => prev + 1);
         setWaveHeights(
           Array.from({ length: 24 }, () => Math.floor(Math.random() * 75) + 15),
         );
-      }, 500);
+      }, 1000);
     } else {
       onRecordingStateChange?.(false);
     }
-    return () => clearInterval(timer);
-  }, [currentStep, isPaused, onRecordingStateChange]);
+    return () => {
+      if (timer !== null) clearInterval(timer);
+    };
+  }, [currentStep, isPaused, captureSourceEnded, onRecordingStateChange]);
 
   useEffect(() => {
-    if (currentStep === "audio_processing") {
-      setProcessingProgress(20);
-      const t1 = setTimeout(() => setProcessingProgress(50), 600);
-      const t2 = setTimeout(() => setProcessingProgress(85), 1200);
-      const t3 = setTimeout(() => {
-        setProcessingProgress(100);
-        setCurrentStep("transcription");
-      }, 1800);
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-        clearTimeout(t3);
-      };
+    if (currentStep !== "generate_ai") return;
+    if (summaryData) {
+      const completionTimer = setTimeout(() => setAiGenProgress(100), 0);
+      return () => clearTimeout(completionTimer);
     }
-  }, [currentStep]);
+    if (summarizeError) return;
 
-  useEffect(() => {
-    if (currentStep === "generate_ai") {
-      setAiGenProgress(25);
-      const t1 = setTimeout(() => setAiGenProgress(60), 700);
-      const t2 = setTimeout(() => setAiGenProgress(85), 1400);
-
-      // Capai 100% hanya jika rangkuman benar-benar berhasil dibuat.
-      let t3: any;
-      if (!isSummarizing && summaryData) {
-        t3 = setTimeout(() => setAiGenProgress(100), 300);
-      }
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-        if (t3) clearTimeout(t3);
-      };
-    }
-  }, [currentStep, isSummarizing, summaryData]);
+    const t0 = setTimeout(() => setAiGenProgress(25), 0);
+    const t1 = setTimeout(() => setAiGenProgress(60), 700);
+    const t2 = setTimeout(() => setAiGenProgress(85), 1400);
+    return () => {
+      clearTimeout(t0);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [currentStep, isSummarizing, summaryData, summarizeError]);
 
   const formatTimer = (totalSec: number) => {
     const mins = Math.floor(totalSec / 60);
@@ -321,6 +349,65 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     }
   }, [currentStep, selectedPlatform]);
 
+  useEffect(() => {
+    if (
+      currentStep !== "setup_recorder" ||
+      selectedPlatform !== "Google Meet"
+    ) {
+      return;
+    }
+
+    let active = true;
+    googleMeetApi
+      .getStatus()
+      .then((response) => {
+        if (!response.success) {
+          throw new Error(response.message || "Status Google Meet gagal dimuat.");
+        }
+        if (active) {
+          setGoogleMeetConnected(response.data.connected);
+          setGoogleMeetScopeGranted(response.data.spaceCreationScopeGranted);
+          setGoogleMeetError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Gagal memeriksa koneksi Google Meet:", error);
+        setGoogleMeetConnected(false);
+        setGoogleMeetScopeGranted(false);
+        setGoogleMeetError(
+          error instanceof Error
+            ? error.message
+            : "Status Google Meet gagal dimuat.",
+        );
+      });
+
+    googleMeetApi
+      .getSessions()
+      .then((response) => {
+        if (!response.success) {
+          throw new Error(response.message || "Sesi Google Meet gagal dimuat.");
+        }
+        if (active) {
+          setGoogleMeetSessions(response.data);
+          setGoogleMeetSessionsError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Gagal memuat sesi Google Meet:", error);
+        setGoogleMeetSessionsError(
+          error instanceof Error
+            ? error.message
+            : "Sesi Google Meet gagal dimuat.",
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [currentStep, selectedPlatform]);
+
   // Polling anggota yang hadir real-time saat rekaman aktif (S-13)
   useEffect(() => {
     if (
@@ -337,6 +424,151 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
 
     return () => clearInterval(interval);
   }, [currentStep, selectedPlatform, selectedChannelId, selectedGuildId]);
+
+  const releaseBrowserCapture = async () => {
+    displayStreamRef.current?.getTracks().forEach((track) => track.stop());
+    microphoneStreamRef.current?.getTracks().forEach((track) => track.stop());
+    displayStreamRef.current = null;
+    microphoneStreamRef.current = null;
+
+    const audioContext = audioContextRef.current;
+    audioContextRef.current = null;
+    if (audioContext && audioContext.state !== "closed") {
+      try {
+        await audioContext.close();
+      } catch (error) {
+        console.warn("Gagal menutup audio capture context:", error);
+      }
+    }
+  };
+
+  const stopBrowserCapture = async (): Promise<Blob> => {
+    const recorder = mediaRecorderRef.current;
+    if (!recorder) {
+      throw new Error("Sesi capture audio browser tidak ditemukan.");
+    }
+
+    let audioBlob: Blob;
+    try {
+      audioBlob = await new Promise<Blob>((resolve, reject) => {
+        const buildBlob = () =>
+          resolve(
+            new Blob(recordedChunksRef.current, {
+              type: recorder.mimeType || "audio/webm",
+            }),
+          );
+        if (recorder.state === "inactive") {
+          buildBlob();
+          return;
+        }
+
+        recorder.addEventListener("stop", buildBlob, { once: true });
+        recorder.addEventListener(
+          "error",
+          (event) =>
+            reject(
+              event.error || new Error("Perekaman audio browser gagal."),
+            ),
+          { once: true },
+        );
+        recorder.stop();
+      });
+    } finally {
+      mediaRecorderRef.current = null;
+      await releaseBrowserCapture();
+    }
+
+    if (audioBlob.size < 1024) {
+      throw new Error(
+        "Audio meeting kosong. Pastikan audio tab atau mikrofon aktif selama meeting.",
+      );
+    }
+    return audioBlob;
+  };
+
+  const startBrowserCapture = async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) {
+      throw new Error(
+        "Browser ini belum mendukung capture audio. Gunakan Chrome atau Edge terbaru melalui HTTPS.",
+      );
+    }
+
+    setCaptureSourceEnded(false);
+    pendingBrowserAudioRef.current = null;
+
+    const displayStream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true,
+    });
+    displayStreamRef.current = displayStream;
+
+    const displayAudioTracks = displayStream.getAudioTracks();
+    if (displayAudioTracks.length === 0) {
+      await releaseBrowserCapture();
+      throw new Error(
+        "Sumber tidak memberikan audio. Pilih tab Meet/Zoom dan aktifkan opsi berbagi audio tab.",
+      );
+    }
+
+    let microphoneStream: MediaStream | null = null;
+    try {
+      if (includeMicrophone) {
+        microphoneStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        microphoneStreamRef.current = microphoneStream;
+      }
+
+      const audioContext = new AudioContext();
+      audioContextRef.current = audioContext;
+      await audioContext.resume();
+      const destination = audioContext.createMediaStreamDestination();
+      audioContext
+        .createMediaStreamSource(new MediaStream(displayAudioTracks))
+        .connect(destination);
+      if (microphoneStream) {
+        audioContext
+          .createMediaStreamSource(microphoneStream)
+          .connect(destination);
+      }
+
+      const supportedMimeType = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+      ].find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
+      const recorder = supportedMimeType
+        ? new MediaRecorder(destination.stream, { mimeType: supportedMimeType })
+        : new MediaRecorder(destination.stream);
+
+      recordedChunksRef.current = [];
+      mediaRecorderRef.current = recorder;
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size > 0) recordedChunksRef.current.push(event.data);
+      });
+      recorder.addEventListener("error", (event) => {
+        setBotError(
+          event.error?.message || "Terjadi kesalahan saat merekam audio browser.",
+        );
+      });
+
+      const stopWhenSourceEnds = () => {
+        setCaptureSourceEnded(true);
+        if (recorder.state === "recording") recorder.stop();
+      };
+      displayStream.getTracks().forEach((track) => {
+        track.addEventListener("ended", stopWhenSourceEnds, { once: true });
+      });
+      recorder.start(1000);
+    } catch (error) {
+      await releaseBrowserCapture();
+      throw error;
+    }
+  };
 
   const handleStartRecording = async () => {
     setIsApiPending(true);
@@ -357,12 +589,30 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
         if (recordRes.sessionId) {
           setSessionId(recordRes.sessionId);
         }
+      } else {
+        await startBrowserCapture();
+        const browserSessionId = `browser_${Date.now()}_${Math.random()
+          .toString(36)
+          .slice(2, 8)}`;
+        setSessionId(browserSessionId);
       }
 
       setSecondsElapsed(0);
+      setIsPaused(false);
       setCurrentStep("recording_active");
     } catch (error) {
+      await releaseBrowserCapture();
       console.error("Gagal memulai recorder:", error);
+      if (
+        error instanceof DOMException &&
+        error.name === "NotAllowedError"
+      ) {
+        setBotError(
+          "Izin capture atau mikrofon ditolak. Izinkan perekaman, lalu pilih tab meeting dengan audio aktif.",
+        );
+        setIsApiPending(false);
+        return;
+      }
       const parsedError =
         error instanceof ApiError
           ? error
@@ -378,29 +628,102 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     }
   };
 
-  const requestSummary = async (activeSession?: string | null) => {
+  const handleGoogleConnect = async () => {
+    setIsGoogleMeetPending(true);
+    setGoogleMeetError(null);
+
+    try {
+      const response = await googleMeetApi.getAuthorizationUrl();
+      if (!response.success || !response.data?.authorizationUrl) {
+        throw new Error(
+          response.message || "Gagal memulai otorisasi akun Google.",
+        );
+      }
+      window.location.assign(response.data.authorizationUrl);
+    } catch (error) {
+      console.error("Gagal memulai koneksi Google Meet:", error);
+      setGoogleMeetError(
+        error instanceof Error
+          ? error.message
+          : "Gagal memulai koneksi Google Meet.",
+      );
+      setIsGoogleMeetPending(false);
+    }
+  };
+
+  const handleCreateGoogleMeet = async () => {
+    setIsGoogleMeetPending(true);
+    setGoogleMeetError(null);
+    setGoogleMeetSpace(null);
+
+    try {
+      const response = await googleMeetApi.createMeeting(meetingTitle);
+      if (!response.success || !response.data?.meetingUri) {
+        throw new Error(response.message || "Gagal membuat link Google Meet.");
+      }
+      setGoogleMeetSpace(response.data);
+      setVoiceChannel(response.data.meetingUri);
+      setGoogleMeetSessions((sessions) => [
+        response.data,
+        ...sessions.filter(
+          (session) => session.sessionId !== response.data.sessionId,
+        ),
+      ]);
+    } catch (error) {
+      console.error("Gagal membuat ruang Google Meet:", error);
+      setGoogleMeetError(
+        error instanceof Error
+          ? error.message
+          : "Gagal membuat link Google Meet.",
+      );
+    } finally {
+      setIsGoogleMeetPending(false);
+    }
+  };
+
+  const requestSummary = async (
+    activeSession?: string | null,
+    audioFile?: Blob | null,
+  ) => {
     setSummarizeError(null);
+    setGeneratedPdfUrl(null);
     setIsSummarizing(true);
+    setAiGenProgress(0);
+    setCurrentStep("generate_ai");
+    const audioToUpload = audioFile ?? pendingBrowserAudioRef.current;
 
     try {
       const res = await discordApi.summarizeMeeting({
+        audioFile: audioToUpload || undefined,
         sessionId: activeSession || undefined,
         title: meetingTitle,
         meetingTitle: meetingTitle,
       });
 
+      if (!res?.document || !res.data) {
+        throw new Error(
+          res?.message || "Backend tidak mengembalikan dokumen rangkuman.",
+        );
+      }
+
       if (res?.document) {
         setGeneratedDoc(res.document);
       }
-      if (res?.data) {
-        console.log("Request Summary : ", res.data);
+      setGeneratedPdfUrl(res?.downloadUrl || null);
+      console.log("Request Summary : ", res.data);
 
-        setSummaryData(res.data);
-        setAiGenProgress(100);
-      }
-    } catch (err: any) {
+      setSummaryData(res.data);
+      setAiGenProgress(100);
+      pendingBrowserAudioRef.current = null;
+    } catch (err: unknown) {
       console.warn("Summarize meeting notice:", err);
-      setSummarizeError(err.message || "Gagal merangkum meeting");
+      setSummarizeError(
+        err instanceof ApiError
+          ? err.userMessage
+          : err instanceof Error
+            ? err.message
+            : "Gagal merangkum meeting",
+      );
     } finally {
       setIsSummarizing(false);
     }
@@ -413,26 +736,39 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
     setSummarizeError(null);
     setSummaryData(null);
     setGeneratedDoc(null);
+    setGeneratedPdfUrl(null);
 
-    let activeSession = sessionId;
+    try {
+      let activeSession = sessionId;
+      let browserAudio: Blob | null = null;
 
-    if (selectedPlatform === "Discord") {
-      try {
-        const stopRes = await discordApi.stopRecording();
-        if (stopRes?.sessionId) {
-          activeSession = stopRes.sessionId;
-          setSessionId(stopRes.sessionId);
+      if (selectedPlatform === "Discord") {
+        try {
+          const stopRes = await discordApi.stopRecording();
+          if (stopRes?.sessionId) {
+            activeSession = stopRes.sessionId;
+            setSessionId(stopRes.sessionId);
+          }
+        } catch (err) {
+          console.warn("Stop recording backend notice:", err);
         }
-      } catch (err: any) {
-        console.warn("Stop recording backend notice:", err);
+      } else {
+        browserAudio = await stopBrowserCapture();
+        pendingBrowserAudioRef.current = browserAudio;
       }
+
+      await requestSummary(activeSession, browserAudio);
+    } catch (error) {
+      console.error("Gagal menghentikan capture audio:", error);
+      setBotError(
+        error instanceof Error
+          ? error.message
+          : "Gagal menghentikan capture audio.",
+      );
+      setCurrentStep("setup_recorder");
+    } finally {
+      setIsApiPending(false);
     }
-
-    setIsApiPending(false);
-    setCurrentStep("audio_processing");
-
-    // Langsung jalankan /summarize-meeting otomatis begitu user stopRecorder
-    await requestSummary(activeSession);
   };
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
@@ -460,10 +796,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
         <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400 px-1 mb-2">
           <span>Platform (S-11)</span>
           <span>Setup (S-12)</span>
-          <span>Live Recording (S-13)</span>
-          <span>Audio PCM (S-15)</span>
-          <span>Transkripsi (S-16)</span>
-          <span>Gemini AI (S-17)</span>
+          <span>Capture Audio</span>
+          <span>Whisper → Gemini</span>
+          <span>MeetWise / PDF</span>
         </div>
         <Progress
           value={
@@ -473,11 +808,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 ? 33
                 : currentStep === "recording_active"
                   ? 50
-                  : currentStep === "audio_processing"
-                    ? 66
-                    : currentStep === "transcription"
-                      ? 83
-                      : 100
+                  : summaryData
+                    ? 100
+                    : 66
           }
           className="h-1 bg-zinc-850"
           indicatorClassName="bg-zinc-100"
@@ -492,8 +825,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               <div>
                 <CardTitle>S-11: Pilih Platform Meeting</CardTitle>
                 <CardDescription>
-                  Pilih platform meeting yang akan direkam dan diringkas oleh
-                  JunAI Bot.
+                  Pilih platform meeting yang audio-nya akan ditangkap dan
+                  diringkas oleh JunAI.
                 </CardDescription>
               </div>
               <Badge
@@ -552,8 +885,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 </div>
                 <h4 className="font-semibold text-zinc-100 text-sm">Zoom</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Integrasi via Zoom Meeting SDK &amp; Cloud Webhook untuk
-                  perekaman cloud.
+                  Rekam audio dari tab Zoom Web dan mikrofon lokal, lalu
+                  transkripsikan dan rangkum.
                 </p>
               </div>
 
@@ -578,8 +911,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   Google Meet
                 </h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Sinkronisasi Google Calendar &amp; bot perekam meeting browser
-                  headless.
+                  Rekam audio tab Meet tanpa bergantung pada fitur transkrip
+                  Workspace.
                 </p>
               </div>
             </div>
@@ -605,8 +938,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               <div>
                 <CardTitle>S-12: Konfigurasi &amp; Mulai Recorder</CardTitle>
                 <CardDescription>
-                  Siapkan detail meeting dan periksa konektivitas audio bot{" "}
-                  {selectedPlatform}.
+                  {selectedPlatform === "Discord"
+                    ? "Siapkan detail meeting dan periksa konektivitas audio bot Discord."
+                    : `                    Siapkan sumber audio ${selectedPlatform}.`}
                 </CardDescription>
               </div>
               <Badge variant="outline">{selectedPlatform}</Badge>
@@ -614,16 +948,18 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-zinc-300">
-                  Judul Sesi Meeting
-                </label>
-                <Input
-                  value={meetingTitle}
-                  onChange={(e) => setMeetingTitle(e.target.value)}
-                  placeholder="Contoh: Sprint Planning Alpha"
-                />
-              </div>
+              {selectedPlatform !== "Discord" && (
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-zinc-300">
+                    Judul Sesi Meeting
+                  </label>
+                  <Input
+                    value={meetingTitle}
+                    onChange={(e) => setMeetingTitle(e.target.value)}
+                    placeholder="Contoh: Sprint Planning Alpha"
+                  />
+                </div>
+              )}
 
               {selectedPlatform === "Discord" ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -732,16 +1068,152 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     )}
                   </div>
                 </div>
+              ) : selectedPlatform === "Google Meet" ? (
+                <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-zinc-300">
+                      Link Google Meet (opsional)
+                    </label>
+                    <Input
+                      value={voiceChannel}
+                      onChange={(event) => setVoiceChannel(event.target.value)}
+                      placeholder="https://meet.google.com/..."
+                    />
+                    <p className="text-[11px] text-zinc-500">
+                      Tempel link yang sudah ada untuk memakai capture tanpa
+                      menghubungkan akun Google.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-zinc-100">
+                        Buat link Meet (opsional)
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        {googleMeetConnected === null
+                          ? "Memeriksa status koneksi..."
+                          : googleMeetConnected && googleMeetScopeGranted
+                            ? "Akun terhubung. JunAI hanya membuat ruang; audio dirangkum dari capture browser."
+                              : googleMeetConnected
+                                ? "Otorisasi ulang diperlukan hanya jika ingin membuat link lewat JunAI."
+                                : "Google OAuth tidak diperlukan untuk capture link yang sudah Anda miliki."}
+                      </p>
+                    </div>
+                    {!googleMeetConnected || !googleMeetScopeGranted ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void handleGoogleConnect()}
+                        disabled={isGoogleMeetPending}
+                      >
+                        {isGoogleMeetPending
+                          ? "Menghubungkan..."
+                          : googleMeetConnected
+                            ? "Hubungkan ulang Google"
+                            : "Hubungkan Google"}
+                      </Button>
+                    ) : null}
+                  </div>
+
+                  {googleMeetConnected && googleMeetScopeGranted && (
+                    <Button
+                      type="button"
+                      onClick={() => void handleCreateGoogleMeet()}
+                      disabled={isGoogleMeetPending}
+                      className="bg-zinc-50 text-zinc-950 hover:bg-zinc-200"
+                    >
+                      {isGoogleMeetPending
+                        ? "Membuat link..."
+                        : "Buat link Google Meet"}
+                    </Button>
+                  )}
+
+                  {googleMeetSpace && (
+                    <div className="space-y-2 rounded-md border border-emerald-900/70 bg-emerald-950/20 p-3">
+                      <p className="text-xs font-medium text-emerald-300">
+                        Link meeting berhasil dibuat
+                      </p>
+                      <a
+                        href={googleMeetSpace.meetingUri}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="break-all text-xs text-emerald-200 underline underline-offset-2"
+                      >
+                        {googleMeetSpace.meetingUri}
+                      </a>
+                    </div>
+                  )}
+
+                  {googleMeetSessions
+                    .filter(
+                      (session) =>
+                        session.sessionId !== googleMeetSpace?.sessionId,
+                    )
+                    .map((session) => (
+                      <div
+                        key={session.sessionId}
+                        className="space-y-2 rounded-md border border-zinc-800 bg-zinc-950/60 p-3"
+                      >
+                        <p className="text-xs font-medium text-zinc-200">
+                          {session.title || "Google Meet"}
+                          {session.createdAt
+                            ? ` · ${new Date(session.createdAt).toLocaleString()}`
+                            : ""}
+                        </p>
+                        <a
+                          href={session.meetingUri}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="break-all text-xs text-zinc-300 underline underline-offset-2"
+                        >
+                          {session.meetingUri}
+                        </a>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setVoiceChannel(session.meetingUri)}
+                        >
+                          Gunakan link ini
+                        </Button>
+                      </div>
+                    ))}
+
+                  {googleMeetSessionsError && (
+                    <p role="alert" className="text-xs text-amber-300">
+                      {googleMeetSessionsError}
+                    </p>
+                  )}
+
+                  {googleMeetError && (
+                    <p role="alert" className="text-xs text-amber-300">
+                      {googleMeetError}
+                    </p>
+                  )}
+
+                  <p className="text-[11px] leading-relaxed text-zinc-400">
+                    Saat merekam, pilih tab Google Meet dan aktifkan berbagi
+                    audio tab. JunAI juga dapat mencampur mikrofon lokal agar
+                    ucapan Anda ikut ditranskripsikan. Audio menjadi satu
+                    transkrip campuran tanpa label speaker otomatis. Beri tahu
+                    peserta dan dapatkan persetujuan sebelum merekam.
+                  </p>
+                </div>
               ) : (
-                <div className="space-y-1">
+                <div className="space-y-3">
                   <label className="text-xs font-medium text-zinc-300">
-                    Target Room / URL Meeting
+                    Link Zoom (opsional)
                   </label>
                   <Input
                     value={voiceChannel}
                     onChange={(e) => setVoiceChannel(e.target.value)}
-                    placeholder="#room-name atau meeting URL"
+                    placeholder="https://zoom.us/j/..."
                   />
+                  <p className="text-[11px] leading-relaxed text-zinc-400">
+                    Untuk hasil paling konsisten, buka Zoom melalui browser dan
+                    pilih tab Zoom beserta audio tab. Capture aplikasi desktop
+                    bergantung pada dukungan audio sistem di browser/OS. Beri
+                    tahu peserta dan dapatkan persetujuan sebelum merekam.
+                  </p>
                 </div>
               )}
 
@@ -816,13 +1288,32 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               )}
             </div>
 
+            {selectedPlatform !== "Discord" && (
+              <label className="flex items-start gap-2 rounded-md border border-zinc-800 bg-zinc-950/60 p-3 text-[11px] text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={includeMicrophone}
+                  onChange={(event) =>
+                    setIncludeMicrophone(event.target.checked)
+                  }
+                  className="mt-0.5 accent-zinc-100"
+                />
+                <span>
+                  Campur mikrofon lokal ke rekaman agar ucapan saya ikut
+                  ditranskripsikan. Browser akan meminta izin mikrofon.
+                </span>
+              </label>
+            )}
+
             {/* Discord Bot Status Check */}
             <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Volume2 className="h-4 w-4 text-zinc-400" />
                   <span className="text-xs font-medium text-zinc-200">
-                    Konektivitas Bot ({selectedPlatform})
+                    {selectedPlatform === "Discord"
+                      ? "Konektivitas Bot Discord"
+                      : `Status Integrasi ${selectedPlatform}`}
                   </span>
                 </div>
                 {selectedPlatform === "Discord" && (
@@ -845,10 +1336,18 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                     )}
                   </div>
                 )}
-                {selectedPlatform !== "Discord" && (
-                  <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    WebRTC Ready
+                {selectedPlatform === "Google Meet" && (
+                  <span className="text-[11px] font-mono text-zinc-400">
+                    {googleMeetConnected === null
+                      ? "Memeriksa akun Google..."
+                      : googleMeetConnected
+                        ? "Akun Google terhubung"
+                        : "Akun Google belum terhubung"}
+                  </span>
+                )}
+                {selectedPlatform === "Zoom" && (
+                  <span className="text-[11px] font-mono text-emerald-400">
+                    Capture browser tersedia
                   </span>
                 )}
               </div>
@@ -876,13 +1375,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 </div>
               )}
 
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Bot JunAI akan mendengarkan setiap kanal audio peserta secara
-                paralel. Sesuai PRD, file audio PCM mentah akan disimpan
-                sementara sebelum digabung menjadi format WAV stereo.
-                {" "}Hanya satu sesi voice dapat aktif; memulai rekaman di server
-                lain akan memindahkan bot dari channel sebelumnya.
-              </p>
+              {selectedPlatform === "Discord" ? (
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  Bot JunAI akan mendengarkan setiap kanal audio peserta secara
+                  paralel. Sesuai PRD, file audio PCM mentah akan disimpan
+                  sementara sebelum digabung menjadi format WAV stereo. Hanya
+                  satu sesi voice dapat aktif; memulai rekaman di server lain
+                  akan memindahkan bot dari channel sebelumnya.
+                </p>
+              ) : (
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  {selectedPlatform === "Google Meet"
+                    ? "JunAI menangkap audio tab dan, jika diizinkan, mikrofon lokal. Transkrip dibuat oleh Whisper sebelum teks dikirim ke Gemini."
+                    : "JunAI menangkap audio tab Zoom Web dan mikrofon lokal, lalu menjalankan Whisper sebelum Gemini."}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-zinc-850">
@@ -892,16 +1399,38 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               >
                 Kembali
               </Button>
-              <Button
-                onClick={handleStartRecording}
-                disabled={isApiPending}
-                className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs px-4 gap-1.5 shadow-xs"
-              >
-                <Radio
-                  className={`h-3.5 w-3.5 text-red-600 ${isApiPending ? "animate-spin" : ""}`}
-                />
-                {isApiPending ? "Menghubungkan..." : "Mulai Rekam Sekarang"}
-              </Button>
+              <div className="flex items-center gap-2">
+                {selectedPlatform !== "Discord" &&
+                  voiceChannel.startsWith("https://") && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        window.open(
+                          voiceChannel,
+                          "_blank",
+                          "noopener,noreferrer",
+                        )
+                      }
+                    >
+                      Buka {selectedPlatform}
+                    </Button>
+                  )}
+                <Button
+                  onClick={handleStartRecording}
+                  disabled={isApiPending}
+                  className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs px-4 gap-1.5 shadow-xs"
+                >
+                  <Radio
+                    className={`h-3.5 w-3.5 text-red-600 ${isApiPending ? "animate-spin" : ""}`}
+                  />
+                  {isApiPending
+                    ? "Menyiapkan..."
+                    : selectedPlatform === "Discord"
+                      ? "Mulai Rekam Sekarang"
+                      : "Mulai Capture Audio"}
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -930,53 +1459,78 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   {formatTimer(secondsElapsed)}
                 </div>
                 <Badge
-                  variant={isPaused ? "warning" : "destructive"}
+                  variant={
+                    captureSourceEnded
+                      ? "warning"
+                      : isPaused
+                        ? "warning"
+                        : "destructive"
+                  }
                   className="text-[10px] font-mono"
                 >
-                  {isPaused ? "PAUSED" : "REC"}
+                  {captureSourceEnded
+                    ? "SOURCE STOPPED"
+                    : isPaused
+                      ? "PAUSED"
+                      : "REC"}
                 </Badge>
               </div>
             </div>
           </CardHeader>
 
           <CardContent className="space-y-5 pt-5">
-            {/* Live Audio Waveform Visualizer */}
-            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-5 text-zinc-100 text-center">
-              <div className="text-[10px] text-zinc-500 font-mono tracking-wider mb-4 uppercase">
-                Multi-Channel Audio Buffer (48,000 Hz / 16-bit WAV)
-              </div>
-
-              {/* Monochrome / Emerald Waveform */}
-              <div className="flex items-center justify-center gap-1.5 h-20 px-2">
-                {waveHeights.map((h, i) => (
-                  <div
-                    key={i}
-                    className="w-1.5 rounded-full bg-zinc-300 transition-all duration-300"
-                    style={{
-                      height: isPaused ? "6px" : `${h}%`,
-                      opacity: isPaused ? 0.2 : 0.85,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center justify-center gap-6 mt-4 text-[11px] text-zinc-400">
-                <div className="flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>
-                    {filteredVoiceMembers.length > 0
-                      ? `${filteredVoiceMembers.length} Anggota Hadir di Voice`
-                      : "Menunggu Peserta Bergabung"}
-                  </span>
+            {selectedPlatform === "Discord" ? (
+              <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-5 text-zinc-100 text-center">
+                <div className="text-[10px] text-zinc-500 font-mono tracking-wider mb-4 uppercase">
+                  Audio Discord • stream peserta
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Sliders className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Noise Suppression Aktif</span>
+                <div className="flex items-center justify-center gap-1.5 h-20 px-2">
+                  {waveHeights.map((h, i) => (
+                    <div
+                      key={i}
+                      className="w-1.5 rounded-full bg-zinc-300 transition-all duration-300"
+                      style={{
+                        height: isPaused ? "6px" : `${h}%`,
+                        opacity: isPaused ? 0.2 : 0.85,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center justify-center gap-6 mt-4 text-[11px] text-zinc-400">
+                  <div className="flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 text-zinc-400" />
+                    <span>
+                      {filteredVoiceMembers.length > 0
+                        ? `${filteredVoiceMembers.length} Anggota Hadir di Voice`
+                        : "Menunggu Peserta Bergabung"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Sliders className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>Audio capture aktif</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-zinc-200">
+                <p className="font-medium">Capture audio browser aktif</p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Audio tab meeting
+                  {includeMicrophone ? " dan mikrofon lokal" : ""} sedang
+                  direkam. Video layar tidak disimpan; transkrip audio campuran
+                  tidak memiliki label speaker otomatis.
+                </p>
+                {captureSourceEnded && (
+                  <p role="status" className="mt-2 text-xs text-amber-300">
+                    Sumber capture dihentikan. Klik “Akhiri Rekaman” untuk
+                    memproses audio yang sudah terkumpul.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Speaking Participants Live Tracker (Real Members dari Discord) */}
+            {selectedPlatform === "Discord" && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1087,12 +1641,21 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 </div>
               )}
             </div>
+            )}
 
             {/* Controls Bar */}
             <div className="flex items-center justify-between pt-3 border-t border-zinc-850 gap-2">
               <Button
                 variant="outline"
-                onClick={() => setIsPaused(!isPaused)}
+                disabled={selectedPlatform !== "Discord" && captureSourceEnded}
+                onClick={() => {
+                  const recorder = mediaRecorderRef.current;
+                  if (selectedPlatform !== "Discord" && recorder) {
+                    if (isPaused && recorder.state === "paused") recorder.resume();
+                    else if (!isPaused && recorder.state === "recording") recorder.pause();
+                  }
+                  setIsPaused(!isPaused);
+                }}
                 className="gap-1.5 text-xs h-8"
               >
                 {isPaused ? (
@@ -1125,9 +1688,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
           <DialogHeader>
             <DialogTitle>S-14: Konfirmasi Akhiri Rekaman?</DialogTitle>
             <DialogDescription>
-              Sesi rekaman meeting akan dihentikan dan sistem akan segera
-              memproses penggabungan audio multi-channel PCM ke satu file WAV
-              stereo sebelum diringkas oleh Gemini AI.
+              {selectedPlatform === "Discord"
+                ? "Bot akan menghentikan capture peserta. JunAI kemudian menjalankan transkripsi Whisper dan mengirim teksnya ke Gemini untuk dirangkum."
+                : `Capture audio tab${includeMicrophone ? " dan mikrofon lokal" : ""} akan dihentikan. JunAI menjalankan Whisper terlebih dahulu, lalu mengirim teks transkrip ke Gemini.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -1137,7 +1700,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               Durasi Rekaman: {formatTimer(secondsElapsed)}
             </div>
             <p className="text-zinc-400 text-[11px]">
-              Setelah dikonfirmasi, audio processing tidak dapat dibatalkan.
+              Setelah dikonfirmasi, audio akan dikirim untuk ditranskripsikan
+              dan dirangkum.
             </p>
           </div>
 
@@ -1149,133 +1713,11 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
               onClick={handleStopRecording}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium"
             >
-              Hentikan &amp; Mulai Processing
+              Hentikan &amp; Transkripsikan
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* S-15: AUDIO PROCESSING PIPELINE */}
-      {currentStep === "audio_processing" && (
-        <Card className="animate-in fade-in duration-150">
-          <CardHeader>
-            <CardTitle>S-15: Audio Processing</CardTitle>
-            <CardDescription>
-              Menggabungkan multiple file stream .pcm dari tiap partisipan
-              menjadi satu file .wav berkualitas tinggi.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-medium text-zinc-300">
-                <span>Menggabungkan 5 file stream .pcm → output.wav</span>
-                <span className="font-mono text-zinc-400">
-                  {processingProgress}%
-                </span>
-              </div>
-              <Progress
-                value={processingProgress}
-                className="h-1 bg-zinc-850"
-                indicatorClassName="bg-zinc-100"
-              />
-            </div>
-
-            <div className="space-y-2 text-xs text-zinc-400 bg-zinc-900/60 p-3.5 rounded-lg border border-zinc-800 font-mono">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>[PCM_READER] 5 streams parsed: buffer synchronized.</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>
-                  [AUDIO_MERGER] Merging PCM buffers into 48kHz 16-bit WAV
-                  stereo.
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {processingProgress === 100 ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                ) : (
-                  <RotateCcw className="h-3.5 w-3.5 text-zinc-400 animate-spin" />
-                )}
-                <span>
-                  [WAV_FINALIZER] Normalizing loudness &amp; voice clarity EQ...
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* S-16: TRANSKRIPSI HASIL AUDIO */}
-      {currentStep === "transcription" && (
-        <Card className="animate-in fade-in duration-150">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>S-16: Transkripsi &amp; Hasil Audio</CardTitle>
-                <CardDescription>
-                  File audio .wav berhasil digabung. Transkripsi multi-speaker
-                  otomatis telah selesai dipetakan.
-                </CardDescription>
-              </div>
-              <Badge
-                variant="outline"
-                className="border-emerald-800 text-emerald-400 font-mono"
-              >
-                Audio Ready (WAV)
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 space-y-2.5 max-h-52 overflow-y-auto">
-              <div className="text-xs space-y-0.5">
-                <div className="font-medium text-zinc-200 flex items-center justify-between">
-                  <span>
-                    {voiceMembers[0]?.name || "Dimas Wicaksono"} (
-                    {voiceMembers[0]?.role || "PM"})
-                  </span>
-                  <span className="text-[10px] text-zinc-500 font-mono">
-                    00:00:15
-                  </span>
-                </div>
-                <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Baik rekan-rekan, kita mulai pembahasan koordinasi teknis dan
-                  arsitektur rapat JunAI...
-                </p>
-              </div>
-              <div className="text-xs space-y-0.5">
-                <div className="font-medium text-zinc-200 flex items-center justify-between">
-                  <span>
-                    {voiceMembers[1]?.name ||
-                      (voiceMembers[0]
-                        ? `${voiceMembers[0].name} (Konfirmasi)`
-                        : "Siti Nurhaliza")}{" "}
-                    ({voiceMembers[1]?.role || "Eng"})
-                  </span>
-                  <span className="text-[10px] text-zinc-500 font-mono">
-                    00:01:05
-                  </span>
-                </div>
-                <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Untuk pipeline audio sudah diverifikasi, output WAV stereo
-                  bebas distorsi dan siap dianalisis AI...
-                </p>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <Button
-                onClick={() => setCurrentStep("generate_ai")}
-                className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 font-medium text-xs gap-1.5"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Generate Rangkuman AI Gemini (S-17)
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* S-17: GENERATE RANGKUMAN AI */}
       {currentStep === "generate_ai" && (
@@ -1288,8 +1730,9 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   S-17: Generate Rangkuman AI (Gemini Flash)
                 </CardTitle>
                 <CardDescription>
-                  Gemini merangkum hasil meeting: poin inti, keputusan utama,
-                  dan daftar action items.
+                  Whisper mentranskripsikan audio terlebih dahulu. Gemini
+                  menerima teks transkrip untuk menyusun poin inti, keputusan,
+                  dan action items.
                 </CardDescription>
               </div>
               {summaryData && (
@@ -1308,8 +1751,10 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                 <span>
                   {summarizeError
                     ? "Rangkuman gagal dibuat dari audio meeting."
-                    : aiGenProgress < 100
-                      ? "Gemini sedang menganalisis audio dan mengekstrak poin rapat..."
+                    : isSummarizing
+                      ? "Whisper mentranskripsikan audio, lalu Gemini merangkum teks transkrip..."
+                      : aiGenProgress < 100
+                      ? "Gemini sedang menyiapkan rangkuman dari transkrip..."
                       : "Rangkuman berhasil dibuat dari audio meeting! Siap diekspor ke PDF dan TXT."}
                 </span>
                 <span className="font-mono text-zinc-400">
@@ -1339,15 +1784,32 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   {summaryData?.summary}
                 </p>
                 <div className="pt-2">
-                  <Button
-                    onClick={() =>
-                      onFinishAndOpenDoc(generatedDoc?.id || "doc-01")
-                    }
-                    className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
-                  >
-                    <FileText className="h-3.5 w-3.5" />
-                    Buka Detail Rangkuman (S-19)
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      onClick={() =>
+                        onFinishAndOpenDoc(generatedDoc?.id || "doc-01")
+                      }
+                      className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Buka Detail Rangkuman (S-19)
+                    </Button>
+                    {generatedPdfUrl && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                          window.open(
+                            generatedPdfUrl,
+                            "_blank",
+                            "noopener,noreferrer",
+                          )
+                        }
+                      >
+                        Unduh PDF
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -1362,11 +1824,16 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
                   {summarizeError}
                 </p>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Tidak ada dokumen palsu yang disimpan. Audio meeting tetap
-                  tersimpan dan dapat dirangkum ulang.
+                  Tidak ada dokumen palsu yang disimpan. Audio capture tetap
+                  tersedia di halaman ini untuk dicoba ulang.
                 </p>
                 <Button
-                  onClick={() => requestSummary(sessionId || undefined)}
+                  onClick={() =>
+                    requestSummary(
+                      sessionId || undefined,
+                      pendingBrowserAudioRef.current,
+                    )
+                  }
                   disabled={isSummarizing}
                   className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-medium gap-1.5"
                 >
@@ -1381,8 +1848,8 @@ export const MeetingRecorderScreen: React.FC<MeetingRecorderScreenProps> = ({
 
       {/* Wireframe Reference */}
       <div className="pt-2 text-[10px] text-zinc-500 flex items-center justify-between border-t border-zinc-850">
-        <span>JunAI • PRD V1.0.0 • Alur Recorder S-11 sampai S-17</span>
-        <span className="font-mono">PCM to WAV • Gemini Summarizer</span>
+        <span>JunAI • Meeting Recorder</span>
+        <span className="font-mono">Whisper → Gemini • MeetWise / PDF</span>
       </div>
     </div>
   );

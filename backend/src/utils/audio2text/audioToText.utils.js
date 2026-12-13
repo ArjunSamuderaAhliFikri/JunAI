@@ -33,26 +33,58 @@ const transcribeAudioToText = async (inputFilePath, options = {}) => {
     outputJson: true,
   });
 
-  const result = await converter.runWhisper(inputFilePath, model, language);
+  const cleanupPaths = new Set([
+    `${inputFilePath}.TEMP.wav`,
+    `${inputFilePath}.OUTPUT.wav`,
+    `${inputFilePath}.json`,
+    `${inputFilePath}.TEMP.wav.json`,
+    `${inputFilePath}.OUTPUT.wav.json`,
+  ]);
 
-  if (!result.success) {
-    throw new Error(result.message || "Transcription failed");
+  try {
+    const result = await converter.runWhisper(inputFilePath, model, language);
+    if (!result.success) {
+      throw new Error(result.message || "Transcription failed");
+    }
+
+    const outputFiles = Array.isArray(result.output) ? result.output : [];
+    for (const outputFile of outputFiles) {
+      if (typeof outputFile.outputFile !== "string") continue;
+      cleanupPaths.add(outputFile.outputFile);
+      if (outputFile.outputFile.endsWith(".json")) {
+        const convertedAudioPath = outputFile.outputFile.slice(0, -5);
+        if (convertedAudioPath !== inputFilePath) {
+          cleanupPaths.add(convertedAudioPath);
+        }
+      }
+    }
+
+    const jsonOutput = Array.isArray(result.output)
+      ? outputFiles.find((item) => item.type === "json")?.data
+      : result.output;
+    const transcriptionText = Array.isArray(jsonOutput?.transcription)
+      ? jsonOutput.transcription
+          .map((item) => item.text?.trim())
+          .filter(Boolean)
+          .join(" ")
+      : typeof jsonOutput === "string"
+        ? jsonOutput.trim()
+        : "";
+
+    return transcriptionText;
+  } finally {
+    await Promise.all(
+      Array.from(cleanupPaths, async (filePath) => {
+        try {
+          await fs.promises.unlink(filePath);
+        } catch (error) {
+          if (error.code !== "ENOENT") {
+            console.error("Failed to remove Whisper temporary file:", error);
+          }
+        }
+      }),
+    );
   }
-
-  const jsonOutput = Array.isArray(result.output)
-    ? result.output.find((item) => item.type === "json")?.data
-    : result.output;
-
-  const transcriptionText = Array.isArray(jsonOutput?.transcription)
-    ? jsonOutput.transcription
-        .map((item) => item.text?.trim())
-        .filter(Boolean)
-        .join(" ")
-    : typeof jsonOutput === "string"
-      ? jsonOutput.trim()
-      : "";
-
-  return transcriptionText;
 };
 
 module.exports = { transcribeAudioToText };
